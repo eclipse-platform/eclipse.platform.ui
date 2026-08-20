@@ -19,6 +19,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFolder;
@@ -41,15 +42,15 @@ public class EclipseProjectConfigurator implements ProjectConfigurator {
 
 	@Override
 	public Set<File> findConfigurableLocations(File root, IProgressMonitor monitor) {
-		return findConfigurableLocations(root, false, monitor);
+		return findConfigurableLocations(root, _ -> false, monitor);
 	}
 
 	@Override
-	public Set<File> findConfigurableLocations(File root, boolean skipDotFolders, IProgressMonitor monitor) {
+	public Set<File> findConfigurableLocations(File root, Predicate<File> skipFolder, IProgressMonitor monitor) {
 		Set<File> projectFiles = new LinkedHashSet<>();
 		Set<String> visitedDirectories = new HashSet<>();
 		WizardProjectsImportPage.collectProjectFilesFromDirectory(projectFiles, root, visitedDirectories, true,
-				skipDotFolders, monitor);
+				skipFolder, monitor);
 		Set<File> res = new LinkedHashSet<>();
 		for (File projectFile : projectFiles) {
 			res.add(projectFile.getParentFile());

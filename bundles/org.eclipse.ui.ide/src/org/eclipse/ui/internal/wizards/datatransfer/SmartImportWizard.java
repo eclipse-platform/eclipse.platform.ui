@@ -288,7 +288,7 @@ public class SmartImportWizard extends Wizard implements IImportWizard {
 		// WS change automatically
 		this.easymportJob.setWorkingSets(projectRootPage.getSelectedWorkingSets());
 		this.easymportJob.setCloseProjectsAfterImport(projectRootPage.isCloseProjectsAfterImport());
-		this.easymportJob.setSkipDotFolders(projectRootPage.isSkipDotFolders());
+		this.easymportJob.setSkippedFolderPatterns(projectRootPage.getSkippedFolderPatterns());
 
 		return this.easymportJob;
 	}
@@ -339,7 +339,7 @@ public class SmartImportWizard extends Wizard implements IImportWizard {
 				|| (isValidArchive(pageRoot) && getExpandDirectory(pageRoot).getAbsoluteFile().equals(jobRoot));
 		return sameSource && job.isDetectNestedProjects() == page.isDetectNestedProject()
 				&& job.isConfigureProjects() == page.isConfigureProjects()
-				&& job.isSkipDotFolders() == page.isSkipDotFolders();
+				&& job.getSkippedFolderPatterns().equals(page.getSkippedFolderPatterns());
 	}
 
 }

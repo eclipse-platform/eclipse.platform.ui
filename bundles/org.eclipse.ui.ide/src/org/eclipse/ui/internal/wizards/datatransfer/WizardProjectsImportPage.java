@@ -40,6 +40,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
@@ -962,7 +963,9 @@ public class WizardProjectsImportPage extends WizardDataTransferPage {
 
 					Collection<File> files = new ArrayList<>();
 					if (!collectProjectFilesFromDirectory(files, directory,
-							null, nestedProjects, skipDotFolders, monitor)) {
+							null, nestedProjects,
+							dir -> skipDotFolders && dir.getName().startsWith("."), //$NON-NLS-1$
+							monitor)) {
 						return;
 					}
 					Iterator<File> filesIterator3 = files.iterator();
@@ -1086,14 +1089,15 @@ public class WizardProjectsImportPage extends WizardDataTransferPage {
 	 *            Set of canonical paths of directories, used as recursion guard
 	 * @param nestedProjects
 	 *            whether to look for nested projects
-	 * @param skipDotFolders
-	 *            whether to skip folders starting with '.' (e.g. .git)
+	 * @param skipFolder
+	 *            tells which folders are not searched
 	 * @param monitor
 	 *            The monitor to report to
 	 * @return boolean <code>true</code> if the operation was completed.
 	 */
 	static boolean collectProjectFilesFromDirectory(Collection<File> files, File directory,
-			Set<String> directoriesVisited, boolean nestedProjects, boolean skipDotFolders, IProgressMonitor monitor) {
+			Set<String> directoriesVisited, boolean nestedProjects, Predicate<File> skipFolder,
+			IProgressMonitor monitor) {
 
 		if (monitor.isCanceled()) {
 			return false;
@@ -1137,7 +1141,7 @@ public class WizardProjectsImportPage extends WizardDataTransferPage {
 			if (dir.getName().equals(METADATA_FOLDER)) {
 				continue;
 			}
-			if (skipDotFolders && dir.getName().startsWith(".")) { //$NON-NLS-1$
+			if (skipFolder.test(dir)) {
 				continue;
 			}
 			try {
@@ -1151,7 +1155,7 @@ public class WizardProjectsImportPage extends WizardDataTransferPage {
 
 			}
 			collectProjectFilesFromDirectory(files, dir,
-					directoriesVisited, nestedProjects, skipDotFolders, monitor);
+					directoriesVisited, nestedProjects, skipFolder, monitor);
 		}
 		return true;
 	}
