@@ -74,9 +74,50 @@ public interface ICodeMining {
 	String getLabel();
 
 	/**
+	 * Returns the placeholder label, which is displayed while {@link #getLabel()} returns
+	 * {@code null} and the mining is not yet {@linkplain #isResolved() resolved}.
+	 * <p>
+	 * If the placeholder label is {@code null} or empty, no placeholder is displayed.
+	 * <p>
+	 * A placeholder label can be used to prevent editor jumping for code minings with expensive
+	 * {@link #resolve(ITextViewer, IProgressMonitor)} implementations, especially for
+	 * {@linkplain LineHeaderCodeMining}s. To actually prevent editor jumping, the placeholder
+	 * should have the same number of lines as the resolved label. If the mining resolves to a
+	 * {@code null} or empty label, the placeholder disappears and the lines it occupied are removed
+	 * again.
+	 * <p>
+	 * This method may be called from any thread, including the UI thread, possibly several times.
+	 * Implementations must not block the calling thread and should return a pre-computed value.
+	 * <p>
+	 * When implemented to return a non-empty value, the code mining implementation must adhere to
+	 * the following contract for {@link #getLabel()}:
+	 * <ul>
+	 * <li>{@link #getLabel()} must return {@code null} until the label is computed. The placeholder
+	 * is only used while {@link #getLabel()} returns {@code null} and the mining is not
+	 * {@linkplain #isResolved() resolved}. If a non-{@code null} label is set before resolving, the
+	 * placeholder is never displayed.</li>
+	 * <li>The label must be set during resolution, i.e. after
+	 * {@link #resolve(ITextViewer, IProgressMonitor)} is invoked and before the future returned by
+	 * it completes.</li>
+	 * <li>If resolution fails or is cancelled, the label should remain {@code null}. The mining is
+	 * then treated as resolved with an error, see {@link #getLabel()}.</li>
+	 * </ul>
+	 *
+	 * @return the placeholder label, may be {@code null} or empty.
+	 * @since 3.33
+	 */
+	default String getPlaceholderLabel() {
+		return null;
+	}
+
+	/**
 	 * Returns the future to resolve the content of mining, or
 	 * {@link CompletableFuture#completedFuture(Object)} if no such resolution is necessary (in
 	 * which case {#isResolved()} is expected to return <code>true</code>).
+	 * <p>
+	 * If {@link #getPlaceholderLabel()} returns a non-empty value, then the value of
+	 * {@link #getLabel()} must be set after this method is invoked but before the future returned
+	 * by it completes.
 	 *
 	 * @param viewer the viewer, can be null
 	 * @param monitor the monitor.
