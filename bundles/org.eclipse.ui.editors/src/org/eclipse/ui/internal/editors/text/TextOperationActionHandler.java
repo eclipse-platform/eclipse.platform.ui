@@ -80,6 +80,7 @@ public abstract class TextOperationActionHandler extends AbstractHandler {
 			return;
 		}
 		IWorkbenchPart part= page.getActivePart();
-		setBaseEnabled(part != null && part.getAdapter(ITextOperationTarget.class) != null);
+		ITextOperationTarget target= part == null ? null : part.getAdapter(ITextOperationTarget.class);
+		setBaseEnabled(target != null && target.canDoOperation(operationCode));
 	}
 }
