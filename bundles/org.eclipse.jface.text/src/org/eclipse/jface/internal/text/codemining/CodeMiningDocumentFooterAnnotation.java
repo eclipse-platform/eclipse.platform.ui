@@ -219,4 +219,9 @@ public class CodeMiningDocumentFooterAnnotation extends LineFooterAnnotation imp
 	public List<ICodeMining> getMinings() {
 		return fMinings;
 	}
+
+	final ICodeMining[] getCachedMinings() {
+		ICodeMining[] cached= fResolvedMinings;
+		return cached == null ? new ICodeMining[0] : cached.clone();
+	}
 }
