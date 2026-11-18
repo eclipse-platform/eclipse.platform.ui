@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2023 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -16,11 +16,13 @@ package org.eclipse.jface.tests.viewers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.eclipse.jface.viewers.IElementComparer;
 import org.eclipse.jface.viewers.StructuredSelection;
@@ -213,6 +215,18 @@ public class StructuredSelectionTest {
 		StructuredSelection sel2 = new StructuredSelection(new ArrayList<>(), comparer);
 
 		EqualsHashCodeContractTestHelper.testExpectedEqualsObjects(sel1, sel2);
+	}
+
+	@Test
+	public void testStreamOfType() {
+		StructuredSelection selection = new StructuredSelection(new Object[] { "a", 1, null, "b", 2L });
+
+		assertEquals(List.of("a", "b"), selection.stream(String.class).toList());
+		assertEquals(List.of(1, 2L), selection.stream(Number.class).toList());
+		assertEquals(Optional.of("a"), selection.stream(String.class).findFirst());
+		assertTrue(selection.stream(Boolean.class).toList().isEmpty());
+		assertTrue(StructuredSelection.EMPTY.stream(String.class).toList().isEmpty());
+		assertThrows(NullPointerException.class, () -> selection.stream(null));
 	}
 
 	static class EqualsHashCodeContractTestHelper {

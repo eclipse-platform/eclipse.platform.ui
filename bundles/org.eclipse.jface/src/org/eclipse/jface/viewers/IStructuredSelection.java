@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2023 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -16,6 +16,7 @@ package org.eclipse.jface.viewers;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -70,5 +71,22 @@ public interface IStructuredSelection extends ISelection, Iterable {
 	@SuppressWarnings("unchecked")
 	default Stream<Object> stream() {
 		return StreamSupport.stream(spliterator(), false);
+	}
+
+	/**
+	 * Returns the elements in this selection that are instances of the given type,
+	 * in selection order, as a {@code Stream}. Elements that are {@code null} or
+	 * not instances of {@code type} are omitted.
+	 *
+	 * @param <T>  the element type to filter and cast to
+	 * @param type the class representing the desired element type; must not be
+	 *             {@code null}
+	 * @return a stream of the selected elements of the given type
+	 * @throws NullPointerException if {@code type} is {@code null}
+	 * @since 3.42
+	 */
+	default <T> Stream<T> stream(Class<T> type) {
+		Objects.requireNonNull(type);
+		return stream().filter(type::isInstance).map(type::cast);
 	}
 }
