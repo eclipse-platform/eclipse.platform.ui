@@ -48,6 +48,11 @@ Tree[swt-lines-visible=true] {
 	background-color: unset;
 }
 
+/* A color of its own would fill the selection of a checked item and hide the line of a separator */
+ToolItem {
+	background-color: unset;
+}
+
 Button  {
 	background-color: unset;
 	color: unset;
