@@ -121,6 +121,8 @@ class ContextInformationPopup implements IContentAssistListener {
 	private TextPresentation fTextPresentation;
 
 	private final Stack<ContextFrame> fContextFrameStack= new Stack<>();
+	/** The y position, in the subject control, of the line that the popup was laid out for. */
+	private int fContextInfoLineY;
 	/**
 	 * The content assist subject control.
 	 *
@@ -377,6 +379,7 @@ class ContextInformationPopup implements IContentAssistListener {
 			TextPresentation.applyTextPresentation(fTextPresentation, fContextInfoText);
 		}
 		resize(frame.fVisibleOffset);
+		fContextInfoLineY= fContentAssistSubjectControlAdapter.getLocationAtOffset(frame.fVisibleOffset).y;
 
 		if (initial) {
 			if (fContentAssistant.addContentAssistListener(this, ContentAssistant.CONTEXT_INFO_POPUP)) {
@@ -896,6 +899,28 @@ class ContextInformationPopup implements IContentAssistListener {
 	}
 
 	/**
+	 * Moves the context information popup when the caret went to another line or the popup size
+	 * changed while the context stays valid, so that the popup does not cover the line with the
+	 * caret.
+	 *
+	 * @param frame the frame that is shown
+	 * @param widgetOffset the caret offset in widget coordinates, not the selection start
+	 * @param sizeChanged <code>true</code> if the popup size changed
+	 */
+	private void updateLocation(ContextFrame frame, int widgetOffset, boolean sizeChanged) {
+		if (!fContentAssistSubjectControlAdapter.isValidWidgetOffset(frame.fVisibleOffset)) {
+			return;
+		}
+		int lineY= fContentAssistSubjectControlAdapter.getLocationAtOffset(widgetOffset).y;
+		if (lineY == fContextInfoLineY && !sizeChanged) {
+			return;
+		}
+		fContextInfoLineY= lineY;
+		resize(widgetOffset);
+		fContentAssistant.layoutContextInfoPopup(frame.fVisibleOffset, widgetOffset);
+	}
+
+	/**
 	 * Validates the context information for the viewer's actual cursor position.
 	 */
 	private void validateContextInformation() {
@@ -924,12 +949,16 @@ class ContextInformationPopup implements IContentAssistListener {
 						ContextFrame top= fContextFrameStack.peek();
 						if (top.fValidator == null || !top.fValidator.isContextInformationValid(offset)) {
 							hideContextInfoPopup(false); // loop variant: reduces the number of contexts on the stack
-						} else if (top.fPresenter != null && top.fPresenter.updatePresentation(offset, fTextPresentation)) {
-							int widgetOffset= fContentAssistSubjectControlAdapter.getWidgetSelectionRange().x;
-							TextPresentation.applyTextPresentation(fTextPresentation, fContextInfoText);
-							resize(widgetOffset);
-							break;
 						} else {
+							int widgetOffset= fContentAssistSubjectControlAdapter.getWidgetSelectionRange().x;
+							boolean sizeChanged= false;
+							if (top.fPresenter != null && top.fPresenter.updatePresentation(offset, fTextPresentation)) {
+								TextPresentation.applyTextPresentation(fTextPresentation, fContextInfoText);
+								Point size= fContextInfoPopup.getSize();
+								resize(widgetOffset);
+								sizeChanged= !size.equals(fContextInfoPopup.getSize());
+							}
+							updateLocation(top, fContentAssistSubjectControlAdapter.getCaretOffset(), sizeChanged);
 							break;
 						}
 					}

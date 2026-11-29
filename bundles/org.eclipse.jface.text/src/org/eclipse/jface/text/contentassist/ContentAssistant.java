@@ -604,17 +604,32 @@ public class ContentAssistant implements IContentAssistant, IContentAssistantExt
 		}
 
 		protected void layoutContextInfoPopup(int offset) {
+			layoutContextInfoPopup(offset, offset);
+		}
+
+		/**
+		 * Lays out the context information popup at the horizontal position of
+		 * <code>offset</code>, above or below the line of <code>lineOffset</code>.
+		 *
+		 * @param offset the widget offset that gives the horizontal position
+		 * @param lineOffset the widget offset of the line that the popup must not cover
+		 */
+		void layoutContextInfoPopup(int offset, int lineOffset) {
+			if (!isValid(fShells[LAYOUT_CONTEXT_INFO_POPUP])) {
+				return;
+			}
+			Rectangle caret= getCaretRectangle(offset, lineOffset);
 			switch (fContextInfoPopupOrientation) {
 				case CONTEXT_INFO_ABOVE: {
 					// Place the popup above the cursor line.
 					Shell shell= fShells[LAYOUT_CONTEXT_INFO_POPUP];
-					shell.setBounds(computeBoundsAboveBelow(shell, shell.getSize(), offset));
+					shell.setBounds(computeBoundsAboveBelow(shell.getSize(), caret));
 					break;
 				}
 				case CONTEXT_INFO_BELOW: {
 					// Place the popup beneath the cursor line.
 					Shell parent= fShells[LAYOUT_CONTEXT_INFO_POPUP];
-					parent.setBounds(computeBoundsBelowAbove(parent, parent.getSize(), offset, null));
+					parent.setBounds(computeBoundsBelowAbove(parent.getSize(), caret, null));
 					if (isValid(fShells[LAYOUT_PROPOSAL_SELECTOR])) {
 						// Stack the proposal selector beneath the context info popup.
 						Shell shell= fShells[LAYOUT_PROPOSAL_SELECTOR];
@@ -680,9 +695,11 @@ public class ContentAssistant implements IContentAssistant, IContentAssistantExt
 		 * @since 3.3
 		 */
 		protected Rectangle computeBoundsAboveBelow(Shell shell, Point preferred, int offset) {
-			Control subjectControl= fContentAssistSubjectControlAdapter.getControl();
-			Display display= subjectControl.getDisplay();
-			Rectangle caret= getCaretRectangle(offset);
+			return computeBoundsAboveBelow(preferred, getCaretRectangle(offset));
+		}
+
+		private Rectangle computeBoundsAboveBelow(Point preferred, Rectangle caret) {
+			Display display= fContentAssistSubjectControlAdapter.getControl().getDisplay();
 			Monitor monitor= getClosestMonitor(display, caret);
 			Rectangle bounds= monitor.getClientArea();
 			Geometry.moveInside(caret, bounds);
@@ -718,9 +735,11 @@ public class ContentAssistant implements IContentAssistant, IContentAssistantExt
 		 * @since 3.3
 		 */
 		protected Rectangle computeBoundsBelowAbove(Shell shell, Point preferred, int offset, CompletionProposalPopup popup) {
-			Control subjectControl= fContentAssistSubjectControlAdapter.getControl();
-			Display display= subjectControl.getDisplay();
-			Rectangle caret= getCaretRectangle(offset);
+			return computeBoundsBelowAbove(preferred, getCaretRectangle(offset), popup);
+		}
+
+		private Rectangle computeBoundsBelowAbove(Point preferred, Rectangle caret, CompletionProposalPopup popup) {
+			Display display= fContentAssistSubjectControlAdapter.getControl().getDisplay();
 			Monitor monitor= getClosestMonitor(display, caret);
 			Rectangle bounds= monitor.getClientArea();
 			Geometry.moveInside(caret, bounds);
@@ -754,7 +773,18 @@ public class ContentAssistant implements IContentAssistant, IContentAssistantExt
 		}
 
 		private Rectangle getCaretRectangle(int offset) {
+			return getCaretRectangle(offset, offset);
+		}
+
+		/**
+		 * Returns the caret rectangle in display coordinates, with the horizontal position of
+		 * <code>offset</code> and the vertical position of the line of <code>lineOffset</code>.
+		 */
+		private Rectangle getCaretRectangle(int offset, int lineOffset) {
 			Point location= fContentAssistSubjectControlAdapter.getLocationAtOffset(offset);
+			if (lineOffset != offset) {
+				location.y= fContentAssistSubjectControlAdapter.getLocationAtOffset(lineOffset).y;
+			}
 			Control subjectControl= fContentAssistSubjectControlAdapter.getControl();
 			Point controlSize= subjectControl.getSize();
 			constrainLocation(location, new Point(0, 0), new Rectangle(0, 0, controlSize.x, controlSize.y));
@@ -1685,6 +1715,18 @@ public class ContentAssistant implements IContentAssistant, IContentAssistantExt
 	 */
 	void layout(int type, int visibleOffset) {
 		fLayoutManager.layout(type, visibleOffset);
+	}
+
+	/**
+	 * Lays out the context information popup at the horizontal position of
+	 * <code>visibleOffset</code>, above or below the line of <code>lineVisibleOffset</code>, so
+	 * that the popup does not cover the line with the caret.
+	 *
+	 * @param visibleOffset the widget offset that gives the horizontal position
+	 * @param lineVisibleOffset the widget offset of the line that the popup must not cover
+	 */
+	void layoutContextInfoPopup(int visibleOffset, int lineVisibleOffset) {
+		fLayoutManager.layoutContextInfoPopup(visibleOffset, lineVisibleOffset);
 	}
 
 	/**
