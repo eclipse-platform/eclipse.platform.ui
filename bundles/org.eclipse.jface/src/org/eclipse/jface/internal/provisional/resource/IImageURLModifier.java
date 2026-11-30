@@ -19,6 +19,15 @@ import java.net.URL;
  * Rewrites image URLs before they are loaded, so icons can be substituted
  * without changing the code that creates the image descriptors. The E4
  * workbench installs the highest ranked OSGi service of this type.
+ * <p>
+ * An image descriptor adapted to {@link URL} still returns the original URL, so
+ * a persisted URL keeps identifying the original image and is modified again
+ * whenever it is loaded. The workbench persists such URLs in their durable
+ * <code>platform:/plugin/</code> form, so the same image can reach the modifier
+ * as <code>bundleentry:</code>, <code>bundleresource:</code> or
+ * <code>platform:/plugin/</code> URL. Match it by bundle and path rather than by
+ * the exact URL.
+ * </p>
  *
  * @see ImageURLModifiers#setURLModifier(IImageURLModifier)
  */
