@@ -162,18 +162,46 @@ public interface IProgressService extends IRunnableContext {
 	 * <code>null</code>), no progress dialog opens and the user cannot cancel the
 	 * runnable. With <code>fork</code> <code>false</code> the runnable runs in the
 	 * calling thread, with <code>fork</code> <code>true</code> in a separate
-	 * thread. Scheduling rules and locks are bound to a thread, so the forked
-	 * thread does not own those of the caller. A rule acquired with
+	 * thread. The runnable is not forked again when the calling thread is a modal
+	 * context thread (see {@link org.eclipse.jface.operation.ModalContext}) or a
+	 * thread forked by a progress service.</li>
+	 * </ul>
+	 * <p>
+	 * <strong>Scheduling rules and locks.</strong> They are bound to a thread, so
+	 * the forked thread does not own those of the caller. A forked runnable that
+	 * waits for a rule or lock owned by the calling thread blocks forever, because
+	 * the caller waits for the runnable. The job manager does not detect this
+	 * deadlock and the user cannot cancel it. Example:
+	 * </p>
+	 *
+	 * <pre>{@code
+	 * Job job = Job.create("Update", monitor -> {
+	 * 	// The job owns the rule, so the runnable below must not run in another
+	 * 	// thread
+	 * 	service.run(true, false, m -> {
+	 * 		IJobManager jobManager = Job.getJobManager();
+	 * 		jobManager.beginRule(rule, m); // blocks forever: the job thread owns rule
+	 * 		try {
+	 * 			modify();
+	 * 		} finally {
+	 * 			jobManager.endRule(rule);
+	 * 		}
+	 * 	});
+	 * });
+	 * job.setRule(rule);
+	 * job.schedule();
+	 * }</pre>
+	 *
+	 * <p>
+	 * To fix it, pass <code>fork</code> <code>false</code> or do not use the
+	 * progress service in the job: both run the runnable in the job thread, which
+	 * owns the rule. A rule acquired with
 	 * {@link org.eclipse.core.runtime.jobs.IJobManager#beginRule} can be moved with
 	 * {@link org.eclipse.core.runtime.jobs.IJobManager#transferRule(org.eclipse.core.runtime.jobs.ISchedulingRule, Thread)}
 	 * in {@link org.eclipse.jface.operation.IThreadListener#threadChange(Thread)}:
 	 * to the forked thread in the first notification and back to the calling thread
-	 * in the second one. The rule of the running Job itself cannot be moved, so
-	 * such callers must pass <code>fork</code> <code>false</code>. The runnable is
-	 * not forked again when the calling thread is a modal context thread (see
-	 * {@link org.eclipse.jface.operation.ModalContext}) or a thread forked by a
-	 * progress service.</li>
-	 * </ul>
+	 * in the second one. The rule of the running Job itself cannot be moved.
+	 * </p>
 	 *
 	 * @since 3.2
 	 */
