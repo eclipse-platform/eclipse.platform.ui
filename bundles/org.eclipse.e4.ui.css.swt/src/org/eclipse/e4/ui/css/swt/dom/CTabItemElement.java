@@ -30,10 +30,10 @@ public class CTabItemElement extends ItemElement {
 	@Override
 	protected void computeStaticPseudoInstances() {
 		super.computeStaticPseudoInstances();
-		// it's CTabFolder. Set selected as static pseudo instance.
-		// because this widget define methods
-		// CTabFolder#setSelectionBackground (Color color)
-		// which set background Color when a CTabItem is selected.
+		// it's CTabItem. Set selected as static pseudo instance.
+		// because this widget defines methods
+		// CTabItem#setSelectionBackground (Color color)
+		// which sets the background Color when a CTabItem is selected.
 		super.addStaticPseudoInstance("selected");
 	}
 
@@ -57,6 +57,7 @@ public class CTabItemElement extends ItemElement {
 		CSSSWTImageHelper.restoreDefaultImage(item);
 		item.setFont(null); // in such case the parent's font will be taken
 		CSSSWTColorHelper.resetForeground(item);
+		CSSSWTColorHelper.resetBackground(item);
 		super.reset();
 	}
 }

@@ -64,13 +64,11 @@ public class CSSPropertyBackgroundSWTHandler extends AbstractCSSPropertyBackgrou
 		if (value instanceof CssPrimitive) {
 			Color newColor = (Color) engine.convert(value, Color.class, widget
 					.getDisplay());
-			if (widget instanceof CTabItem) {
-				CTabFolder folder = ((CTabItem) widget).getParent();
+			if (widget instanceof CTabItem item) {
 				if ("selected".equals(pseudo)) {
-					// tab folder selection manages gradients
-					CSSSWTColorHelper.setSelectionBackground(folder, newColor);
+					CSSSWTColorHelper.setSelectionBackground(item, newColor);
 				} else {
-					CSSSWTColorHelper.setBackground(folder, newColor);
+					CSSSWTColorHelper.setBackground(item, newColor);
 				}
 			} else if (widget instanceof ToolItem) {
 				// ToolItem prevents itself from repaints if the same color is set
@@ -92,6 +90,8 @@ public class CSSPropertyBackgroundSWTHandler extends AbstractCSSPropertyBackgrou
 				return;
 			}
 			if (widget instanceof CTabItem) {
+				// CTabItem only supports a single solid per-item Color, so gradient
+				// lists continue to fall back to the parent CTabFolder.
 				CTabFolder folder = ((CTabItem) widget).getParent();
 				Color[] colors = CSSSWTColorHelper.getSWTColors(grad,
 						folder.getDisplay(), engine);
@@ -148,16 +148,19 @@ public class CSSPropertyBackgroundSWTHandler extends AbstractCSSPropertyBackgrou
 			String pseudo, CSSEngine engine) throws Exception {
 		Widget widget = (Widget) element;
 		Color color = null;
-		if (widget instanceof CTabItem) {
+		if (widget instanceof CTabItem item) {
 			if ("selected".equals(pseudo)) {
-				color = ((CTabItem) widget).getParent()
-						.getSelectionBackground();
+				color = item.getSelectionBackground();
+				if (color == null) {
+					color = item.getParent().getSelectionBackground();
+				}
 			} else {
-				color = ((CTabItem) widget).getParent().getBackground();
+				color = item.getBackground();
+				if (color == null) {
+					color = item.getParent().getBackground();
+				}
 			}
-
-		}
-		else if (widget instanceof ToolItem) {
+		} else if (widget instanceof ToolItem) {
 			color = ((ToolItem) widget).getBackground();
 		}
 

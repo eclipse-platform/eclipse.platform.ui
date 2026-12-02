@@ -16,6 +16,7 @@ package org.eclipse.e4.ui.tests.css.swt;
 import static org.eclipse.e4.ui.tests.css.swt.CssSwtEngine.RED;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.eclipse.e4.ui.css.core.engine.CSSEngine;
 import org.eclipse.e4.ui.css.swt.dom.WidgetElement;
@@ -25,6 +26,7 @@ import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.layout.FillLayout;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
@@ -220,5 +222,104 @@ public class CTabItemSelectionTest {
 			progFg.dispose();
 			progSelFg.dispose();
 		}
+	}
+
+	@Test
+	void testSelectionListenerPreservesProgrammaticItemBackgrounds() {
+		Display display = css.getDisplay();
+		shell = new Shell(display, SWT.SHELL_TRIM);
+		shell.setLayout(new FillLayout());
+
+		// Nest CTabFolder inside a Composite to match the workbench hierarchy and
+		// verify dark-theme-style wildcard rules excluding CTabItem do not clobber items.
+		Composite container = new Composite(shell, SWT.NONE);
+		container.setLayout(new FillLayout());
+		CTabFolder folder = new CTabFolder(container, SWT.NONE);
+		CTabItem item0 = new CTabItem(folder, SWT.NONE);
+		item0.setText("Item 0");
+		CTabItem item1 = new CTabItem(folder, SWT.NONE);
+		item1.setText("Item 1");
+		folder.setSelection(0);
+
+		Color progBg = new Color(180, 230, 180);
+		Color progSelBg = new Color(80, 170, 80);
+		try {
+			item0.setBackground(progBg);
+			item0.setSelectionBackground(progSelBg);
+
+			CSSEngine engine = css.createEngine("""
+					Composite > * > *:not(CTabItem) { background-color: #48484c; }
+					CTabFolder { background-color: #313538; }
+					CTabItem { color: #bbbbbb; }
+					CTabItem:selected { color: #ffffff; }
+					""");
+			engine.applyStyles(shell, true);
+			shell.open();
+			spinEventLoop();
+
+			assertEquals(progBg.getRGB(), item0.getBackground().getRGB());
+			assertEquals(progSelBg.getRGB(), item0.getSelectionBackground().getRGB());
+			assertNull(item1.getBackground());
+			assertNull(item1.getSelectionBackground());
+
+			// Trigger CTabFolderElement's selection listener via SWT.Selection
+			folder.setSelection(item1);
+			Event event = new Event();
+			event.widget = folder;
+			event.item = item1;
+			folder.notifyListeners(SWT.Selection, event);
+			spinEventLoop();
+
+			assertEquals(progBg.getRGB(), item0.getBackground().getRGB());
+			assertEquals(progSelBg.getRGB(), item0.getSelectionBackground().getRGB());
+			assertNull(item1.getBackground());
+			assertNull(item1.getSelectionBackground());
+		} finally {
+			progBg.dispose();
+			progSelBg.dispose();
+		}
+	}
+
+	@Test
+	void testSelectionListenerPreservesDistinctCssItemBackgrounds() {
+		Display display = css.getDisplay();
+		shell = new Shell(display, SWT.SHELL_TRIM);
+		shell.setLayout(new FillLayout());
+
+		CTabFolder folder = new CTabFolder(shell, SWT.NONE);
+		CTabItem item0 = new CTabItem(folder, SWT.NONE);
+		item0.setText("Prod");
+		WidgetElement.setCSSClass(item0, "prod");
+		CTabItem item1 = new CTabItem(folder, SWT.NONE);
+		item1.setText("Dev");
+		WidgetElement.setCSSClass(item1, "dev");
+		folder.setSelection(0);
+
+		RGB originalFolderBg = folder.getBackground().getRGB();
+		RGB originalFolderSelBg = folder.getSelectionBackground().getRGB();
+
+		CSSEngine engine = css.createEngine("""
+				CTabItem.prod { background-color: #ffcccc; }
+				CTabItem.prod:selected { background-color: #ff0000; }
+				CTabItem.dev { background-color: #ccffcc; }
+				CTabItem.dev:selected { background-color: #00ff00; }
+				""");
+		engine.applyStyles(shell, true);
+		shell.open();
+		spinEventLoop();
+
+		folder.setSelection(item1);
+		Event event = new Event();
+		event.widget = folder;
+		event.item = item1;
+		folder.notifyListeners(SWT.Selection, event);
+		spinEventLoop();
+
+		assertEquals(new RGB(255, 204, 204), item0.getBackground().getRGB());
+		assertEquals(new RGB(255, 0, 0), item0.getSelectionBackground().getRGB());
+		assertEquals(new RGB(204, 255, 204), item1.getBackground().getRGB());
+		assertEquals(new RGB(0, 255, 0), item1.getSelectionBackground().getRGB());
+		assertEquals(originalFolderBg, folder.getBackground().getRGB());
+		assertEquals(originalFolderSelBg, folder.getSelectionBackground().getRGB());
 	}
 }

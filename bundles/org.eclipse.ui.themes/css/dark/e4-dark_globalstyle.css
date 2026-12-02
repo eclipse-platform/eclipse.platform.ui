@@ -39,7 +39,7 @@ QualifiedNameComponent, RefactoringStatusViewer,
 MessageLine,
 Button /* SWT-BUG: checkbox inner label font color is not accessible */,
 Composite > *,
-Composite > * > *,
+Composite > * > *:not(CTabItem),
 Group > StyledText {
     background-color:'#org-eclipse-ui-workbench-DARK_BACKGROUND'; 
     color:'#org-eclipse-ui-workbench-DARK_FOREGROUND'; 

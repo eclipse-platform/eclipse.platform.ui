@@ -52,6 +52,8 @@ public class CSSSWTColorHelper {
 
 	private static final String APPLIED_BACKGROUND = "org.eclipse.e4.ui.css.swt.appliedBackground"; //$NON-NLS-1$
 
+	private static final String APPLIED_SELECTION_BACKGROUND = "org.eclipse.e4.ui.css.swt.appliedSelectionBackground"; //$NON-NLS-1$
+
 	private static final String APPLIED_FOREGROUND = "org.eclipse.e4.ui.css.swt.appliedForeground"; //$NON-NLS-1$
 
 	private static final String APPLIED_SELECTION_FOREGROUND = "org.eclipse.e4.ui.css.swt.appliedSelectionForeground"; //$NON-NLS-1$
@@ -448,6 +450,48 @@ public class CSSSWTColorHelper {
 				item.setSelectionForeground(null);
 			}
 			item.setData(APPLIED_SELECTION_FOREGROUND, null);
+		}
+	}
+
+	/**
+	 * Sets the per-item background color on a {@link CTabItem} and records it so
+	 * {@link #resetBackground(CTabItem)} only resets CSS-applied colors.
+	 */
+	public static void setBackground(CTabItem item, Color newColor) {
+		item.setBackground(newColor);
+		item.setData(APPLIED_BACKGROUND, newColor != null ? newColor.getRGB() : null);
+	}
+
+	/**
+	 * Sets the per-item selection background color on a {@link CTabItem} and
+	 * records it so {@link #resetBackground(CTabItem)} only resets CSS-applied
+	 * colors.
+	 */
+	public static void setSelectionBackground(CTabItem item, Color newColor) {
+		item.setSelectionBackground(newColor);
+		item.setData(APPLIED_SELECTION_BACKGROUND, newColor != null ? newColor.getRGB() : null);
+	}
+
+	/**
+	 * Resets per-item background and selection background colors that were applied
+	 * by CSS, preserving colors set programmatically.
+	 */
+	public static void resetBackground(CTabItem item) {
+		Object appliedBackground = item.getData(APPLIED_BACKGROUND);
+		if (appliedBackground instanceof RGB rgb) {
+			Color current = item.getBackground();
+			if (current != null && !current.isDisposed() && rgb.equals(current.getRGB())) {
+				item.setBackground(null);
+			}
+			item.setData(APPLIED_BACKGROUND, null);
+		}
+		Object appliedSelectionBackground = item.getData(APPLIED_SELECTION_BACKGROUND);
+		if (appliedSelectionBackground instanceof RGB rgb) {
+			Color current = item.getSelectionBackground();
+			if (current != null && !current.isDisposed() && rgb.equals(current.getRGB())) {
+				item.setSelectionBackground(null);
+			}
+			item.setData(APPLIED_SELECTION_BACKGROUND, null);
 		}
 	}
 }
