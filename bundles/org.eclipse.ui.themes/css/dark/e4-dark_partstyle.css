@@ -32,7 +32,7 @@
 
 .MPart Composite,
 .MPart Composite > *,
-.MPart Composite > * > *,
+.MPart Composite > * > *:not(CTabItem),
 .MPart Label,
 .MPart ScrolledForm,
 .MPart Form,

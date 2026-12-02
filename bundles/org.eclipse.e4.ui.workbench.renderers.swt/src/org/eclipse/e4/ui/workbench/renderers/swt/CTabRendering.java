@@ -31,6 +31,7 @@ import org.eclipse.e4.ui.model.application.ui.MUIElement;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabFolderRenderer;
+import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
@@ -90,6 +91,11 @@ public class CTabRendering extends CTabFolderRenderer implements ICTabRendering,
 	 * Default value for "dirty indicator" preference for tabs
 	 */
 	public static final boolean SHOW_DIRTY_INDICATOR_ON_TABS_DEFAULT = true;
+
+	private static final RGB WHITE_RGB = new RGB(255, 255, 255);
+	private static final RGB BLACK_RGB = new RGB(0, 0, 0);
+	private static final double HIGHLIGHT_LIGHTNESS_SHIFT = 0.2;
+	private static final double HOT_UNSELECTED_TINT_BLEND = 0.12;
 
 	private static int MIN_VIEW_CHARS = 1;
 	private static int MAX_VIEW_CHARS = Integer.MAX_VALUE;
@@ -263,7 +269,7 @@ public class CTabRendering extends CTabFolderRenderer implements ICTabRendering,
 					state &= ~SWT.BACKGROUND;
 					super.draw(part, state, bounds, gc);
 				} else {
-					drawUnselectedTab(gc, bounds, state);
+					drawUnselectedTab(part, gc, bounds, state);
 					if ((state & SWT.HOT) == 0 && !active) {
 						gc.setAlpha(0x7f);
 						state &= ~SWT.BACKGROUND;
@@ -359,7 +365,17 @@ public class CTabRendering extends CTabFolderRenderer implements ICTabRendering,
 
 
 	void drawSelectedTab(int itemIndex, GC gc, Rectangle bounds) {
-		if (parent.getSingle() && parent.getItem(itemIndex).isShowing()) {
+		CTabItem item = parent.getItem(itemIndex);
+		Color itemSelectionBackground = item.getSelectionBackground();
+		if (parent.getSingle() && item.isShowing()) {
+			if (itemSelectionBackground != null) {
+				Color originalBackground = gc.getBackground();
+				try {
+					fillInsideOuterKeyline(gc, bounds, itemSelectionBackground);
+				} finally {
+					gc.setBackground(originalBackground);
+				}
+			}
 			return;
 		}
 
@@ -376,24 +392,29 @@ public class CTabRendering extends CTabFolderRenderer implements ICTabRendering,
 				bounds.y + bounds.height);// bounds.height
 
 		Pattern backgroundPattern = null;
-		if (selectedTabFillColors == null) {
-			setSelectedTabFill(gc.getDevice().getSystemColor(SWT.COLOR_WHITE));
-		}
-		if (selectedTabFillColors.length == 1) {
-			gc.setBackground(selectedTabFillColors[0]);
-			gc.setForeground(selectedTabFillColors[0]);
-		} else if (selectedTabFillColors.length == 2) {
-			// for now we support the 2-colors gradient for selected tab
-			if (!onBottom) {
-				backgroundPattern = new Pattern(gc.getDevice(), 0, 0, 0, bounds.height + 1, selectedTabFillColors[0],
-						selectedTabFillColors[1]);
-			} else {
-				backgroundPattern = new Pattern(gc.getDevice(), 0, 0, 0, bounds.height + 1, selectedTabFillColors[1],
-						selectedTabFillColors[0]);
+		if (itemSelectionBackground != null) {
+			gc.setBackground(itemSelectionBackground);
+			gc.setForeground(itemSelectionBackground);
+		} else {
+			if (selectedTabFillColors == null) {
+				setSelectedTabFill(gc.getDevice().getSystemColor(SWT.COLOR_WHITE));
 			}
+			if (selectedTabFillColors.length == 1) {
+				gc.setBackground(selectedTabFillColors[0]);
+				gc.setForeground(selectedTabFillColors[0]);
+			} else if (selectedTabFillColors.length == 2) {
+				// for now we support the 2-colors gradient for selected tab
+				if (!onBottom) {
+					backgroundPattern = new Pattern(gc.getDevice(), 0, 0, 0, bounds.height + 1, selectedTabFillColors[0],
+							selectedTabFillColors[1]);
+				} else {
+					backgroundPattern = new Pattern(gc.getDevice(), 0, 0, 0, bounds.height + 1, selectedTabFillColors[1],
+							selectedTabFillColors[0]);
+				}
 
-			gc.setBackgroundPattern(backgroundPattern);
-			gc.setForeground(selectedTabFillColors[1]);
+				gc.setBackgroundPattern(backgroundPattern);
+				gc.setForeground(selectedTabFillColors[1]);
+			}
 		}
 
 		startX = bounds.x - 1;
@@ -444,34 +465,51 @@ public class CTabRendering extends CTabFolderRenderer implements ICTabRendering,
 			gc.drawLine(startX, 0, endX, 0);
 		}
 
-		if (selectedTabHighlightColor != null) {
+		RGB highlightRgb = getSelectedTabHighlightRGB(item);
+		if (highlightRgb != null) {
 			Color originalBackground = gc.getBackground();
-			gc.setForeground(selectedTabHighlightColor);
-			gc.setBackground(selectedTabHighlightColor);
+			Color originalForeground = gc.getForeground();
+			Color derivedHighlight = null;
+			Color highlightColor;
+			if (selectedTabHighlightColor != null && highlightRgb.equals(selectedTabHighlightColor.getRGB())) {
+				highlightColor = selectedTabHighlightColor;
+			} else {
+				derivedHighlight = new Color(highlightRgb);
+				highlightColor = derivedHighlight;
+			}
 			int originalLineWidth = gc.getLineWidth();
-			int highlightHeight = 2;
-			boolean highlightOnTop = drawTabHighlightOnTop;
-			if (onBottom) {
-				highlightOnTop = !highlightOnTop;
+			try {
+				gc.setForeground(highlightColor);
+				gc.setBackground(highlightColor);
+				int highlightHeight = 2;
+				boolean highlightOnTop = drawTabHighlightOnTop;
+				if (onBottom) {
+					highlightOnTop = !highlightOnTop;
+				}
+				// When drawing the highlight at the bottom, simply draw a rectangle
+				int highlightY = highlightOnTop ? outlineBoundsForOutline.y
+						: bounds.y + bounds.height - highlightHeight + (!onBottom ? 1 : 0);
+				// When the rectangle is drawn at the bottom, the outline may not fully cover
+				// the left pixel such that we should start one point to the right (even though
+				// we produce a slight gap then)
+				int xOffset = highlightOnTop ? 0 : 1;
+				gc.fillRectangle(outlineBoundsForOutline.x + xOffset, highlightY,
+						outlineBoundsForOutline.width - xOffset, highlightHeight);
+				if (highlightOnTop && !onBottom) {
+					// Compensate for the outline being draw on top of the filled region by
+					// extending the highlight with an equally wide line next to the filled region
+					gc.setLineWidth(1);
+					gc.drawLine(outlineBoundsForOutline.x, highlightY + highlightHeight,
+							outlineBoundsForOutline.x + outlineBoundsForOutline.width, highlightY + highlightHeight);
+				}
+			} finally {
+				gc.setLineWidth(originalLineWidth);
+				gc.setBackground(originalBackground);
+				gc.setForeground(originalForeground);
+				if (derivedHighlight != null) {
+					derivedHighlight.dispose();
+				}
 			}
-			// When drawing the highlight at the bottom, simply draw a rectangle
-			int highlightY = highlightOnTop ? outlineBoundsForOutline.y
-					: bounds.y + bounds.height - highlightHeight + (!onBottom ? 1 : 0);
-			// When the rectangle is drawn at the bottom, the outline may not fully cover
-			// the left pixel such that we should start one point to the right (even though
-			// we produce a slight gap then)
-			int xOffset = highlightOnTop ? 0 : 1;
-			gc.fillRectangle(outlineBoundsForOutline.x + xOffset, highlightY,
-					outlineBoundsForOutline.width - xOffset, highlightHeight);
-			if (highlightOnTop && !onBottom) {
-				// Compensate for the outline being draw on top of the filled region by
-				// extending the highlight with an equally wide line next to the filled region
-				gc.setLineWidth(1);
-				gc.drawLine(outlineBoundsForOutline.x, highlightY + highlightHeight,
-						outlineBoundsForOutline.x + outlineBoundsForOutline.width, highlightY + highlightHeight);
-			}
-			gc.setLineWidth(originalLineWidth);
-			gc.setBackground(originalBackground);
 		}
 
 		if (backgroundPattern != null) {
@@ -487,15 +525,150 @@ public class CTabRendering extends CTabFolderRenderer implements ICTabRendering,
 		}
 	}
 
-	void drawUnselectedTab(GC gc, Rectangle bounds, int state) {
+	void drawUnselectedTab(int itemIndex, GC gc, Rectangle bounds, int state) {
+		CTabItem item = parent.getItem(itemIndex);
+		Color itemBackground = item.getBackground();
 		if ((state & SWT.HOT) != 0) {
-			Color color = hotUnselectedTabsColorBackground;
-			if (color == null) {
+			RGB hotRgb = getHotUnselectedTabBackgroundRGB(item);
+			Color originalBackground = gc.getBackground();
+			if (hotRgb == null) {
 				// Fallback: if color was not set, use white for highlighting hot tab.
-				color = gc.getDevice().getSystemColor(SWT.COLOR_WHITE);
+				Color fallback = gc.getDevice().getSystemColor(SWT.COLOR_WHITE);
+				if (itemBackground != null) {
+					fillInsideOuterKeyline(gc, bounds, fallback);
+					gc.setBackground(originalBackground);
+				} else {
+					gc.setBackground(fallback);
+					gc.fillRectangle(new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height));
+				}
+			} else if (itemBackground == null && hotUnselectedTabsColorBackground != null
+					&& hotRgb.equals(hotUnselectedTabsColorBackground.getRGB())) {
+				gc.setBackground(hotUnselectedTabsColorBackground);
+				gc.fillRectangle(new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height));
+			} else {
+				Color hotColor = new Color(hotRgb);
+				try {
+					if (itemBackground != null) {
+						fillInsideOuterKeyline(gc, bounds, hotColor);
+					} else {
+						gc.setBackground(hotColor);
+						gc.fillRectangle(new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height));
+					}
+				} finally {
+					gc.setBackground(originalBackground);
+					hotColor.dispose();
+				}
 			}
+		} else if (itemBackground != null) {
+			Color originalBackground = gc.getBackground();
+			try {
+				fillInsideOuterKeyline(gc, bounds, itemBackground);
+			} finally {
+				gc.setBackground(originalBackground);
+			}
+		}
+	}
+
+	/**
+	 * Returns the accent bar RGB drawn on the selected tab, or {@code null} to
+	 * suppress the highlight bar.
+	 * <p>
+	 * When a folder-level {@link #setSelectedTabHighlight(Color) highlight color}
+	 * is active and the item defines a per-item
+	 * {@link CTabItem#getSelectionBackground() selectionBackground}, a darker (or,
+	 * for dark tabs, lighter) shade of the item's selection background is returned
+	 * so the bar harmonizes with the colored tab. Subclasses may override this method to
+	 * supply a custom per-tab highlight color without reflection.
+	 * </p>
+	 *
+	 * @param item the selected tab item
+	 * @return the highlight bar RGB, or {@code null} for no highlight bar
+	 */
+	protected RGB getSelectedTabHighlightRGB(CTabItem item) {
+		if (selectedTabHighlightColor == null) {
+			return null;
+		}
+		Color itemSelectionBackground = item.getSelectionBackground();
+		if (itemSelectionBackground != null) {
+			return shiftLightness(itemSelectionBackground.getRGB(), HIGHLIGHT_LIGHTNESS_SHIFT);
+		}
+		return selectedTabHighlightColor.getRGB();
+	}
+
+	/**
+	 * Returns the background RGB used to fill an unselected tab while it is hovered
+	 * ({@link SWT#HOT}), or {@code null} to fall back to the default system white.
+	 * <p>
+	 * When the item defines a per-item {@link CTabItem#getBackground() background},
+	 * a subtle contrasting tint derived from that color is returned instead of the
+	 * folder-wide hot background. Subclasses may override this method to supply a
+	 * custom per-tab hover color without reflection.
+	 * </p>
+	 *
+	 * @param item the hovered unselected tab item
+	 * @return the hover background RGB, or {@code null} for the default fallback
+	 */
+	protected RGB getHotUnselectedTabBackgroundRGB(CTabItem item) {
+		Color itemBackground = item.getBackground();
+		if (itemBackground != null) {
+			return deriveContrastingRGB(itemBackground.getRGB(), HOT_UNSELECTED_TINT_BLEND);
+		}
+		return hotUnselectedTabsColorBackground != null ? hotUnselectedTabsColorBackground.getRGB() : null;
+	}
+
+	/**
+	 * Darkens a light color or lightens a dark one by shifting its HSL lightness,
+	 * keeping hue and saturation so the result stays as vivid as the base.
+	 */
+	private static RGB shiftLightness(RGB base, double shift) {
+		double r = base.red / 255d;
+		double g = base.green / 255d;
+		double b = base.blue / 255d;
+		double max = Math.max(r, Math.max(g, b));
+		double min = Math.min(r, Math.min(g, b));
+		double lightness = (max + min) / 2;
+		double chroma = max - min;
+		double saturation = chroma == 0 ? 0 : chroma / (1 - Math.abs(2 * lightness - 1));
+		double hue = base.getHSB()[0];
+		boolean dark = 0.299 * base.red + 0.587 * base.green + 0.114 * base.blue < 128;
+		double newLightness = Math.clamp(lightness + (dark ? shift : -shift), 0, 1);
+		double newChroma = (1 - Math.abs(2 * newLightness - 1)) * saturation;
+		double x = newChroma * (1 - Math.abs((hue / 60) % 2 - 1));
+		double m = newLightness - newChroma / 2;
+		double[] rgb = switch ((int) (hue / 60) % 6) {
+		case 0 -> new double[] { newChroma, x, 0 };
+		case 1 -> new double[] { x, newChroma, 0 };
+		case 2 -> new double[] { 0, newChroma, x };
+		case 3 -> new double[] { 0, x, newChroma };
+		case 4 -> new double[] { x, 0, newChroma };
+		default -> new double[] { newChroma, 0, x };
+		};
+		return new RGB((int) Math.round((rgb[0] + m) * 255), (int) Math.round((rgb[1] + m) * 255),
+				(int) Math.round((rgb[2] + m) * 255));
+	}
+
+	private static RGB deriveContrastingRGB(RGB base, double blendWeight) {
+		double luminance = 0.299 * base.red + 0.587 * base.green + 0.114 * base.blue;
+		return base.blend(luminance < 128 ? WHITE_RGB : BLACK_RGB, blendWeight);
+	}
+
+	private void fillInsideOuterKeyline(GC gc, Rectangle bounds, Color color) {
+		Rectangle fill = new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height);
+		Rectangle interior;
+		if (rectShape != null) {
+			interior = new Rectangle(rectShape.x + OUTER_KEYLINE_WIDTH, rectShape.y + OUTER_KEYLINE_WIDTH,
+					Math.max(0, rectShape.width - OUTER_KEYLINE_WIDTH),
+					Math.max(0, rectShape.height - OUTER_KEYLINE_WIDTH));
+		} else {
+			Point parentSize = parent.getSize();
+			interior = new Rectangle(OUTER_KEYLINE_WIDTH, OUTER_KEYLINE_WIDTH,
+					Math.max(0, parentSize.x - 2 * OUTER_KEYLINE_WIDTH),
+					Math.max(0, parentSize.y - 2 * OUTER_KEYLINE_WIDTH));
+		}
+		fill.intersect(interior);
+		if (!fill.isEmpty()) {
 			gc.setBackground(color);
-			gc.fillRectangle(new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height));
+			gc.fillRectangle(fill);
 		}
 	}
 
@@ -728,6 +901,9 @@ public class CTabRendering extends CTabFolderRenderer implements ICTabRendering,
 
 	private void drawSelectedTabBackground(GC gc, Rectangle partHeaderBounds, int state, boolean vertical,
 			Color defaultBackground) {
+		// Intentionally uses folder-level selectedTabFillColors rather than
+		// CTabItem.getSelectionBackground() so per-tab coloring stays confined to the
+		// tab itself and does not bleed into the content area behind editor composites.
 		Color[] colors = selectedTabFillColors;
 		int[] percents = selectedTabFillPercents;
 

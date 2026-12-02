@@ -177,19 +177,18 @@ CTabFolder Canvas {
 	swt-selected-highlight-top: false;
 }
 
-/* text color of unselected tabs in editor*/
+/* text color of unselected tabs in editor */
 #org-eclipse-ui-editorss CTabItem{
 	color: #000000;
-	background-color: '#org-eclipse-ui-workbench-SECONDARY_BACKGROUND';
 }
 
-/*text color and background color of selected tab in editor */
+/* text color of selected tab in editor */
 #org-eclipse-ui-editorss CTabItem:selected{
 	color: #000000;
-	background-color: #ffffff;
 }
 
 #org-eclipse-ui-editorss CTabFolder{
+	background-color: '#org-eclipse-ui-workbench-SECONDARY_BACKGROUND';
 	swt-selected-tab-fill : #ffffff;
 	swt-selected-tab-highlight: #8a8a8a;
 	swt-selected-highlight-top: true;	

@@ -35,6 +35,7 @@ CTabFolder {
     swt-selected-tab-fill: '#org-eclipse-ui-workbench-ACTIVE_TAB_BG_END'; /* title background for selected tab */
     swt-unselected-hot-tab-color-background: #161616; /* Bug 465711 */
     swt-selected-tab-highlight: none;
+    background-color: '#org-eclipse-ui-workbench-ACTIVE_TAB_BG_END'; /* HACK for background of CTabFolder inner Toolbars */
 }
 
 CTabFolder[style~='SWT.DOWN'][style~='SWT.BOTTOM'] {
@@ -52,7 +53,6 @@ CTabFolder.active {
 
 CTabItem,
 CTabItem CLabel {
-    background-color: '#org-eclipse-ui-workbench-ACTIVE_TAB_BG_END'; /* HACK for background of CTabFolder inner Toolbars */
     color: '#org-eclipse-ui-workbench-INACTIVE_TAB_UNSELECTED_TEXT_COLOR';
 }
 
@@ -63,7 +63,6 @@ CTabItem:selected CLabel {
 
 .MPartStack.active > CTabItem,
 .MPartStack.active > CTabItem CLabel {
-    background-color: '#org-eclipse-ui-workbench-ACTIVE_TAB_BG_END'; /* HACK for background of CTabFolder inner Toolbars */
     color: '#org-eclipse-ui-workbench-ACTIVE_TAB_UNSELECTED_TEXT_COLOR';
 }
 .MPartStack.active > CTabItem:selected,
@@ -79,8 +78,7 @@ CTabFolder > Composite#ToolbarComposite {
   background-color: '#org-eclipse-ui-workbench-ACTIVE_TAB_BG_END'; /* HACK for background of CTabFolder inner Toolbars */
 }
 
-CTabFolder.MArea CTabItem, 
-CTabFolder.MArea CTabItem CLabel {
+CTabFolder.MArea {
     background-color: '#org-eclipse-ui-workbench-DARK_BACKGROUND';  /* Disable HACK for background of CTabFolder inner Toolbars */
 }
 
