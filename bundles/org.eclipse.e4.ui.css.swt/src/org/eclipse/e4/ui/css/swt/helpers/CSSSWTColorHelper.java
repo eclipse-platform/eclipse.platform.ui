@@ -32,6 +32,7 @@ import org.eclipse.e4.ui.internal.css.swt.ColorAndFontUtil;
 import org.eclipse.e4.ui.internal.css.swt.definition.IColorAndFontProvider;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
+import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.RGB;
@@ -52,6 +53,8 @@ public class CSSSWTColorHelper {
 	private static final String APPLIED_BACKGROUND = "org.eclipse.e4.ui.css.swt.appliedBackground"; //$NON-NLS-1$
 
 	private static final String APPLIED_FOREGROUND = "org.eclipse.e4.ui.css.swt.appliedForeground"; //$NON-NLS-1$
+
+	private static final String APPLIED_SELECTION_FOREGROUND = "org.eclipse.e4.ui.css.swt.appliedSelectionForeground"; //$NON-NLS-1$
 
 	/** Recorded when a control that had its own color is reset. */
 	private static final Object NOT_OWNED = new Object();
@@ -403,6 +406,48 @@ public class CSSSWTColorHelper {
 	public static void setSelectionBackground(CTabFolder folder, Color newColor) {
 		if (!Objects.equals(folder.getSelectionBackground(), newColor)) {
 			folder.setSelectionBackground(newColor);
+		}
+	}
+
+	/**
+	 * Sets the per-item foreground color on a {@link CTabItem} and records it so
+	 * {@link #resetForeground(CTabItem)} only resets CSS-applied colors.
+	 */
+	public static void setForeground(CTabItem item, Color newColor) {
+		item.setForeground(newColor);
+		item.setData(APPLIED_FOREGROUND, newColor != null ? newColor.getRGB() : null);
+	}
+
+	/**
+	 * Sets the per-item selection foreground color on a {@link CTabItem} and
+	 * records it so {@link #resetForeground(CTabItem)} only resets CSS-applied
+	 * colors.
+	 */
+	public static void setSelectionForeground(CTabItem item, Color newColor) {
+		item.setSelectionForeground(newColor);
+		item.setData(APPLIED_SELECTION_FOREGROUND, newColor != null ? newColor.getRGB() : null);
+	}
+
+	/**
+	 * Resets per-item foreground and selection foreground colors that were applied
+	 * by CSS, preserving colors set programmatically.
+	 */
+	public static void resetForeground(CTabItem item) {
+		Object appliedForeground = item.getData(APPLIED_FOREGROUND);
+		if (appliedForeground instanceof RGB rgb) {
+			Color current = item.getForeground();
+			if (current != null && !current.isDisposed() && rgb.equals(current.getRGB())) {
+				item.setForeground(null);
+			}
+			item.setData(APPLIED_FOREGROUND, null);
+		}
+		Object appliedSelectionForeground = item.getData(APPLIED_SELECTION_FOREGROUND);
+		if (appliedSelectionForeground instanceof RGB rgb) {
+			Color current = item.getSelectionForeground();
+			if (current != null && !current.isDisposed() && rgb.equals(current.getRGB())) {
+				item.setSelectionForeground(null);
+			}
+			item.setData(APPLIED_SELECTION_FOREGROUND, null);
 		}
 	}
 }

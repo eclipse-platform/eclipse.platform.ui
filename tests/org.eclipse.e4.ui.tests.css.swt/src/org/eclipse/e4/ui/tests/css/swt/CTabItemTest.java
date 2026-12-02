@@ -534,11 +534,15 @@ public class CTabItemTest {
 
 	@Test
 	void testForeground() {
-		CTabFolder folder = createTestTabFolder("CTabItem { color: #0000ff }", false);
-		CSSEngine engine = css.getEngine();
-		assertEquals(new RGB(0, 0, 255), folder.getForeground().getRGB());
+		CTabFolder folder = createTestTabFolder(false);
+		RGB originalFolderFg = folder.getForeground().getRGB();
 
+		CSSEngine engine = css.createEngine("CTabItem { color: #0000ff }");
+		engine.applyStyles(folder.getShell(), true);
+
+		assertEquals(originalFolderFg, folder.getForeground().getRGB());
 		for (CTabItem item : folder.getItems()) {
+			assertEquals(new RGB(0, 0, 255), item.getForeground().getRGB());
 			assertEquals("#0000ff", engine.retrieveCSSProperty(item, "color", null));
 		}
 	}
@@ -546,14 +550,15 @@ public class CTabItemTest {
 	@Test
 	void testForeground2() {
 		CTabFolder folder = createTestTabFolder(false);
-		Color preStyledSelectionForeground = folder.getSelectionForeground();
+		RGB preStyledFolderForeground = folder.getForeground().getRGB();
+		RGB preStyledSelectionForeground = folder.getSelectionForeground().getRGB();
 
 		RGB rgb = new RGB(0, 0, 255);
 		String colour = "#0000ff";
 
 		// we want to make sure we pick a unique colour so that we actually test
 		// that the selection's colour has not changed
-		if (rgb.equals(preStyledSelectionForeground.getRGB())) {
+		if (rgb.equals(preStyledSelectionForeground)) {
 			rgb = new RGB(0, 255, 0);
 			colour = "#00ff00";
 		}
@@ -561,23 +566,106 @@ public class CTabItemTest {
 		CSSEngine engine = css.createEngine("CTabItem { color: " + colour + " }");
 		engine.applyStyles(folder, true);
 
-		assertEquals(rgb, folder.getForeground().getRGB());
+		assertEquals(preStyledFolderForeground, folder.getForeground().getRGB());
+		assertEquals(preStyledSelectionForeground, folder.getSelectionForeground().getRGB());
 
 		for (CTabItem item : folder.getItems()) {
+			assertEquals(rgb, item.getForeground().getRGB());
+			assertEquals(preStyledSelectionForeground, item.getSelectionForeground().getRGB());
 			assertEquals(colour, engine.retrieveCSSProperty(item, "color", null));
 		}
-
-		assertEquals(preStyledSelectionForeground.getRGB(), folder.getSelectionForeground().getRGB());
 	}
 
 	@Test
 	void testSelectionForeground() {
-		CTabFolder folder = createTestTabFolder("CTabItem:selected { color: #00ff00 }", false);
-		CSSEngine engine = css.getEngine();
-		assertEquals(new RGB(0, 255, 0), folder.getSelectionForeground().getRGB());
+		CTabFolder folder = createTestTabFolder(false);
+		RGB originalFolderFg = folder.getForeground().getRGB();
+		RGB originalSelectionFg = folder.getSelectionForeground().getRGB();
 
+		CSSEngine engine = css.createEngine("CTabItem:selected { color: #00ff00 }");
+		engine.applyStyles(folder.getShell(), true);
+
+		assertEquals(originalSelectionFg, folder.getSelectionForeground().getRGB());
 		for (CTabItem item : folder.getItems()) {
+			assertEquals(new RGB(0, 255, 0), item.getSelectionForeground().getRGB());
+			assertEquals(originalFolderFg, item.getForeground().getRGB());
 			assertEquals("#00ff00", engine.retrieveCSSProperty(item, "color", "selected"));
+		}
+	}
+
+	@Test
+	void testDistinctPerItemForegroundColorsInSameFolder() {
+		CTabFolder folder = createTestTabFolder(false);
+		RGB originalFolderFg = folder.getForeground().getRGB();
+		RGB originalFolderSelFg = folder.getSelectionForeground().getRGB();
+
+		CTabItem busyItem = folder.getItem(0);
+		CTabItem accentItem = folder.getItem(1);
+		CTabItem defaultItem = folder.getItem(2);
+		WidgetElement.setCSSClass(busyItem, "busy");
+		WidgetElement.setCSSClass(accentItem, "accent");
+
+		CSSEngine engine = css.createEngine("""
+				CTabItem.busy { color: #888888; }
+				CTabItem.busy:selected { color: #aaaaaa; }
+				CTabItem.accent { color: #ff0000; }
+				CTabItem.accent:selected { color: #00ff00; }
+				""");
+		engine.applyStyles(folder.getShell(), true);
+
+		assertEquals(originalFolderFg, folder.getForeground().getRGB());
+		assertEquals(originalFolderSelFg, folder.getSelectionForeground().getRGB());
+
+		assertEquals(new RGB(0x88, 0x88, 0x88), busyItem.getForeground().getRGB());
+		assertEquals(new RGB(0xaa, 0xaa, 0xaa), busyItem.getSelectionForeground().getRGB());
+		assertEquals("#888888", engine.retrieveCSSProperty(busyItem, "color", null));
+		assertEquals("#aaaaaa", engine.retrieveCSSProperty(busyItem, "color", "selected"));
+
+		assertEquals(new RGB(255, 0, 0), accentItem.getForeground().getRGB());
+		assertEquals(new RGB(0, 255, 0), accentItem.getSelectionForeground().getRGB());
+		assertEquals("#ff0000", engine.retrieveCSSProperty(accentItem, "color", null));
+		assertEquals("#00ff00", engine.retrieveCSSProperty(accentItem, "color", "selected"));
+
+		assertEquals(originalFolderFg, defaultItem.getForeground().getRGB());
+		assertEquals(originalFolderSelFg, defaultItem.getSelectionForeground().getRGB());
+	}
+
+	@Test
+	void testResetClearsCssForegroundAndPreservesProgrammaticForeground() {
+		CTabFolder folder = createTestTabFolder(false);
+		RGB originalFolderFg = folder.getForeground().getRGB();
+		RGB originalFolderSelFg = folder.getSelectionForeground().getRGB();
+		CTabItem cssItem = folder.getItem(0);
+		CTabItem programmaticItem = folder.getItem(1);
+		WidgetElement.setCSSClass(cssItem, "accent");
+
+		Color programmaticFg = new Color(10, 20, 30);
+		Color programmaticSelFg = new Color(40, 50, 60);
+		try {
+			programmaticItem.setForeground(programmaticFg);
+			programmaticItem.setSelectionForeground(programmaticSelFg);
+
+			CSSEngine engine = css.createEngine("""
+					CTabItem.accent { color: #ff0000; }
+					CTabItem.accent:selected { color: #00ff00; }
+					""");
+			engine.applyStyles(folder.getShell(), true);
+
+			assertEquals(new RGB(255, 0, 0), cssItem.getForeground().getRGB());
+			assertEquals(new RGB(0, 255, 0), cssItem.getSelectionForeground().getRGB());
+			assertEquals(programmaticFg.getRGB(), programmaticItem.getForeground().getRGB());
+			assertEquals(programmaticSelFg.getRGB(), programmaticItem.getSelectionForeground().getRGB());
+
+			((CTabItemElement) engine.getElement(cssItem)).reset();
+			((CTabItemElement) engine.getElement(programmaticItem)).reset();
+
+			assertEquals(originalFolderFg, cssItem.getForeground().getRGB());
+			assertEquals(originalFolderSelFg, cssItem.getSelectionForeground().getRGB());
+			assertEquals(programmaticFg.getRGB(), programmaticItem.getForeground().getRGB());
+			assertEquals(programmaticSelFg.getRGB(), programmaticItem.getSelectionForeground().getRGB());
+		} finally {
+			programmaticFg.dispose();
+			programmaticSelFg.dispose();
 		}
 	}
 

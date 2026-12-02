@@ -20,7 +20,6 @@ import org.eclipse.e4.ui.css.core.engine.CSSEngine;
 import org.eclipse.e4.ui.css.swt.CSSSWTConstants;
 import org.eclipse.e4.ui.css.swt.helpers.CSSSWTColorHelper;
 import org.eclipse.e4.ui.css.swt.helpers.SWTElementHelpers;
-import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.widgets.Button;
@@ -66,12 +65,11 @@ public class CSSPropertyTextSWTHandler extends AbstractCSSPropertyTextHandler {
 			return;
 		}
 
-		if (widget instanceof CTabItem) {
-			CTabFolder folder = ((CTabItem) widget).getParent();
+		if (widget instanceof CTabItem item) {
 			if ("selected".equals(pseudo)) {
-				CSSSWTColorHelper.setSelectionForeground(folder, newColor);
+				CSSSWTColorHelper.setSelectionForeground(item, newColor);
 			} else {
-				CSSSWTColorHelper.setForeground(folder, newColor);
+				CSSSWTColorHelper.setForeground(item, newColor);
 			}
 		} else if (widget instanceof ToolItem) {
 			// ToolItem prevents itself from repaints if the same color is set
@@ -114,11 +112,11 @@ public class CSSPropertyTextSWTHandler extends AbstractCSSPropertyTextHandler {
 			CSSEngine engine) throws Exception {
 		Widget widget = (Widget) element;
 		Color color = null;
-		if (widget instanceof CTabItem) {
+		if (widget instanceof CTabItem item) {
 			if ("selected".equals(pseudo)) {
-				color = ((CTabItem) widget).getParent().getSelectionForeground();
+				color = item.getSelectionForeground();
 			} else {
-				color = ((CTabItem) widget).getParent().getForeground();
+				color = item.getForeground();
 			}
 		} else if (widget instanceof Control) {
 			color = ((Control) widget).getForeground();

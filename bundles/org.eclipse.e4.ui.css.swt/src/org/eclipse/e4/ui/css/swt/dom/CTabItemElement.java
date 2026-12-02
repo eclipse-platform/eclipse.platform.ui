@@ -14,6 +14,7 @@
 package org.eclipse.e4.ui.css.swt.dom;
 
 import org.eclipse.e4.ui.css.core.engine.CSSEngine;
+import org.eclipse.e4.ui.css.swt.helpers.CSSSWTColorHelper;
 import org.eclipse.e4.ui.css.swt.helpers.CSSSWTImageHelper;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
@@ -55,6 +56,7 @@ public class CTabItemElement extends ItemElement {
 		CTabItem item = getItem();
 		CSSSWTImageHelper.restoreDefaultImage(item);
 		item.setFont(null); // in such case the parent's font will be taken
+		CSSSWTColorHelper.resetForeground(item);
 		super.reset();
 	}
 }
