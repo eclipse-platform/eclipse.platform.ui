@@ -128,6 +128,11 @@ public class WorkbenchPreview implements IThemePreview {
 	private void setColorsAndFonts() {
 		folder.setSelectionForeground(theme.getColorRegistry().get(IWorkbenchThemeConstants.ACTIVE_TAB_TEXT_COLOR));
 		folder.setForeground(theme.getColorRegistry().get(IWorkbenchThemeConstants.INACTIVE_TAB_TEXT_COLOR));
+		// CSS colors the items themselves, which would hide the previewed folder colors
+		for (CTabItem item : folder.getItems()) {
+			item.setSelectionForeground(null);
+			item.setForeground(null);
+		}
 
 		Color[] colors = new Color[2];
 		colors[0] = theme.getColorRegistry().get(IWorkbenchThemeConstants.INACTIVE_TAB_BG_START);
