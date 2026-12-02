@@ -50,6 +50,17 @@ ToolItem {
 	background-color: unset;
 }
 
+/* Let push buttons draw the native dark button; check boxes and radio buttons keep the CSS colors for their labels */
+Button[style~='SWT.PUSH'],
+.MPart Button[style~='SWT.PUSH'],
+.MPart Form Button[style~='SWT.PUSH'],
+.MPartStack.active .MPart Form Button[style~='SWT.PUSH'],
+#org-eclipse-help-ui-HelpView Form Button[style~='SWT.PUSH'],
+.MPartStack.active #org-eclipse-help-ui-HelpView Form Button[style~='SWT.PUSH'] {
+	background-color: unset;
+	color: unset;
+}
+
 /* ##################### Bottom Status Bar ####################### */
 
 StatusLine,
