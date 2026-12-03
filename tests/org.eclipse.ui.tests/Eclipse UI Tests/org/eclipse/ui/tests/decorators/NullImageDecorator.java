@@ -25,7 +25,7 @@ public class NullImageDecorator implements ILightweightLabelDecorator {
 	/**
 	 * Whether we should fail with an exception
 	 */
-	public static boolean fail = false;
+	public static volatile boolean fail = false;
 
 	public NullImageDecorator() {
 	}
