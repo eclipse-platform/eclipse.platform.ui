@@ -294,17 +294,22 @@ public class UrlImageDescriptorTest {
 		assertEquals(114, descriptor.getImageData(200).width);
 	}
 
+	/**
+	 * The workbench persists adapted URLs as icon URIs, so they must survive a
+	 * removed or changed modifier.
+	 */
 	@Test
-	public void testURLModifierIsAppliedToAdaptedURL() {
+	public void testAdaptedURLIsOriginalAndModifiedWhenLoaded() {
 		URL zoomIn = FileImageDescriptorTest.class.getResource("/icons/imagetests/zoomIn.png");
 		URL rectangular = FileImageDescriptorTest.class.getResource("/icons/imagetests/rectangular-57x16.png");
 		ImageDescriptor descriptor = ImageDescriptor.createFromURL(zoomIn);
 
-		ImageURLModifiers.setURLModifier(_ -> rectangular);
+		ImageURLModifiers.setURLModifier(url -> zoomIn.toExternalForm().equals(url.toExternalForm()) ? rectangular : url);
 
 		URL adapted = Adapters.adapt(descriptor, URL.class);
 		assertNotNull(adapted, "URLImageDescriptor does not adapt to URL");
-		assertEquals(rectangular.toExternalForm(), adapted.toExternalForm());
+		assertEquals(zoomIn.toExternalForm(), adapted.toExternalForm());
+		assertEquals(57, ImageDescriptor.createFromURL(adapted).getImageData(100).width);
 	}
 
 	private static String imagePath(ImageDescriptor descriptor, int zoom) {
