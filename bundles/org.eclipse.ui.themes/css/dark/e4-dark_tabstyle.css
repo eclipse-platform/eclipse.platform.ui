@@ -56,6 +56,11 @@ CTabItem CLabel {
     color: '#org-eclipse-ui-workbench-INACTIVE_TAB_UNSELECTED_TEXT_COLOR';
 }
 
+/* A tab carries its part's classes, so keep the .MPart text color off it; must precede CTabItem:selected */
+CTabItem.MPart {
+    color: '#org-eclipse-ui-workbench-INACTIVE_TAB_UNSELECTED_TEXT_COLOR';
+}
+
 CTabItem:selected,
 CTabItem:selected CLabel {
     color: '#org-eclipse-ui-workbench-INACTIVE_TAB_SELECTED_TEXT_COLOR';
