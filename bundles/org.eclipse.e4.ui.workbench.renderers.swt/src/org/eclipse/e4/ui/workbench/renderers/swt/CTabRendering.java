@@ -41,6 +41,7 @@ import org.eclipse.swt.graphics.Pattern;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
+import org.eclipse.swt.widgets.Event;
 
 @SuppressWarnings("restriction")
 public class CTabRendering extends CTabFolderRenderer implements ICTabRendering, IPreferenceChangeListener {
@@ -794,11 +795,17 @@ public class CTabRendering extends CTabFolderRenderer implements ICTabRendering,
 	}
 
 	public void setPadding(int paddingLeft, int paddingRight, int paddingTop, int paddingBottom) {
+		Rectangle clientArea = parent.getClientArea();
 		this.paddingLeft = paddingLeft;
 		this.paddingRight = paddingRight;
 		this.paddingTop = paddingTop;
 		this.paddingBottom = paddingBottom;
 		parent.redraw();
+		// the folder cannot see a trim change of its renderer, so report it as CTabFolder does for its own
+		if (!clientArea.equals(parent.getClientArea())) {
+			parent.notifyListeners(SWT.Resize, new Event());
+			parent.layout();
+		}
 	}
 
 	@Override
