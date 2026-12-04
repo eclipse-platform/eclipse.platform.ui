@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<component id="org.eclipse.jface" version="2">
+    <resource path="META-INF/MANIFEST.MF">
+        <filter id="926941240">
+            <message_arguments>
+                <message_argument value="3.42.0"/>
+                <message_argument value="3.41.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/eclipse/jface/viewers/IStructuredSelection.java" type="org.eclipse.jface.viewers.IStructuredSelection">
+        <filter id="404000815">
+            <message_arguments>
+                <message_argument value="org.eclipse.jface.viewers.IStructuredSelection"/>
+                <message_argument value="stream(Class&lt;T&gt;)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+</component>
