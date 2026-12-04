@@ -26,7 +26,7 @@ public class HeavyNullTextDecorator implements ILabelDecorator {
 	/**
 	 * Whether we should fail with an exception
 	 */
-	public static boolean fail = false;
+	public static volatile boolean fail = false;
 
 	public HeavyNullTextDecorator() {
 	}

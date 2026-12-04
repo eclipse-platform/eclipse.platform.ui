@@ -58,6 +58,9 @@ public abstract class DecoratorEnablementTestCase extends AbstractNavigatorTest
 	@After
 	public final void removeListener() throws Exception {
 		getDecoratorManager().removeListener(this);
+		if (definition != null) {
+			definition.setEnabled(false);
+		}
 	}
 
 	/**
