@@ -55,11 +55,13 @@ import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Widget;
+import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -423,14 +425,84 @@ public class StackRendererTest {
 		assertEquals(4, tabFolder.getChildren().length);
 
 		Composite outerOnboardingComposite = (Composite) tabFolder.getChildren()[2];
-		Rectangle expected = new Rectangle(StackRenderer.ONBOARDING_SPACING, StackRenderer.ONBOARDING_TOP_SPACING,
-				tabFolder.getSize().x - 2 * StackRenderer.ONBOARDING_SPACING,
-				tabFolder.getSize().y - StackRenderer.ONBOARDING_TOP_SPACING - StackRenderer.ONBOARDING_SPACING);
-		assertEquals(expected, outerOnboardingComposite.getBounds());
+		assertEquals(tabFolder.getClientArea(), outerOnboardingComposite.getBounds());
 		Composite innerOnboardingComposite = (Composite) outerOnboardingComposite.getChildren()[0];
 		assertEquals(2, innerOnboardingComposite.getChildren().length);
 		assertNull(((Label) innerOnboardingComposite.getChildren()[0]).getImage());
 		assertEquals("", ((Label) innerOnboardingComposite.getChildren()[1]).getText());
+	}
+
+	@Test
+	public void testOnboardingFollowsClientAreaOfEditorStack() {
+		PartStackUtil.makeEditorStack(partStack);
+
+		contextRule.createAndRunWorkbench(window);
+
+		CTabFolder tabFolder = (CTabFolder) partStack.getWidget();
+		// a higher tab row shrinks the client area without resizing the folder
+		assertOnboardingFollowsClientArea(tabFolder, () -> tabFolder.setTabHeight(tabFolder.getTabHeight() + 20));
+	}
+
+	@Test
+	public void testOnboardingFollowsReplacedRendererOfEditorStack() {
+		PartStackUtil.makeEditorStack(partStack);
+
+		contextRule.createAndRunWorkbench(window);
+
+		CTabFolder tabFolder = (CTabFolder) partStack.getWidget();
+		assertOnboardingFollowsClientArea(tabFolder, () -> tabFolder.setRenderer(new CTabRendering(tabFolder)));
+	}
+
+	@Test
+	public void testOnboardingFollowsTabHeightWithCTabRendering() {
+		PartStackUtil.makeEditorStack(partStack);
+
+		contextRule.createAndRunWorkbench(window);
+
+		CTabFolder tabFolder = (CTabFolder) partStack.getWidget();
+		useCTabRendering(tabFolder);
+		assertOnboardingFollowsClientArea(tabFolder, () -> tabFolder.setTabHeight(tabFolder.getTabHeight() + 20));
+	}
+
+	@Test
+	public void testOnboardingFollowsPaddingOfCTabRendering() {
+		PartStackUtil.makeEditorStack(partStack);
+
+		contextRule.createAndRunWorkbench(window);
+
+		CTabFolder tabFolder = (CTabFolder) partStack.getWidget();
+		CTabRendering renderer = useCTabRendering(tabFolder);
+		assertOnboardingFollowsClientArea(tabFolder, () -> renderer.setPadding(10, 10, 10, 10));
+	}
+
+	private static CTabRendering useCTabRendering(CTabFolder tabFolder) {
+		CTabRendering renderer = new CTabRendering(tabFolder);
+		tabFolder.setRenderer(renderer);
+		Composite outerOnboardingComposite = (Composite) tabFolder.getChildren()[2];
+		assertTrue(DisplayHelper.waitForCondition(tabFolder.getDisplay(), 5000,
+				() -> tabFolder.getClientArea().equals(outerOnboardingComposite.getBounds())),
+				"onboarding area does not match the client area of the folder with CTabRendering");
+		return renderer;
+	}
+
+	/**
+	 * Applies a change that alters the client area of the folder without resizing
+	 * it, and checks that the onboarding area follows the client area.
+	 */
+	private static void assertOnboardingFollowsClientArea(CTabFolder tabFolder, Runnable clientAreaChange) {
+		Composite outerOnboardingComposite = (Composite) tabFolder.getChildren()[2];
+		Rectangle clientArea = tabFolder.getClientArea();
+		assertEquals(clientArea, outerOnboardingComposite.getBounds());
+		Point folderSize = tabFolder.getSize();
+
+		clientAreaChange.run();
+
+		DisplayHelper.waitForCondition(tabFolder.getDisplay(), 5000,
+				() -> !clientArea.equals(tabFolder.getClientArea())
+						&& tabFolder.getClientArea().equals(outerOnboardingComposite.getBounds()));
+		assertEquals(folderSize, tabFolder.getSize());
+		assertNotEquals(clientArea, tabFolder.getClientArea());
+		assertEquals(tabFolder.getClientArea(), outerOnboardingComposite.getBounds());
 	}
 
 	@Test
@@ -552,17 +624,25 @@ public class StackRendererTest {
 		assertEquals(4, tabFolder.getChildren().length);
 
 		Composite outerOnboardingComposite = (Composite) tabFolder.getChildren()[2];
-		Rectangle expected = new Rectangle(StackRenderer.ONBOARDING_SPACING, StackRenderer.ONBOARDING_TOP_SPACING,
-				tabFolder.getSize().x - 2 * StackRenderer.ONBOARDING_SPACING,
-				tabFolder.getSize().y - StackRenderer.ONBOARDING_TOP_SPACING - StackRenderer.ONBOARDING_SPACING);
-		assertEquals(expected, outerOnboardingComposite.getBounds());
+		Rectangle clientArea = tabFolder.getClientArea();
+		assertEquals(clientArea, outerOnboardingComposite.getBounds());
 
 		MPart part1 = ems.createModelElement(MPart.class);
 		partStack.getChildren().add(part1);
 		partStack.setSelectedElement(part1);
 
-		expected = new Rectangle(StackRenderer.ONBOARDING_SPACING, StackRenderer.ONBOARDING_TOP_SPACING, 0, 0);
-		assertEquals(expected, outerOnboardingComposite.getBounds());
+		assertFalse(outerOnboardingComposite.getVisible());
+		assertEquals(new Rectangle(clientArea.x, clientArea.y, 0, 0), outerOnboardingComposite.getBounds());
+
+		tabFolder.setTabHeight(tabFolder.getTabHeight() + 20);
+		DisplayHelper.waitForCondition(tabFolder.getDisplay(), 5000,
+				() -> !clientArea.equals(tabFolder.getClientArea()));
+		partStack.getChildren().remove(part1);
+
+		assertEquals(0, tabFolder.getItemCount());
+		assertTrue(outerOnboardingComposite.getVisible());
+		assertNotEquals(clientArea, tabFolder.getClientArea());
+		assertEquals(tabFolder.getClientArea(), outerOnboardingComposite.getBounds());
 	}
 
 	/**
