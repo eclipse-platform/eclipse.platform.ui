@@ -24,6 +24,7 @@ import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
@@ -414,6 +415,45 @@ public class CTabRenderingTest {
 
 	private static RGB pixelAt(ImageData data, int x, int y) {
 		return data.palette.getRGB(data.getPixel(x, y));
+	}
+
+	@Test
+	public void testSelectedControlAndResizeListenersFollowPaddingChange() {
+		Composite content = selectTabWithContent();
+		int[] resizeCount = { 0 };
+		folder.addListener(SWT.Resize, e -> resizeCount[0]++);
+		Rectangle clientArea = folder.getClientArea();
+
+		renderer.setPadding(10, 10, 10, 10);
+
+		assertNotEquals(clientArea, folder.getClientArea());
+		assertEquals(folder.getClientArea(), content.getBounds());
+		assertEquals(1, resizeCount[0]);
+	}
+
+	@Test
+	public void testUnchangedPaddingSendsNoResize() {
+		Composite content = selectTabWithContent();
+		int[] resizeCount = { 0 };
+		folder.addListener(SWT.Resize, e -> resizeCount[0]++);
+		Rectangle padding = renderer.getPadding();
+
+		renderer.setPadding(padding.height, padding.y, padding.x, padding.width);
+
+		assertEquals(folder.getClientArea(), content.getBounds());
+		assertEquals(0, resizeCount[0]);
+	}
+
+	private Composite selectTabWithContent() {
+		CTabItem item = new CTabItem(folder, SWT.NONE);
+		Composite content = new Composite(folder, SWT.NONE);
+		item.setControl(content);
+		folder.setSelection(0);
+		while (folder.getDisplay().readAndDispatch()) {
+			// run the folder's pending updates
+		}
+		assertEquals(folder.getClientArea(), content.getBounds());
+		return content;
 	}
 
 	/**
