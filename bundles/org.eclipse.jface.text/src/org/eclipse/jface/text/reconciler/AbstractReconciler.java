@@ -20,6 +20,7 @@ import org.eclipse.core.runtime.Assert;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.core.runtime.SafeRunner;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.IJobFunction;
 import org.eclipse.core.runtime.jobs.Job;
@@ -81,7 +82,7 @@ abstract public class AbstractReconciler implements IReconciler {
 
 		private final String fName;
 
-		private boolean fIsAlive;
+		private volatile boolean fIsAlive;
 
 		private volatile Thread fThread;
 
@@ -126,14 +127,14 @@ abstract public class AbstractReconciler implements IReconciler {
 
 		/**
 		 * Suspends the caller of this method until this background thread has
-		 * emptied the dirty region queue.
+		 * emptied the dirty region queue or has terminated.
 		 */
 		public void suspendCallerWhileDirty() {
 			AbstractReconciler.this.signalWaitForFinish();
 			boolean isDirty;
 			do {
 				synchronized (fDirtyRegionQueue) {
-					isDirty= fDirtyRegionQueue.getSize() > 0;
+					isDirty= fIsAlive && fDirtyRegionQueue.getSize() > 0;
 					if (isDirty) {
 						try {
 							fDirtyRegionQueue.wait();
@@ -213,7 +214,8 @@ abstract public class AbstractReconciler implements IReconciler {
 					fProgressMonitor.setCanceled(false);
 
 					try {
-						process(r);
+						DirtyRegion region= r;
+						SafeRunner.run(() -> process(region));
 					} finally {
 						fIsProcessing= false;
 					}
@@ -229,7 +231,10 @@ abstract public class AbstractReconciler implements IReconciler {
 					fIsActive= false;
 				}
 			} finally {
-				fIsAlive= false;
+				synchronized (fDirtyRegionQueue) {
+					fIsAlive= false;
+					fDirtyRegionQueue.notifyAll(); // release suspendCallerWhileDirty()
+				}
 			}
 		}
 
@@ -295,7 +300,7 @@ abstract public class AbstractReconciler implements IReconciler {
 						return Status.CANCEL_STATUS;
 					}
 					try {
-						initialProcess();
+						SafeRunner.run(AbstractReconciler.this::initialProcess);
 					} finally {
 						fIsProcessing= false;
 					}
