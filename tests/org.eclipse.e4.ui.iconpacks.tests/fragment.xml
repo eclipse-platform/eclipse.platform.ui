@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<fragment>
+   <!-- Test icon packs, see IconPacksTest -->
+   <extension
+         point="org.eclipse.e4.ui.iconpacks.iconPacks">
+      <iconPack
+            id="org.eclipse.e4.ui.iconpacks.tests.first"
+            mapping="data/iconpacks/first.properties"
+            name="Test Icon Pack First">
+      </iconPack>
+      <iconPack
+            description="Second test icon pack"
+            id="org.eclipse.e4.ui.iconpacks.tests.second"
+            mapping="data/iconpacks/second.properties"
+            name="Test Icon Pack Second">
+      </iconPack>
+      <iconPack
+            id="org.eclipse.e4.ui.iconpacks.tests.formats"
+            mapping="data/iconpacks/formats.properties"
+            name="Test Icon Pack Formats">
+      </iconPack>
+   </extension>
+</fragment>
