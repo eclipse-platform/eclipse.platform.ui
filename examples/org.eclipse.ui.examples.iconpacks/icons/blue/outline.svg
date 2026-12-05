@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" version="1.1" id="svg6">
+  <defs id="defs6">
+    <clipPath clipPathUnits="userSpaceOnUse" id="clipPath7">
+      <g id="g8">
+        <rect width="16" height="16" fill="#ffffff" id="rect8" x="0" y="0" />
+      </g>
+    </clipPath>
+    </defs>
+  <path id="rect1-2" style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#0050ff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1" d="M 9.75 0 A 1.0001 1.0001 0 0 0 8.75 1 L 8.75 6.25 A 1.0001 1.0001 0 0 0 9.75 7.25 L 15 7.25 A 1.0001 1.0001 0 0 0 16 6.25 L 16 1 A 1.0001 1.0001 0 0 0 15 0 L 9.75 0 z " />
+  <path id="rect1-2-81" style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#0050ff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000" d="m 9.75,8.75 a 1.0001,1.0001 0 0 0 -1,1 V 15 a 1.0001,1.0001 0 0 0 1,1 H 15 a 1.0001,1.0001 0 0 0 1,-1 V 9.75 a 1.0001,1.0001 0 0 0 -1,-1 z" />
+  <path id="rect1-2-3" style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#0050ff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000" d="m 1,8.75 a 1.0001,1.0001 0 0 0 -1,1 V 15 a 1.0001,1.0001 0 0 0 1,1 h 5.25 a 1.0001,1.0001 0 0 0 1,-1 V 9.75 a 1.0001,1.0001 0 0 0 -1,-1 z" />
+  <path id="rect1-2-8" style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#0050ff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000" d="M 1,0 A 1.0001,1.0001 0 0 0 0,1 v 5.25 a 1.0001,1.0001 0 0 0 1,1 h 5.25 a 1.0001,1.0001 0 0 0 1,-1 V 1 a 1.0001,1.0001 0 0 0 -1,-1 z" />
+</svg>

@@ -1,0 +1,145 @@
+/*******************************************************************************
+ * Copyright (c) 2026 Vector Informatik GmbH and others.
+ *
+ * This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License 2.0
+ * which accompanies this distribution, and is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *******************************************************************************/
+package org.eclipse.e4.ui.internal.iconpacks;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Properties;
+
+import org.eclipse.core.runtime.ILog;
+import org.osgi.framework.Bundle;
+
+/**
+ * An icon pack contributed via the <code>org.eclipse.e4.ui.iconpacks.iconPacks</code>
+ * extension point. It replaces original icons, identified by
+ * <code>&lt;bundle symbolic name&gt;/&lt;path in bundle&gt;</code>, with icons
+ * contained in the contributing bundle.
+ * <p>
+ * The replacements are defined in a mapping file in properties format, whose
+ * keys are the original icons and whose values are the paths of the
+ * replacement icons inside the contributing bundle:
+ * </p>
+ *
+ * <pre>
+ * org.eclipse.ui/icons/full/etool16/copy_edit.svg = icons/copy.svg
+ * </pre>
+ */
+public final class IconPack {
+
+	private final String id;
+	private final String name;
+	private final String description;
+	private final Bundle bundle;
+	private final String mappingPath;
+
+	/**
+	 * @param id          the unique ID of the pack
+	 * @param name        the name of the pack as shown to the user
+	 * @param description the description of the pack, or <code>null</code>
+	 * @param bundle      the bundle containing the mapping file and the
+	 *                    replacement icons
+	 * @param mappingPath the path of the mapping file inside the bundle
+	 */
+	public IconPack(String id, String name, String description, Bundle bundle, String mappingPath) {
+		this.id = Objects.requireNonNull(id);
+		this.name = Objects.requireNonNull(name);
+		this.description = description;
+		this.bundle = Objects.requireNonNull(bundle);
+		this.mappingPath = Objects.requireNonNull(mappingPath);
+	}
+
+	public String getId() {
+		return id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	/**
+	 * @return the description of the pack, or <code>null</code> if it has none
+	 */
+	public String getDescription() {
+		return description;
+	}
+
+	/**
+	 * @return the symbolic name of the bundle providing the pack
+	 */
+	public String getContributorName() {
+		return bundle.getSymbolicName();
+	}
+
+	/**
+	 * Reads the mapping file of this pack. Entries whose replacement icon is empty,
+	 * ends with a slash or does not exist are logged and skipped, as is a
+	 * malformed mapping file.
+	 *
+	 * @return the replacement URLs by the key of the original icon, with or
+	 *         without image file extension
+	 */
+	public Map<IconKey, URL> loadReplacements() {
+		URL mappingURL = bundle.getEntry(mappingPath);
+		if (mappingURL == null) {
+			log().error("Mapping file '" + mappingPath + "' of icon pack '" + id + "' not found in bundle " //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+					+ bundle.getSymbolicName());
+			return Collections.emptyMap();
+		}
+		Properties mapping = new Properties();
+		try (InputStream in = mappingURL.openStream();
+				Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+			mapping.load(reader);
+		} catch (IOException | IllegalArgumentException e) {
+			log().error("Cannot read mapping file of icon pack '" + id + "'", e); //$NON-NLS-1$ //$NON-NLS-2$
+			return Collections.emptyMap();
+		}
+		Map<IconKey, URL> replacements = new HashMap<>();
+		for (String original : mapping.stringPropertyNames()) {
+			String replacementPath = mapping.getProperty(original).trim();
+			IconKey key = IconKey.parse(original);
+			if (key == null) {
+				log().warn("Ignoring invalid original icon '" + original + "' in icon pack '" + id + "'"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+				continue;
+			}
+			if (replacementPath.isEmpty() || replacementPath.endsWith("/")) { //$NON-NLS-1$
+				log().warn("Ignoring invalid replacement icon '" + replacementPath + "' for '" + original //$NON-NLS-1$ //$NON-NLS-2$
+						+ "' in icon pack '" + id + "'"); //$NON-NLS-1$ //$NON-NLS-2$
+				continue;
+			}
+			URL replacement = bundle.getEntry(replacementPath);
+			if (replacement == null) {
+				log().warn("Replacement icon '" + replacementPath + "' of icon pack '" + id + "' not found"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+				continue;
+			}
+			if (replacements.put(key, replacement) != null) {
+				log().warn("Icon '" + key + "' is mapped more than once in icon pack '" + id + "'"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+			}
+		}
+		return replacements;
+	}
+
+	private static ILog log() {
+		return ILog.of(IconPack.class);
+	}
+
+	@Override
+	public String toString() {
+		return "IconPack[" + id + "]"; //$NON-NLS-1$ //$NON-NLS-2$
+	}
+}
