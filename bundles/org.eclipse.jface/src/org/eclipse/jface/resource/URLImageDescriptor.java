@@ -357,7 +357,7 @@ class URLImageDescriptor extends ImageDescriptor implements IAdaptable {
 
 	/**
 	 * Resolves the given URL string, applying the URL modifier. Every code path of
-	 * this descriptor resolves its URL here.
+	 * this descriptor that loads an image resolves its URL here.
 	 */
 	private static URL getURL(String urlString) {
 		URL result = toURL(urlString);
@@ -384,7 +384,8 @@ class URLImageDescriptor extends ImageDescriptor implements IAdaptable {
 	@Override
 	public <T> T getAdapter(Class<T> adapter) {
 		if (adapter == URL.class) {
-			return adapter.cast(getURL(url));
+			// the original identifies the image, e.g. when persisted, and is modified again when loaded
+			return adapter.cast(toURL(url));
 		}
 		if (adapter == ImageFileNameProvider.class) {
 			return adapter.cast(createURLImageFileNameProvider());
