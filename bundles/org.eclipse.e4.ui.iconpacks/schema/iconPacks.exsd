@@ -1,0 +1,160 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Schema file written by PDE -->
+<schema targetNamespace="org.eclipse.e4.ui.iconpacks" xmlns="http://www.w3.org/2001/XMLSchema">
+<annotation>
+      <appinfo>
+         <meta.schema plugin="org.eclipse.e4.ui.iconpacks" id="iconPacks" name="Icon Packs"/>
+      </appinfo>
+      <documentation>
+         &lt;p&gt;
+&lt;b&gt;This extension point is internal and not API. It may change or be removed in any release without notice.&lt;/b&gt;
+&lt;/p&gt;
+&lt;p&gt;
+Defines icon packs that replace icons of installed bundles without changing these bundles. An icon pack replaces each icon it contains for a specific original icon, which is identified by the symbolic name of the bundle containing it and its path inside that bundle. A pack may replace icons of any number of bundles.
+&lt;/p&gt;
+&lt;p&gt;
+Which of the installed icon packs are enabled, and in which order, is defined by the preference &lt;code&gt;enabledIconPacks&lt;/code&gt; of the node &lt;code&gt;org.eclipse.e4.ui.iconpacks&lt;/code&gt;, which a product can set in its &lt;code&gt;plugin_customization.ini&lt;/code&gt;. If more than one enabled pack replaces the same icon, the pack that comes first in that order wins. Icons that no enabled pack replaces are shown as the original icons. Changes to the enabled packs take effect after a restart.
+&lt;/p&gt;
+&lt;p&gt;
+Icons are replaced when they are loaded through a JFace &lt;code&gt;ImageDescriptor&lt;/code&gt; created from a URL or from a file relative to a class, as for example done for icons of commands, views, editors and the E4 application model. HiDPI variants (&lt;code&gt;@2x&lt;/code&gt;, &lt;code&gt;@1.5x&lt;/code&gt;) of a replacement icon are found next to it in the icon pack bundle.
+&lt;/p&gt;
+      </documentation>
+   </annotation>
+
+   <element name="extension">
+      <annotation>
+         <appinfo>
+            <meta.element />
+         </appinfo>
+      </annotation>
+      <complexType>
+         <sequence>
+            <element ref="iconPack" minOccurs="1" maxOccurs="unbounded"/>
+         </sequence>
+         <attribute name="point" type="string" use="required">
+            <annotation>
+               <documentation>
+
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="id" type="string">
+            <annotation>
+               <documentation>
+
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="name" type="string">
+            <annotation>
+               <documentation>
+
+               </documentation>
+               <appinfo>
+                  <meta.attribute translatable="true"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <element name="iconPack">
+      <annotation>
+         <documentation>
+            An icon pack consisting of replacement icons contained in the contributing bundle.
+         </documentation>
+      </annotation>
+      <complexType>
+         <attribute name="id" type="string" use="required">
+            <annotation>
+               <documentation>
+                  The unique ID of the icon pack. It is listed in that preference to enable the pack.
+               </documentation>
+               <appinfo>
+                  <meta.attribute kind="identifier"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+         <attribute name="name" type="string" use="required">
+            <annotation>
+               <documentation>
+                  The name of the icon pack as shown to the user.
+               </documentation>
+               <appinfo>
+                  <meta.attribute translatable="true"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+         <attribute name="description" type="string">
+            <annotation>
+               <documentation>
+                  An optional description of the icon pack as shown to the user, e.g., which bundles or which kind of icons it covers.
+               </documentation>
+               <appinfo>
+                  <meta.attribute translatable="true"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+         <attribute name="mapping" type="string" use="required">
+            <annotation>
+               <documentation>
+                  &lt;p&gt;
+The path of the mapping file inside the contributing bundle. The mapping file is in Java properties format (UTF-8). Each key identifies an original icon as &lt;code&gt;&amp;lt;bundle symbolic name&amp;gt;/&amp;lt;path in bundle&amp;gt;&lt;/code&gt; and each value is the path of the replacement icon inside the contributing bundle. One replacement icon may be used for several original icons, and the replacement may have a different file format than the original icon. A key preferably omits the file extension of the original icon, so that it matches the icon in all formats its bundle provides it in; a key with file extension matches only that file and takes precedence within the pack. As keys are written in properties format, the characters &lt;code&gt;:&lt;/code&gt;, &lt;code&gt;=&lt;/code&gt; and whitespace in a path must be escaped with a backslash.
+&lt;/p&gt;
+&lt;pre&gt;
+org.eclipse.ui/icons/full/etool16/copy_edit = icons/copy.svg
+org.eclipse.jface/icons/full/message_error = icons/error.svg
+&lt;/pre&gt;
+&lt;p&gt;
+For icons loaded relative to a class, the path is relative to the bundle class path, which for most bundles is the bundle root.
+&lt;/p&gt;
+               </documentation>
+               <appinfo>
+                  <meta.attribute kind="resource"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="since"/>
+      </appinfo>
+      <documentation>
+         4.43
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="examples"/>
+      </appinfo>
+      <documentation>
+         &lt;pre&gt;
+&lt;extension point=&quot;org.eclipse.e4.ui.iconpacks.iconPacks&quot;&gt;
+   &lt;iconPack
+         id=&quot;org.example.iconpack.flat&quot;
+         name=&quot;Flat Icons&quot;
+         description=&quot;Flat icons for the Eclipse Platform UI&quot;
+         mapping=&quot;iconpack.properties&quot;&gt;
+   &lt;/iconPack&gt;
+&lt;/extension&gt;
+&lt;/pre&gt;
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="copyright"/>
+      </appinfo>
+      <documentation>
+         Copyright (c) 2026 Vector Informatik GmbH and others.&lt;br&gt;
+
+This program and the accompanying materials are made available under the terms of the Eclipse Public License 2.0 which accompanies this distribution, and is available at &lt;a href=&quot;https://www.eclipse.org/legal/epl-2.0&quot;&gt;https://www.eclipse.org/legal/epl-2.0&lt;/a&gt;/
+
+SPDX-License-Identifier: EPL-2.0
+      </documentation>
+   </annotation>
+
+</schema>

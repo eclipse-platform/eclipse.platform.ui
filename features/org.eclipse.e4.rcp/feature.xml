@@ -48,6 +48,10 @@
          version="0.0.0"/>
 
    <plugin
+         id="org.eclipse.e4.ui.iconpacks"
+         version="0.0.0"/>
+
+   <plugin
          id="org.eclipse.e4.core.commands"
          version="0.0.0"/>
 
