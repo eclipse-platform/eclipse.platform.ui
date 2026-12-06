@@ -1891,7 +1891,9 @@ public class ContentAssistant implements IContentAssistant, IContentAssistantExt
 			}
 
 			uninstallVerifyKeyListener();
-			fContentAssistSubjectControlAdapter.setEventConsumer(null);
+			if (fContentAssistSubjectControlAdapter != null) {
+				fContentAssistSubjectControlAdapter.setEventConsumer(null);
+			}
 		}
 
 		releaseWidgetToken(type);
