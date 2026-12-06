@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2004, 2017 IBM Corporation and others.
+ * Copyright (c) 2004, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -15,9 +15,11 @@
 package org.eclipse.ui.tests.performance;
 
 import java.util.Collection;
-import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.views.IViewCategory;
 import org.eclipse.ui.views.IViewDescriptor;
 
 /**
@@ -27,7 +29,7 @@ public final class ViewPerformanceUtil {
 
 	public static final String PROJECT_EXPLORER = "org.eclipse.ui.navigator.ProjectExplorer";
 
-	private static final String BASIC_PATH = "org.eclipse.ui";
+	private static final String BASIC_CATEGORY = "org.eclipse.ui";
 
 	private static final String VIEWS_PATTERN = "org.eclipse.ui.views";
 
@@ -35,23 +37,20 @@ public final class ViewPerformanceUtil {
 	}
 
 	public static Collection<String> getAllTestableViewIds() {
-		HashSet<String> result = new HashSet<>();
-
-		IViewDescriptor[] descriptors = PlatformUI.getWorkbench().getViewRegistry().getViews();
-		for (IViewDescriptor descriptor : descriptors) {
-			String[] categoryPath = descriptor.getCategoryPath();
-			if (categoryPath == null)
+		Set<String> result = new TreeSet<>();
+		// match by category id; in e4, getCategoryPath() contains the category label
+		for (IViewCategory category : PlatformUI.getWorkbench().getViewRegistry().getCategories()) {
+			// only test basic views
+			if (!BASIC_CATEGORY.equals(category.getId())) {
 				continue;
-			for (String categoryPath1 : categoryPath) {
-				// Only test basic views
-				if (categoryPath1.equals(BASIC_PATH)) {
-					if (descriptor.getId().contains(VIEWS_PATTERN) || descriptor.getId().equals(PROJECT_EXPLORER)) {
-						result.add(descriptor.getId());
-					}
+			}
+			for (IViewDescriptor descriptor : category.getViews()) {
+				String id = descriptor.getId();
+				if (id.contains(VIEWS_PATTERN) || id.equals(PROJECT_EXPLORER)) {
+					result.add(id);
 				}
 			}
 		}
-
 		return result;
 	}
 }
