@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <component id="org.eclipse.ui.workbench" version="2">
     <resource path="META-INF/MANIFEST.MF">
-        <filter comment="Weakened precondition" id="0"/>
-        <filter id="932184123">
+        <filter comment="Weakened precondition" id="926941240">
             <message_arguments>
                 <message_argument value="3.142.0"/>
-                <message_argument value="3.140.0"/>
+                <message_argument value="3.141.0"/>
             </message_arguments>
         </filter>
     </resource>
