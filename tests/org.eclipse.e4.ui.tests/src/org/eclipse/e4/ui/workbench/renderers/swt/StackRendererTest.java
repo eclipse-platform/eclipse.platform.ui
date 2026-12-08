@@ -526,6 +526,32 @@ public class StackRendererTest {
 	}
 
 	@Test
+	public void testOnboardingFollowsFolderBackground() {
+		MPerspective perspective = createPerspective();
+		PartStackUtil.makeEditorStack(partStack);
+
+		contextRule.createAndRunWorkbench(window);
+		switchToPerspective(perspective);
+
+		CTabFolder tabFolder = (CTabFolder) partStack.getWidget();
+		Composite outerOnboardingComposite = (Composite) tabFolder.getChildren()[2];
+		Composite innerOnboardingComposite = (Composite) outerOnboardingComposite.getChildren()[0];
+		assertEquals(tabFolder.getBackground(), outerOnboardingComposite.getBackground());
+
+		// the folder is restyled after the onboarding controls were created
+		Color folderColor = tabFolder.getDisplay().getSystemColor(SWT.COLOR_RED);
+		tabFolder.setBackground(folderColor);
+
+		assertEquals(folderColor, outerOnboardingComposite.getBackground());
+		// the image, the text and the command labels added for the perspective
+		assertEquals(4, innerOnboardingComposite.getChildren().length);
+		assertEquals(folderColor, innerOnboardingComposite.getBackground());
+		for (Control child : innerOnboardingComposite.getChildren()) {
+			assertEquals(folderColor, child.getBackground());
+		}
+	}
+
+	@Test
 	public void testOnboardingNotRenderedForNonEditorStack() {
 		partStack.getTags().add("OtherStack");
 		contextRule.createAndRunWorkbench(window);
