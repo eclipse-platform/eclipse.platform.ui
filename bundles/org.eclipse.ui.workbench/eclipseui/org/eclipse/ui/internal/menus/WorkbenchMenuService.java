@@ -252,7 +252,8 @@ public class WorkbenchMenuService implements IMenuService, IMenuServiceWorkaroun
 				} else {
 					evalContext = modelService.getContainingContext(mMenu);
 				}
-				MenuManagerRendererFilter.updateElementVisibility(mMenu, renderer, menu, evalContext, 2, true);
+				// submenus are evaluated with plug-in activation when the menu is shown
+				MenuManagerRendererFilter.updateElementVisibility(mMenu, renderer, menu, evalContext, 2, true, false);
 			}
 		} else if (mgr instanceof ToolBarManager toolbar) {
 			MToolBar mToolBar = getToolbarModel(model, toolbar, uri);
