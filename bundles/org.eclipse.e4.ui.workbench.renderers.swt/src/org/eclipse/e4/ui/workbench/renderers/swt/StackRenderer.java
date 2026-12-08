@@ -851,9 +851,9 @@ public class StackRenderer extends LazyStackRenderer {
 	}
 
 	private void createOnboardingControls(CTabFolder tabFolder) {
+		// no background of its own, so it inherits the folder's current one through the window's background mode
 		Composite onBoardingContainer = WidgetFactory.composite(SWT.NONE).data(ID, ONBOARDING_CONTAINER)
-				.layout(GridLayoutFactory.swtDefaults().create()).background(tabFolder.getBackground())
-				.create(tabFolder);
+				.layout(GridLayoutFactory.swtDefaults().create()).create(tabFolder);
 		// CSS matches only the container, so its children must inherit its background
 		onBoardingContainer.setBackgroundMode(SWT.INHERIT_FORCE);
 
