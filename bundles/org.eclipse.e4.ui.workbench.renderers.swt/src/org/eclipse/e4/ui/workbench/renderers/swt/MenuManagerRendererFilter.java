@@ -164,14 +164,21 @@ public class MenuManagerRendererFilter implements Listener {
 	}
 
 	/**
-	 * Updates the visibility of the children of the given menu, activating the
-	 * plug-ins of their property testers only if allowed. Submenus are always
-	 * evaluated without plug-in activation, since they are evaluated again when
-	 * they are shown.
+	 * Updates the visibility of the children of the given menu. The plug-ins of
+	 * property testers in submenus are only activated if allowed, which suits a
+	 * menu that is not shown, since its submenus are evaluated again when they
+	 * are shown.
 	 */
-	static void updateElementVisibility(final MMenu menuModel, MenuManagerRenderer renderer,
+	public static void updateElementVisibility(final MMenu menuModel, MenuManagerRenderer renderer,
 			MenuManager menuManager, final IEclipseContext evalContext, final int recurseLevel,
-			boolean updateEnablement, boolean allowPluginActivation) {
+			boolean updateEnablement, boolean allowPluginActivationInSubmenus) {
+		updateElementVisibility(menuModel, renderer, menuManager, evalContext, recurseLevel, updateEnablement, true,
+				allowPluginActivationInSubmenus);
+	}
+
+	private static void updateElementVisibility(final MMenu menuModel, MenuManagerRenderer renderer,
+			MenuManager menuManager, final IEclipseContext evalContext, final int recurseLevel,
+			boolean updateEnablement, boolean allowPluginActivation, boolean allowPluginActivationInSubmenus) {
 		final ExpressionContext exprContext = ContributionRecord.createExpressionContext(evalContext,
 				allowPluginActivation);
 		HashSet<ContributionRecord> records = new HashSet<>();
@@ -190,7 +197,8 @@ public class MenuManagerRendererFilter implements Listener {
 				MenuManager childManager = renderer.getManager(childMenu);
 				if (childManager != null) {
 					updateElementVisibility(childMenu, renderer, childManager,
-							evalContext, recurseLevel - 1, false, false);
+							evalContext, recurseLevel - 1, false, allowPluginActivationInSubmenus,
+							allowPluginActivationInSubmenus);
 				}
 			}
 

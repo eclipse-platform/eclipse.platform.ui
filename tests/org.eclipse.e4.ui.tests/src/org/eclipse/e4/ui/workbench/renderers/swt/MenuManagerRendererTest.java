@@ -33,10 +33,13 @@ import org.eclipse.e4.ui.model.application.ui.menu.MDirectMenuItem;
 import org.eclipse.e4.ui.model.application.ui.menu.MMenu;
 import org.eclipse.e4.ui.model.application.ui.menu.MMenuContribution;
 import org.eclipse.e4.ui.model.application.ui.menu.MMenuItem;
+import org.eclipse.e4.ui.model.application.ui.menu.MPopupMenu;
 import org.eclipse.e4.ui.tests.rules.WorkbenchContextExtension;
+import org.eclipse.e4.ui.workbench.IPresentationEngine;
 import org.eclipse.e4.ui.workbench.modeling.EModelService;
 import org.eclipse.e4.ui.workbench.modeling.EPartService;
 import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.ContributionItem;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Event;
@@ -294,7 +297,264 @@ public class MenuManagerRendererTest {
 	}
 
 	@Test
-	public void testSubmenusAreEvaluatedWithoutPluginActivation() {
+	public void testSubmenuWithUndecidedItemIsHiddenOnFirstOpening() {
+		MPartStack stack = ems.createModelElement(MPartStack.class);
+		window.getChildren().add(stack);
+		MPart part = ems.createModelElement(MPart.class);
+		part.setContributionURI("bundleclass://org.eclipse.e4.ui.tests/org.eclipse.e4.ui.tests.workbench.SampleView");
+		stack.getChildren().add(part);
+		MPopupMenu popup = ems.createModelElement(MPopupMenu.class);
+		popup.setElementId("test.popup");
+		part.getMenus().add(popup);
+		MMenu subMenu = ems.createModelElement(MMenu.class);
+		subMenu.setLabel("Sub");
+		popup.getChildren().add(subMenu);
+		UndecidedExpression expression = new UndecidedExpression();
+		subMenu.getChildren().add(createItem("item", expression));
+
+		contextRule.createAndRunWorkbench(window);
+		Menu swtPopup = (Menu) application.getContext().get(IPresentationEngine.class).createGui(popup,
+				part.getWidget(), part.getContext());
+		// like a dynamic contribution, the plug-in of the tester loads when the submenu is filled
+		getMenuManagerRenderer().getManager(subMenu).add(new ContributionItem() {
+			@Override
+			public void fill(Menu parent, int index) {
+				expression.loaded = true;
+			}
+
+			@Override
+			public boolean isVisible() {
+				return !expression.loaded;
+			}
+		});
+
+		swtPopup.notifyListeners(SWT.Show, new Event());
+
+		assertTrue(expression.loaded);
+		assertEquals(0, swtPopup.getItemCount());
+	}
+
+	@Test
+	public void testNestedSubmenuWithUndecidedItemIsHiddenOnFirstOpening() {
+		MPartStack stack = ems.createModelElement(MPartStack.class);
+		window.getChildren().add(stack);
+		MPart part = ems.createModelElement(MPart.class);
+		part.setContributionURI("bundleclass://org.eclipse.e4.ui.tests/org.eclipse.e4.ui.tests.workbench.SampleView");
+		stack.getChildren().add(part);
+		MPopupMenu popup = ems.createModelElement(MPopupMenu.class);
+		popup.setElementId("test.popup");
+		part.getMenus().add(popup);
+		MMenu outer = ems.createModelElement(MMenu.class);
+		outer.setLabel("Outer");
+		popup.getChildren().add(outer);
+		MMenu inner = ems.createModelElement(MMenu.class);
+		inner.setLabel("Inner");
+		outer.getChildren().add(inner);
+		UndecidedExpression expression = new UndecidedExpression();
+		inner.getChildren().add(createItem("item", expression));
+
+		contextRule.createAndRunWorkbench(window);
+		Menu swtPopup = (Menu) application.getContext().get(IPresentationEngine.class).createGui(popup,
+				part.getWidget(), part.getContext());
+		getMenuManagerRenderer().getManager(inner).add(new ContributionItem() {
+			@Override
+			public void fill(Menu parent, int index) {
+				expression.loaded = true;
+			}
+
+			@Override
+			public boolean isVisible() {
+				return !expression.loaded;
+			}
+		});
+
+		swtPopup.notifyListeners(SWT.Show, new Event());
+
+		assertTrue(expression.loaded);
+		assertEquals(0, swtPopup.getItemCount());
+	}
+
+	@Test
+	public void testSubmenuBelowVisibilityLevelsIsNotFilled() {
+		MPartStack stack = ems.createModelElement(MPartStack.class);
+		window.getChildren().add(stack);
+		MPart part = ems.createModelElement(MPart.class);
+		part.setContributionURI("bundleclass://org.eclipse.e4.ui.tests/org.eclipse.e4.ui.tests.workbench.SampleView");
+		stack.getChildren().add(part);
+		MPopupMenu popup = ems.createModelElement(MPopupMenu.class);
+		popup.setElementId("test.popup");
+		part.getMenus().add(popup);
+		MMenu a = ems.createModelElement(MMenu.class);
+		a.setLabel("A");
+		popup.getChildren().add(a);
+		MMenu b = ems.createModelElement(MMenu.class);
+		b.setLabel("B");
+		a.getChildren().add(b);
+		MMenu c = ems.createModelElement(MMenu.class);
+		c.setLabel("C");
+		b.getChildren().add(c);
+		UndecidedExpression expression = new UndecidedExpression();
+		c.getChildren().add(createItem("item", expression));
+
+		contextRule.createAndRunWorkbench(window);
+		Menu swtPopup = (Menu) application.getContext().get(IPresentationEngine.class).createGui(popup,
+				part.getWidget(), part.getContext());
+		getMenuManagerRenderer().getManager(c).add(new ContributionItem() {
+			@Override
+			public void fill(Menu parent, int index) {
+				expression.loaded = true;
+			}
+		});
+
+		swtPopup.notifyListeners(SWT.Show, new Event());
+		contextRule.spinEventLoop();
+
+		// the visibility of its items is not evaluated for the shown menu
+		assertFalse(expression.loaded);
+	}
+
+	@Test
+	public void testSubmenuThatBecomesEmptyIsHidden() {
+		MPartStack stack = ems.createModelElement(MPartStack.class);
+		window.getChildren().add(stack);
+		MPart part = ems.createModelElement(MPart.class);
+		part.setContributionURI("bundleclass://org.eclipse.e4.ui.tests/org.eclipse.e4.ui.tests.workbench.SampleView");
+		stack.getChildren().add(part);
+		MPopupMenu popup = ems.createModelElement(MPopupMenu.class);
+		popup.setElementId("test.popup");
+		part.getMenus().add(popup);
+		MMenu subMenu = ems.createModelElement(MMenu.class);
+		subMenu.setLabel("Sub");
+		popup.getChildren().add(subMenu);
+		UndecidedExpression expression = new UndecidedExpression();
+		expression.loadedResult = EvaluationResult.TRUE;
+		subMenu.setVisibleWhen(createCoreExpression(expression));
+
+		contextRule.createAndRunWorkbench(window);
+		Menu swtPopup = (Menu) application.getContext().get(IPresentationEngine.class).createGui(popup,
+				part.getWidget(), part.getContext());
+		getMenuManagerRenderer().getManager(subMenu).add(new ContributionItem() {
+			@Override
+			public void fill(Menu parent, int index) {
+				expression.loaded = true;
+			}
+
+			@Override
+			public boolean isVisible() {
+				return !expression.loaded;
+			}
+		});
+
+		swtPopup.notifyListeners(SWT.Show, new Event());
+
+		assertTrue(expression.loaded);
+		assertEquals(0, swtPopup.getItemCount());
+	}
+
+	@Test
+	public void testUndecidedDeepestEvaluatedSubmenuIsFilled() {
+		MPartStack stack = ems.createModelElement(MPartStack.class);
+		window.getChildren().add(stack);
+		MPart part = ems.createModelElement(MPart.class);
+		part.setContributionURI("bundleclass://org.eclipse.e4.ui.tests/org.eclipse.e4.ui.tests.workbench.SampleView");
+		stack.getChildren().add(part);
+		MPopupMenu popup = ems.createModelElement(MPopupMenu.class);
+		popup.setElementId("test.popup");
+		part.getMenus().add(popup);
+		MMenu a = ems.createModelElement(MMenu.class);
+		a.setLabel("A");
+		popup.getChildren().add(a);
+		MMenu b = ems.createModelElement(MMenu.class);
+		b.setLabel("B");
+		a.getChildren().add(b);
+		MMenu c = ems.createModelElement(MMenu.class);
+		c.setLabel("C");
+		b.getChildren().add(c);
+		UndecidedExpression expression = new UndecidedExpression();
+		c.setVisibleWhen(createCoreExpression(expression));
+
+		contextRule.createAndRunWorkbench(window);
+		Menu swtPopup = (Menu) application.getContext().get(IPresentationEngine.class).createGui(popup,
+				part.getWidget(), part.getContext());
+		getMenuManagerRenderer().getManager(c).add(new ContributionItem() {
+			@Override
+			public void fill(Menu parent, int index) {
+				expression.loaded = true;
+			}
+		});
+
+		swtPopup.notifyListeners(SWT.Show, new Event());
+
+		assertTrue(expression.loaded);
+		assertEquals(0, swtPopup.getItemCount());
+	}
+
+	@Test
+	public void testSharedSubmenuWithUndecidedContributionIsFilled() {
+		MPartStack stack = ems.createModelElement(MPartStack.class);
+		window.getChildren().add(stack);
+		MPart part = ems.createModelElement(MPart.class);
+		part.setContributionURI("bundleclass://org.eclipse.e4.ui.tests/org.eclipse.e4.ui.tests.workbench.SampleView");
+		stack.getChildren().add(part);
+		MPopupMenu popup = ems.createModelElement(MPopupMenu.class);
+		popup.setElementId("test.popup");
+		part.getMenus().add(popup);
+		UndecidedExpression expression = new UndecidedExpression();
+		UndecidedExpression decided = new UndecidedExpression();
+		decided.loaded = true;
+		for (Expression visibleWhen : List.of(decided, expression)) {
+			MMenuContribution contribution = ems.createModelElement(MMenuContribution.class);
+			contribution.setParentId("test.popup");
+			contribution.setVisibleWhen(createCoreExpression(visibleWhen));
+			MMenu shared = ems.createModelElement(MMenu.class);
+			shared.setElementId("test.shared");
+			shared.setLabel("Shared");
+			contribution.getChildren().add(shared);
+			application.getMenuContributions().add(contribution);
+		}
+
+		contextRule.createAndRunWorkbench(window);
+		Menu swtPopup = (Menu) application.getContext().get(IPresentationEngine.class).createGui(popup,
+				part.getWidget(), part.getContext());
+		getMenuManagerRenderer().getManager((MMenu) popup.getChildren().get(0)).add(new ContributionItem() {
+			@Override
+			public void fill(Menu parent, int index) {
+				expression.loaded = true;
+			}
+		});
+
+		swtPopup.notifyListeners(SWT.Show, new Event());
+
+		assertTrue(expression.loaded);
+		assertEquals(0, swtPopup.getItemCount());
+	}
+
+	@Test
+	public void testSubmenuWithDecidedItemIsNotFilled() {
+		MPartStack stack = ems.createModelElement(MPartStack.class);
+		window.getChildren().add(stack);
+		MPart part = ems.createModelElement(MPart.class);
+		part.setContributionURI("bundleclass://org.eclipse.e4.ui.tests/org.eclipse.e4.ui.tests.workbench.SampleView");
+		stack.getChildren().add(part);
+		MPopupMenu popup = ems.createModelElement(MPopupMenu.class);
+		popup.setElementId("test.popup");
+		part.getMenus().add(popup);
+		MMenu subMenu = ems.createModelElement(MMenu.class);
+		subMenu.setLabel("Sub");
+		popup.getChildren().add(subMenu);
+		subMenu.getChildren().add(createItem("item", new RecordingExpression()));
+
+		contextRule.createAndRunWorkbench(window);
+		Menu swtPopup = (Menu) application.getContext().get(IPresentationEngine.class).createGui(popup,
+				part.getWidget(), part.getContext());
+		swtPopup.notifyListeners(SWT.Show, new Event());
+		contextRule.spinEventLoop();
+
+		assertEquals(0, getMenuManagerRenderer().getManager(subMenu).getMenu().getItemCount());
+	}
+
+	@Test
+	public void testSubmenusOfClosedMenuAreEvaluatedWithoutPluginActivation() {
 		MMenu fileMenu = ems.createModelElement(MMenu.class);
 		fileMenu.setLabel("File");
 		menu.getChildren().add(fileMenu);
@@ -310,10 +570,28 @@ public class MenuManagerRendererTest {
 		fileItemExpression.activations.clear();
 		subItemExpression.activations.clear();
 		MenuManagerRendererFilter.updateElementVisibility(fileMenu, getMenuManagerRenderer(),
-				getMenuManagerRenderer().getManager(fileMenu), window.getContext(), 1, false);
+				getMenuManagerRenderer().getManager(fileMenu), window.getContext(), 1, false, false);
 
 		assertEquals(List.of(Boolean.TRUE), fileItemExpression.activations);
 		assertEquals(List.of(Boolean.FALSE), subItemExpression.activations);
+	}
+
+	@Test
+	public void testSubmenuOfShownMenuHidesItemOfUnloadedTester() {
+		MMenu fileMenu = ems.createModelElement(MMenu.class);
+		fileMenu.setLabel("File");
+		menu.getChildren().add(fileMenu);
+		MMenu subMenu = ems.createModelElement(MMenu.class);
+		subMenu.setLabel("Sub");
+		fileMenu.getChildren().add(subMenu);
+		MMenuItem subItem = createItem("subItem", new UnloadedTesterExpression());
+		subMenu.getChildren().add(subItem);
+
+		contextRule.createAndRunWorkbench(window);
+		MenuManagerRendererFilter.updateElementVisibility(fileMenu, getMenuManagerRenderer(),
+				getMenuManagerRenderer().getManager(fileMenu), window.getContext(), 1, true);
+
+		assertFalse(subItem.isVisible());
 	}
 
 	@Test
@@ -346,6 +624,17 @@ public class MenuManagerRendererTest {
 		assertTrue(expression.activations.contains(Boolean.TRUE));
 	}
 
+	/** Answers NOT_LOADED until its plug-in is loaded and false afterwards. */
+	private static class UndecidedExpression extends Expression {
+		boolean loaded;
+		EvaluationResult loadedResult = EvaluationResult.FALSE;
+
+		@Override
+		public EvaluationResult evaluate(IEvaluationContext context) {
+			return loaded ? loadedResult : EvaluationResult.NOT_LOADED;
+		}
+	}
+
 	private static class RecordingExpression extends Expression {
 		final List<Boolean> activations = new ArrayList<>();
 
@@ -353,6 +642,14 @@ public class MenuManagerRendererTest {
 		public EvaluationResult evaluate(IEvaluationContext context) {
 			activations.add(Boolean.valueOf(context.getAllowPluginActivation()));
 			return EvaluationResult.TRUE;
+		}
+	}
+
+	/** Like a property tester whose plug-in is not loaded yet and that answers false once loaded. */
+	private static class UnloadedTesterExpression extends Expression {
+		@Override
+		public EvaluationResult evaluate(IEvaluationContext context) {
+			return context.getAllowPluginActivation() ? EvaluationResult.FALSE : EvaluationResult.NOT_LOADED;
 		}
 	}
 

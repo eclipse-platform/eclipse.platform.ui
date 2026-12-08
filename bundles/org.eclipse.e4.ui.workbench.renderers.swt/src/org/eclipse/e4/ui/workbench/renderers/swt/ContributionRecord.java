@@ -22,7 +22,9 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import org.eclipse.core.expressions.EvaluationResult;
 import org.eclipse.core.expressions.Expression;
+import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.expressions.ExpressionInfo;
 import org.eclipse.core.expressions.OrExpression;
 import org.eclipse.e4.core.commands.ExpressionContext;
@@ -149,6 +151,23 @@ public class ContributionRecord {
 		for (MMenuElement item : sharedElements) {
 			ContributionsAnalyzer.collectInfo(info, item.getVisibleWhen());
 		}
+	}
+
+	/** Whether the visibility of the element or its contribution waits for a property tester that is not loaded. */
+	static boolean isUndecided(MMenuElement element, ContributionRecord record, ExpressionContext exprContext) {
+		return isUndecided(element.getVisibleWhen(), exprContext)
+				|| record != null && isUndecided(record.getMenuContribution().getVisibleWhen(), exprContext);
+	}
+
+	private static boolean isUndecided(MExpression visibleWhen, ExpressionContext exprContext) {
+		if (visibleWhen instanceof MCoreExpression core && core.getCoreExpression() instanceof Expression expression) {
+			try {
+				return expression.evaluate(exprContext) == EvaluationResult.NOT_LOADED;
+			} catch (CoreException | RuntimeException e) {
+				// decided by the regular evaluation
+			}
+		}
+		return false;
 	}
 
 	public void updateIsVisible(ExpressionContext exprContext) {

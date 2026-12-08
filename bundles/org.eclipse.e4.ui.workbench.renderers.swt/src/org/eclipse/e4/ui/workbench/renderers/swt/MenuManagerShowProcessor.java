@@ -20,6 +20,7 @@ import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import org.eclipse.e4.core.commands.ExpressionContext;
 import org.eclipse.e4.core.contexts.ContextInjectionFactory;
 import org.eclipse.e4.core.contexts.EclipseContextFactory;
 import org.eclipse.e4.core.contexts.IEclipseContext;
@@ -41,6 +42,7 @@ import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.IMenuListener2;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Menu;
 
 /**
@@ -74,6 +76,9 @@ public class MenuManagerShowProcessor implements IMenuListener2 {
 	private Logger logger;
 
 	private boolean coalescing;
+
+	/** Menu levels below the shown menu that showMenu evaluates. */
+	private static final int VISIBILITY_LEVELS = 2;
 
 	@Override
 	public void menuAboutToShow(IMenuManager manager) {
@@ -263,7 +268,107 @@ public class MenuManagerShowProcessor implements IMenuListener2 {
 			evalContext = modelService.getContainingContext(menuModel);
 		}
 		MenuManagerRendererFilter.updateElementVisibility(menuModel, renderer,
-				menuManager, evalContext, 2, true);
+				menuManager, evalContext, VISIBILITY_LEVELS, true);
+		Menu menu = menuManager.getMenu();
+		if (menu != null && !menu.isDisposed() && !isInMenuBar(menu)
+				&& fillUndecidedSubmenus(menuModel, menuManager, evalContext)) {
+			// the enablement is unchanged
+			MenuManagerRendererFilter.updateElementVisibility(menuModel, renderer,
+					menuManager, evalContext, VISIBILITY_LEVELS, false, true);
+		}
+	}
+
+	/**
+	 * Fills the closed submenus, within the shown menu's visibility depth, that
+	 * have an item whose visibility cannot be decided yet, because its property
+	 * tester is not loaded. Filling creates their dynamic contributions and so
+	 * loads the plug-in.
+	 *
+	 * @return whether a submenu was filled
+	 */
+	private boolean fillUndecidedSubmenus(MMenu menuModel, MenuManager menuManager, IEclipseContext evalContext) {
+		return fillUndecidedSubmenus(menuModel, menuManager, ContributionRecord.createExpressionContext(evalContext, true),
+				VISIBILITY_LEVELS);
+	}
+
+	private boolean fillUndecidedSubmenus(MMenu menuModel, MenuManager menuManager, ExpressionContext exprContext,
+			int levels) {
+		List<MMenu> undecided = new ArrayList<>();
+		for (MMenuElement element : menuModel.getChildren()) {
+			if (element instanceof MMenu subModel && subModel.isToBeRendered() && subModel.isVisible()
+					&& hasUndecidedItem(subModel, exprContext, levels)) {
+				undecided.add(subModel);
+			}
+		}
+		if (undecided.isEmpty()) {
+			return false;
+		}
+		// MenuManager creates the submenus when it fills the menu
+		menuManager.update(false);
+		boolean filled = false;
+		for (MMenu subModel : undecided) {
+			MenuManager subManager = renderer.getManager(subModel);
+			Menu subMenu = subManager == null ? null : subManager.getMenu();
+			if (subMenu == null || subMenu.isDisposed() || subMenu.isVisible()) {
+				continue;
+			}
+			try {
+				if (levels > 0) {
+					filled |= fillUndecidedSubmenus(subModel, subManager, exprContext, levels - 1);
+				}
+				subManager.update(false);
+				filled = true;
+			} catch (RuntimeException e) {
+				if (logger != null) {
+					logger.error(e);
+				}
+			}
+		}
+		if (filled) {
+			// a filled submenu may have become invisible
+			menuManager.markDirty();
+		}
+		return filled;
+	}
+
+	private boolean isUndecided(MMenuElement element, ExpressionContext exprContext) {
+		if (ContributionRecord.isUndecided(element, renderer.getContributionRecord(element), exprContext)) {
+			return true;
+		}
+		// shared menus have several contributions
+		for (ContributionRecord record : renderer.getList(element)) {
+			if (ContributionRecord.isUndecided(element, record, exprContext)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean hasUndecidedItem(MMenu subModel, ExpressionContext exprContext, int levels) {
+		if (isUndecided(subModel, exprContext)) {
+			return true;
+		}
+		if (levels <= 0) {
+			return false;
+		}
+		for (MMenuElement item : subModel.getChildren()) {
+			if (!item.isToBeRendered() || !item.isVisible()) {
+				continue;
+			}
+			if (isUndecided(item, exprContext)
+					|| item instanceof MMenu nested && hasUndecidedItem(nested, exprContext, levels - 1)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean isInMenuBar(Menu menu) {
+		Menu root = menu;
+		while (root.getParentMenu() != null) {
+			root = root.getParentMenu();
+		}
+		return (root.getStyle() & SWT.BAR) != 0;
 	}
 
 }

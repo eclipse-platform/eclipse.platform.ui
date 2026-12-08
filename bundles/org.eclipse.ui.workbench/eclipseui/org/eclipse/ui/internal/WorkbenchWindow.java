@@ -850,8 +850,9 @@ public class WorkbenchWindow implements IWorkbenchWindow {
 								|| mainMenu.getWidget() == null) {
 							return;
 						}
+						// closed menus of the menu bar are evaluated with plug-in activation when shown
 						MenuManagerRendererFilter.updateElementVisibility(mainMenu, renderer, menuManager,
-								windowContext.getActiveLeaf(), 1, false);
+								windowContext.getActiveLeaf(), 1, false, false);
 						menuManager.update(true);
 					} finally {
 						canUpdateMenus = true;
