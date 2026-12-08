@@ -48,6 +48,15 @@ public final class IconPackPreferences {
 	/** Key of the comma-separated list of enabled icon pack IDs. */
 	public static final String ENABLED_ICON_PACKS = "enabledIconPacks"; //$NON-NLS-1$
 
+	/** Qualifier of the preference node of the CSS theme engine. */
+	static final String THEME_QUALIFIER = "org.eclipse.e4.ui.css.swt.theme"; //$NON-NLS-1$
+
+	/** Key of the ID of the active theme. */
+	static final String THEME_ID = "themeid"; //$NON-NLS-1$
+
+	/** Prefix of the key recording whether the theme with the appended ID is dark. */
+	static final String THEME_IS_DARK_PREFIX = "themeIsDark."; //$NON-NLS-1$
+
 	private static final String SEPARATOR = ","; //$NON-NLS-1$
 
 	private final IPreferencesService service;
@@ -102,6 +111,20 @@ public final class IconPackPreferences {
 
 	private Preferences getNode(String scope) {
 		return service.getRootNode().node(scope).node(QUALIFIER);
+	}
+
+	/**
+	 * @return the appearance of the active theme, light if no theme is set
+	 */
+	public IconPack.Appearance getThemeAppearance() {
+		String themeId = service.getString(THEME_QUALIFIER, THEME_ID, null, null);
+		if (themeId == null) {
+			return IconPack.Appearance.LIGHT;
+		}
+		// preferences written before themes declared their appearance only carry the id
+		boolean dark = service.getBoolean(THEME_QUALIFIER, THEME_IS_DARK_PREFIX + themeId, themeId.contains("dark"), //$NON-NLS-1$
+				null);
+		return dark ? IconPack.Appearance.DARK : IconPack.Appearance.LIGHT;
 	}
 
 	/**

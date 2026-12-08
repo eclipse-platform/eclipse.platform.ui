@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -47,6 +48,7 @@ public final class IconPackRegistry {
 	private static final String ATTRIBUTE_NAME = "name"; //$NON-NLS-1$
 	private static final String ATTRIBUTE_DESCRIPTION = "description"; //$NON-NLS-1$
 	private static final String ATTRIBUTE_MAPPING = "mapping"; //$NON-NLS-1$
+	private static final String ATTRIBUTE_APPEARANCE = "appearance"; //$NON-NLS-1$
 
 	private final IExtensionRegistry registry;
 	private final IconPackPreferences preferences;
@@ -72,7 +74,8 @@ public final class IconPackRegistry {
 	 * @return the URL of the replacement icon, or <code>null</code> if no enabled
 	 *         pack replaces the icon. The first enabled pack replacing the icon
 	 *         wins; within a pack, the key with extension wins over the key
-	 *         without.
+	 *         without. Packs made for another appearance than the active theme's
+	 *         are skipped.
 	 */
 	public URL findReplacement(IconKey key) {
 		List<IconPackReplacements> packs = getEnabledPacks();
@@ -100,11 +103,14 @@ public final class IconPackRegistry {
 
 	private List<IconPackReplacements> loadEnabledPacks() {
 		List<IconPack> available = getIconPacks();
+		IconPack.Appearance themeAppearance = preferences.getThemeAppearance();
 		List<IconPackReplacements> result = new ArrayList<>();
 		for (String id : preferences.getEnabledIconPackIds()) {
 			Optional<IconPack> iconPack = available.stream().filter(pack -> pack.getId().equals(id)).findFirst();
 			if (iconPack.isPresent()) {
-				result.add(new IconPackReplacements(iconPack.get().loadReplacements()));
+				if (iconPack.get().appliesTo(themeAppearance)) {
+					result.add(new IconPackReplacements(iconPack.get().loadReplacements()));
+				}
 			} else {
 				log().warn("Enabled icon pack '" + id + "' in preference " + IconPackPreferences.QUALIFIER + '/' //$NON-NLS-1$ //$NON-NLS-2$
 						+ IconPackPreferences.ENABLED_ICON_PACKS + " is not installed"); //$NON-NLS-1$
@@ -167,8 +173,19 @@ public final class IconPackRegistry {
 			log().error("Ignoring icon pack '" + id + "' because its bundle cannot be resolved: " + contributor); //$NON-NLS-1$ //$NON-NLS-2$
 			return null;
 		}
+		String appearance = element.getAttribute(ATTRIBUTE_APPEARANCE);
+		IconPack.Appearance parsedAppearance = null;
+		if (!isBlank(appearance)) {
+			try {
+				parsedAppearance = IconPack.Appearance.valueOf(appearance.trim().toUpperCase(Locale.ROOT));
+			} catch (IllegalArgumentException e) {
+				log().error("Ignoring icon pack '" + id + "' with invalid appearance '" + appearance //$NON-NLS-1$ //$NON-NLS-2$
+						+ "' contributed by " + contributor); //$NON-NLS-1$
+				return null;
+			}
+		}
 		return new IconPack(id.trim(), name.trim(), element.getAttribute(ATTRIBUTE_DESCRIPTION), bundle,
-				mapping.trim());
+				mapping.trim(), parsedAppearance);
 	}
 
 	private static boolean isBlank(String value) {

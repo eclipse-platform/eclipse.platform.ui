@@ -20,5 +20,23 @@
             mapping="data/iconpacks/formats.properties"
             name="Test Icon Pack Formats">
       </iconPack>
+      <iconPack
+            appearance="light"
+            id="org.eclipse.e4.ui.iconpacks.tests.light"
+            mapping="data/iconpacks/second.properties"
+            name="Test Icon Pack Light">
+      </iconPack>
+      <iconPack
+            appearance="dark"
+            id="org.eclipse.e4.ui.iconpacks.tests.dark"
+            mapping="data/iconpacks/first.properties"
+            name="Test Icon Pack Dark">
+      </iconPack>
+      <iconPack
+            appearance="sepia"
+            id="org.eclipse.e4.ui.iconpacks.tests.invalidappearance"
+            mapping="data/iconpacks/first.properties"
+            name="Test Icon Pack Invalid Appearance">
+      </iconPack>
    </extension>
 </fragment>
