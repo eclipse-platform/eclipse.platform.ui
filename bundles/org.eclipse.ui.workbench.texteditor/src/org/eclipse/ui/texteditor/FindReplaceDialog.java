@@ -16,6 +16,8 @@
 package org.eclipse.ui.texteditor;
 
 import java.util.HashMap;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 import org.osgi.framework.FrameworkUtil;
 
@@ -313,15 +315,15 @@ class FindReplaceDialog extends Dialog {
 						activateInFindReplaceLogicIf(SearchOptions.FORWARD,
 								eventRequiresInverseSearchDirection != forwardSearchActivated);
 						findReplaceLogic.deactivate(SearchOptions.INCREMENTAL);
-						boolean somethingFound = findReplaceLogic.performSearch();
+						IFindReplaceStatus status = findReplaceLogic.performSearch();
 						activateInFindReplaceLogicIf(SearchOptions.INCREMENTAL, incrementalSearchActivated);
 						activateInFindReplaceLogicIf(SearchOptions.FORWARD, forwardSearchActivated);
 
 						writeSelection();
-						updateButtonState(!somethingFound);
+						updateButtonState(!status.wasSuccessful());
 
 						updateFindHistory();
-						evaluateFindReplaceStatus();
+						evaluateFindReplaceStatus(status);
 					}
 				});
 		setGridData(fFindNextButton, SWT.FILL, true, SWT.FILL, false);
@@ -330,12 +332,11 @@ class FindReplaceDialog extends Dialog {
 				new SelectionAdapter() {
 					@Override
 					public void widgetSelected(SelectionEvent e) {
-						BusyIndicator.showWhile(fActiveShell != null ? fActiveShell.getDisplay() : Display.getCurrent(),
-								findReplaceLogic::performSelectAll);
+						IFindReplaceStatus status = performShowingBusyIndicator(findReplaceLogic::performSelectAll);
 						writeSelection();
 						updateButtonState();
 						updateFindAndReplaceHistory();
-						evaluateFindReplaceStatus();
+						evaluateFindReplaceStatus(status);
 					}
 				});
 		setGridData(fSelectAllButton, SWT.FILL, true, SWT.FILL, false);
@@ -347,13 +348,14 @@ class FindReplaceDialog extends Dialog {
 				new SelectionAdapter() {
 					@Override
 					public void widgetSelected(SelectionEvent e) {
-						if (findReplaceLogic.performSelectAndReplace()) {
-							findReplaceLogic.performSearch();
+						IFindReplaceStatus status = findReplaceLogic.performSelectAndReplace();
+						if (status.wasSuccessful()) {
+							status = findReplaceLogic.performSearch();
 							writeSelection();
 						}
 						updateButtonState();
 						updateFindAndReplaceHistory();
-						evaluateFindReplaceStatus();
+						evaluateFindReplaceStatus(status);
 					}
 				});
 
@@ -363,12 +365,13 @@ class FindReplaceDialog extends Dialog {
 				false, new SelectionAdapter() {
 					@Override
 					public void widgetSelected(SelectionEvent e) {
-						if (findReplaceLogic.performSelectAndReplace()) {
+						IFindReplaceStatus status = findReplaceLogic.performSelectAndReplace();
+						if (status.wasSuccessful()) {
 							writeSelection();
 						}
 						updateButtonState();
 						updateFindAndReplaceHistory();
-						evaluateFindReplaceStatus();
+						evaluateFindReplaceStatus(status);
 					}
 				});
 		setGridData(fReplaceSelectionButton, SWT.FILL, false, SWT.FILL, false);
@@ -377,12 +380,11 @@ class FindReplaceDialog extends Dialog {
 				new SelectionAdapter() {
 					@Override
 					public void widgetSelected(SelectionEvent e) {
-						BusyIndicator.showWhile(fActiveShell != null ? fActiveShell.getDisplay() : Display.getCurrent(),
-								() -> findReplaceLogic.performReplaceAll());
+						IFindReplaceStatus status = performShowingBusyIndicator(findReplaceLogic::performReplaceAll);
 						writeSelection();
 						updateButtonState();
 						updateFindAndReplaceHistory();
-						evaluateFindReplaceStatus();
+						evaluateFindReplaceStatus(status);
 					}
 				});
 		setGridData(fReplaceAllButton, SWT.FILL, true, SWT.FILL, false);
@@ -679,8 +681,15 @@ class FindReplaceDialog extends Dialog {
 
 	private void updateFindString() {
 		if (okToUse(fFindField)) {
-			findReplaceLogic.setFindString(fFindField.getText());
+			findReplaceLogic.setFindStringAndSearchIncrementally(fFindField.getText());
 		}
+	}
+
+	private IFindReplaceStatus performShowingBusyIndicator(Supplier<IFindReplaceStatus> operation) {
+		AtomicReference<IFindReplaceStatus> status = new AtomicReference<>();
+		BusyIndicator.showWhile(fActiveShell != null ? fActiveShell.getDisplay() : Display.getCurrent(),
+				() -> status.set(operation.get()));
+		return status.get();
 	}
 
 	private void updateReplaceString() {
@@ -1381,9 +1390,7 @@ class FindReplaceDialog extends Dialog {
 		}
 	}
 
-	private void evaluateFindReplaceStatus() {
-		IFindReplaceStatus status = findReplaceLogic.getStatus();
-
+	private void evaluateFindReplaceStatus(IFindReplaceStatus status) {
 		if (!(status instanceof InvalidRegExStatus)) {
 			String dialogMessage = status.accept(new FindReplaceLogicMessageGenerator());
 			fStatusLabel.setText(dialogMessage);

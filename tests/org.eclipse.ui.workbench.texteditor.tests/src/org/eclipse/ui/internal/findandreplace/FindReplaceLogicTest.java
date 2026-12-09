@@ -50,6 +50,7 @@ import org.eclipse.jface.text.TextViewer;
 import org.eclipse.ui.internal.findandreplace.status.FindAllStatus;
 import org.eclipse.ui.internal.findandreplace.status.FindStatus;
 import org.eclipse.ui.internal.findandreplace.status.FindStatus.StatusCode;
+import org.eclipse.ui.internal.findandreplace.status.IFindReplaceStatus;
 import org.eclipse.ui.internal.findandreplace.status.InvalidRegExStatus;
 import org.eclipse.ui.internal.findandreplace.status.NoStatus;
 import org.eclipse.ui.internal.findandreplace.status.ReplaceAllStatus;
@@ -80,16 +81,16 @@ public class FindReplaceLogicTest {
 		return textViewer;
 	}
 
-	private static boolean performReplaceAndFind(IFindReplaceLogic findReplaceLogic) {
-		if (findReplaceLogic.performSelectAndReplace()) {
-			findReplaceLogic.performSearch();
-			return true;
+	private static IFindReplaceStatus performReplaceAndFind(IFindReplaceLogic findReplaceLogic) {
+		IFindReplaceStatus replaceStatus= findReplaceLogic.performSelectAndReplace();
+		if (!replaceStatus.wasSuccessful()) {
+			return replaceStatus;
 		}
-		return false;
+		return findReplaceLogic.performSearch();
 	}
 
 	private void setFindAndReplaceString(IFindReplaceLogic findReplaceLogic, String findString, String replaceString) {
-		findReplaceLogic.setFindString(findString);
+		findReplaceLogic.setFindStringAndSearchIncrementally(findString);
 		findReplaceLogic.setReplaceString(replaceString);
 	}
 
@@ -133,43 +134,43 @@ public class FindReplaceLogicTest {
 		textViewer.setDocument(new Document("aaaa"));
 
 		setFindAndReplaceString(findReplaceLogic, "a", "b");
-		findReplaceLogic.performReplaceAll();
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
 		assertEquals("bbbb", textViewer.getDocument().get());
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 4);
+		expectStatusIsReplaceAllWithCount(status, 4);
 
 		setFindAndReplaceString(findReplaceLogic, "b", "aa");
-		findReplaceLogic.performReplaceAll();
+		status= findReplaceLogic.performReplaceAll();
 		assertEquals("aaaaaaaa", textViewer.getDocument().get());
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 4);
+		expectStatusIsReplaceAllWithCount(status, 4);
 
 		setFindAndReplaceString(findReplaceLogic, "b", "c");
-		findReplaceLogic.performReplaceAll();
+		status= findReplaceLogic.performReplaceAll();
 		assertEquals("aaaaaaaa", textViewer.getDocument().get());
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 
 		setFindAndReplaceString(findReplaceLogic, "aaaaaaaa", "d");
-		findReplaceLogic.performReplaceAll(); // https://github.com/eclipse-platform/eclipse.platform.ui/issues/1203
+		status= findReplaceLogic.performReplaceAll(); // https://github.com/eclipse-platform/eclipse.platform.ui/issues/1203
 		assertEquals("d", textViewer.getDocument().get());
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 1);
+		expectStatusIsReplaceAllWithCount(status, 1);
 
 		setFindAndReplaceString(findReplaceLogic, "d", "");
-		findReplaceLogic.performReplaceAll();
+		status= findReplaceLogic.performReplaceAll();
 		assertEquals("", textViewer.getDocument().get());
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 1);
+		expectStatusIsReplaceAllWithCount(status, 1);
 
 		textViewer.getDocument().set("f");
 		setFindAndReplaceString(findReplaceLogic, "f", "");
-		findReplaceLogic.performReplaceAll();
+		status= findReplaceLogic.performReplaceAll();
 		assertEquals("", textViewer.getDocument().get());
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 1);
+		expectStatusIsReplaceAllWithCount(status, 1);
 
 		IFindReplaceTarget mockFindReplaceTarget= Mockito.mock(IFindReplaceTarget.class);
 		Mockito.when(mockFindReplaceTarget.isEditable()).thenReturn(false);
 
 		findReplaceLogic.updateTarget(mockFindReplaceTarget, false);
 		setFindAndReplaceString(findReplaceLogic, "a", "b");
-		findReplaceLogic.performReplaceAll();
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.READONLY);
+		status= findReplaceLogic.performReplaceAll();
+		expectStatusIsCode(status, FindStatus.StatusCode.READONLY);
 	}
 
 	@Test
@@ -180,19 +181,19 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 
 		setFindAndReplaceString(findReplaceLogic, ".+\\@.+\\.com", "");
-		findReplaceLogic.performReplaceAll();
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
 		assertEquals(" looks.almost@like_an_email", textViewer.getDocument().get());
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 1);
+		expectStatusIsReplaceAllWithCount(status, 1);
 
 		setFindAndReplaceString(findReplaceLogic, "( looks.)|(like_)", "");
-		findReplaceLogic.performReplaceAll();
+		status= findReplaceLogic.performReplaceAll();
 		assertEquals("almost@an_email", textViewer.getDocument().get());
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 2);
+		expectStatusIsReplaceAllWithCount(status, 2);
 
 		setFindAndReplaceString(findReplaceLogic, "[", "");
-		findReplaceLogic.performReplaceAll();
+		status= findReplaceLogic.performReplaceAll();
 		assertEquals("almost@an_email", textViewer.getDocument().get());
-		expectStatusIsMessageWithString(findReplaceLogic, "Unclosed character class near index 0" + lineSeparator()
+		expectStatusIsMessageWithString(status, "Unclosed character class near index 0" + lineSeparator()
 				+ "[" + lineSeparator()
 				+ "^");
 	}
@@ -205,19 +206,19 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 
 		setFindAndReplaceString(findReplaceLogic, ".+\\@.+\\.com", "");
-		findReplaceLogic.performReplaceAll();
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
 		assertEquals(" looks.almost@like_an_email", textViewer.getDocument().get());
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 1);
+		expectStatusIsReplaceAllWithCount(status, 1);
 
 		setFindAndReplaceString(findReplaceLogic, "( looks.)|(like_)", "");
-		findReplaceLogic.performReplaceAll();
+		status= findReplaceLogic.performReplaceAll();
 		assertEquals("almost@an_email", textViewer.getDocument().get());
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 2);
+		expectStatusIsReplaceAllWithCount(status, 2);
 
 		setFindAndReplaceString(findReplaceLogic, "[", "");
-		findReplaceLogic.performReplaceAll();
+		status= findReplaceLogic.performReplaceAll();
 		assertEquals("almost@an_email", textViewer.getDocument().get());
-		expectStatusIsMessageWithString(findReplaceLogic, "Unclosed character class near index 0" + lineSeparator()
+		expectStatusIsMessageWithString(status, "Unclosed character class near index 0" + lineSeparator()
 				+ "[" + lineSeparator()
 				+ "^");
 	}
@@ -230,13 +231,13 @@ public class FindReplaceLogicTest {
 		setFindAndReplaceString(findReplaceLogic, "<replace>", " ");
 
 		findReplaceLogic.performSearch(); // select first, then replace. We don't need to perform a second search
-		findReplaceLogic.performSelectAndReplace();
+		IFindReplaceStatus status= findReplaceLogic.performSelectAndReplace();
 		assertEquals("Hello World<replace>!", textViewer.getDocument().get());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
-		findReplaceLogic.performSelectAndReplace(); // perform the search yourself and replace that automatically
+		status= findReplaceLogic.performSelectAndReplace(); // perform the search yourself and replace that automatically
 		assertEquals("Hello World !", textViewer.getDocument().get());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 	}
 
 	@Test
@@ -248,20 +249,20 @@ public class FindReplaceLogicTest {
 		setFindAndReplaceString(findReplaceLogic, "<(\\w*)>", " ");
 
 		findReplaceLogic.performSearch();
-		boolean status= findReplaceLogic.performSelectAndReplace();
-		assertTrue(status);
+		IFindReplaceStatus status= findReplaceLogic.performSelectAndReplace();
+		assertTrue(status.wasSuccessful());
 		assertEquals("Hello World<replace>!", textViewer.getDocument().get());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		status= findReplaceLogic.performSelectAndReplace();
-		assertTrue(status);
+		assertTrue(status.wasSuccessful());
 		assertEquals("Hello World !", textViewer.getDocument().get());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		status= findReplaceLogic.performSelectAndReplace();
-		assertEquals(false, status, "Status wasn't correctly returned");
+		assertFalse(status.wasSuccessful(), "Status wasn't correctly returned");
 		assertEquals("Hello World !", textViewer.getDocument().get(), "Text shouldn't have been changed");
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 	}
 
 	@Test
@@ -276,28 +277,28 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.deactivate(SearchOptions.WRAP);
 
 		setFindAndReplaceString(findReplaceLogic, "o$", "o!");
-		boolean status= findReplaceLogic.performSelectAndReplace();
-		assertTrue(status);
+		IFindReplaceStatus status= findReplaceLogic.performSelectAndReplace();
+		assertTrue(status.wasSuccessful());
 		assertEquals("""
 				Hello!
 				World
 				!""", textViewer.getDocument().get());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		setFindAndReplaceString(findReplaceLogic, """
 				d
 				!""", "d!");
 		status= findReplaceLogic.performSelectAndReplace();
-		assertTrue(status);
+		assertTrue(status.wasSuccessful());
 		assertEquals("""
 				Hello!
 				World!""", textViewer.getDocument().get());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		setFindAndReplaceString(findReplaceLogic, """
 				 """, " ");
 		status= findReplaceLogic.performSelectAndReplace();
-		assertEquals(false, status, "Status wasn't correctly returned");
+		assertFalse(status.wasSuccessful(), "Status wasn't correctly returned");
 		assertEquals("""
 				Hello!
 				World!""", textViewer.getDocument().get(), "Text shouldn't have been changed");
@@ -311,29 +312,29 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.REGEX);
 
 		setFindAndReplaceString(findReplaceLogic, "<(\\w*)>", " ");
-		boolean status= findReplaceLogic.performSelectAndReplace();
-		assertTrue(status);
+		IFindReplaceStatus status= findReplaceLogic.performSelectAndReplace();
+		assertTrue(status.wasSuccessful());
 		assertEquals("Hello World<replace>!<replace>!", textViewer.getDocument().get());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		setFindAndReplaceString(findReplaceLogic, "<replace>", " ");
 		findReplaceLogic.deactivate(SearchOptions.REGEX);
 		status= findReplaceLogic.performSelectAndReplace();
-		assertTrue(status);
+		assertTrue(status.wasSuccessful());
 		assertEquals("Hello World !<replace>!", textViewer.getDocument().get());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		setFindAndReplaceString(findReplaceLogic, "<(\\w*)>", " ");
 		findReplaceLogic.activate(SearchOptions.REGEX);
 		status= findReplaceLogic.performSelectAndReplace();
-		assertTrue(status);
+		assertTrue(status.wasSuccessful());
 		assertEquals("Hello World ! !", textViewer.getDocument().get());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		status= findReplaceLogic.performSelectAndReplace();
-		assertEquals(false, status, "Status wasn't correctly returned");
+		assertFalse(status.wasSuccessful(), "Status wasn't correctly returned");
 		assertEquals("Hello World ! !", textViewer.getDocument().get(), "Text shouldn't have been changed");
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 	}
 
 	@Test
@@ -344,14 +345,14 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.WRAP); // this only works if the search was wrapped
 		setFindAndReplaceString(findReplaceLogic, "<replace>", " ");
 
-		findReplaceLogic.performSearch(); // select first, then replace. We don't need to perform a second search
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.WRAPPED);
+		IFindReplaceStatus status= findReplaceLogic.performSearch(); // select first, then replace. We don't need to perform a second search
+		expectStatusIsCode(status, FindStatus.StatusCode.WRAPPED);
 		findReplaceLogic.performSelectAndReplace();
 		assertEquals("Hello<replace>World !", textViewer.getDocument().get());
 
-		findReplaceLogic.performSelectAndReplace(); // perform the search yourself and replace that automatically
+		status= findReplaceLogic.performSelectAndReplace(); // perform the search yourself and replace that automatically
 		assertEquals("Hello World !", textViewer.getDocument().get());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 	}
 
 	@Test
@@ -366,8 +367,30 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.updateTarget(mockedTarget, true);
 		setFindAndReplaceString(findReplaceLogic, "Hello", "Bye");
 
-		assertFalse(findReplaceLogic.performSelectAndReplace());
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		IFindReplaceStatus status= findReplaceLogic.performSelectAndReplace();
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
+	}
+
+	@Test
+	public void testPerformSearchAndReplace_targetRefusesSearch() {
+		IFindReplaceTarget mockedTarget= Mockito.mock(IFindReplaceTarget.class);
+		when(mockedTarget.getSelectionText()).thenReturn("Hi");
+		when(mockedTarget.getSelection()).thenReturn(new Point(0, "Hi".length()));
+		when(mockedTarget.isEditable()).thenReturn(true);
+		when(mockedTarget.findAndSelect(anyInt(), anyString(), anyBoolean(), anyBoolean(), anyBoolean()))
+				.thenThrow(new IllegalStateException());
+
+		IFindReplaceLogic findReplaceLogic= new FindReplaceLogic();
+		findReplaceLogic.updateTarget(mockedTarget, true);
+		findReplaceLogic.activate(SearchOptions.FORWARD);
+		setFindAndReplaceString(findReplaceLogic, "Hello", "Bye");
+
+		IFindReplaceStatus status= findReplaceLogic.performSearch();
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
+
+		status= findReplaceLogic.performSelectAndReplace();
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
+		verify(mockedTarget, never()).replaceSelection(anyString());
 	}
 
 	@Test
@@ -377,22 +400,21 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 		setFindAndReplaceString(findReplaceLogic, "<Replace>", " ");
 
-		boolean status= performReplaceAndFind(findReplaceLogic);
-		assertTrue(status, "replace should have been performed");
+		IFindReplaceStatus status= performReplaceAndFind(findReplaceLogic);
+		assertTrue(status.wasSuccessful(), "replace should have been performed");
 		assertEquals("Hello World<replace>!", textViewer.getDocument().get());
 		assertEquals("<replace>", findReplaceLogic.getTarget().getSelectionText());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		setFindAndReplaceString(findReplaceLogic, "<replace>", " ");
 		status= performReplaceAndFind(findReplaceLogic);
-		assertTrue(status, "replace should have been performed");
 		assertEquals("Hello World !", textViewer.getDocument().get());
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 
 		status= performReplaceAndFind(findReplaceLogic);
-		assertFalse(status, "replace should not have been performed");
+		assertFalse(status.wasSuccessful(), "replace should not have been performed");
 		assertEquals("Hello World !", textViewer.getDocument().get(), "Text shouldn't have been changed");
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 	}
 
 	@Test
@@ -403,13 +425,12 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.CASE_SENSITIVE);
 		setFindAndReplaceString(findReplaceLogic, "<replace>", " ");
 
-		boolean status= performReplaceAndFind(findReplaceLogic);
-		assertTrue(status, "replace should have been performed");
+		performReplaceAndFind(findReplaceLogic);
 		assertEquals("Hello<Replace>World !", textViewer.getDocument().get());
 		assertEquals(" ", findReplaceLogic.getTarget().getSelectionText());
 
-		status= performReplaceAndFind(findReplaceLogic);
-		assertFalse(status, "replace should not have been performed");
+		IFindReplaceStatus status= performReplaceAndFind(findReplaceLogic);
+		assertFalse(status.wasSuccessful(), "replace should not have been performed");
 		assertEquals("Hello<Replace>World !", textViewer.getDocument().get());
 		assertEquals(" ", findReplaceLogic.getTarget().getSelectionText());
 	}
@@ -422,22 +443,21 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.INCREMENTAL);
 		setFindAndReplaceString(findReplaceLogic, "<Replace>", " ");
 
-		boolean status= performReplaceAndFind(findReplaceLogic);
-		assertTrue(status, "replace should have been performed");
+		IFindReplaceStatus status= performReplaceAndFind(findReplaceLogic);
+		assertTrue(status.wasSuccessful(), "replace should have been performed");
 		assertEquals("Hello World<replace>!", textViewer.getDocument().get());
 		assertEquals("<replace>", findReplaceLogic.getTarget().getSelectionText());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		setFindAndReplaceString(findReplaceLogic, "<replace>", " ");
 		status= performReplaceAndFind(findReplaceLogic);
-		assertTrue(status, "replace should have been performed");
 		assertEquals("Hello World !", textViewer.getDocument().get());
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 
 		status= performReplaceAndFind(findReplaceLogic);
-		assertFalse(status, "replace should not have been performed");
+		assertFalse(status.wasSuccessful(), "replace should not have been performed");
 		assertEquals("Hello World !", textViewer.getDocument().get(), "Text shouldn't have been changed");
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 	}
 
 	@Test
@@ -469,47 +489,45 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.REGEX);
 
 		setFindAndReplaceString(findReplaceLogic, "Hello", "Hello\\");
-		boolean status= performReplaceAndFind(findReplaceLogic);
-		assertFalse(status);
+		IFindReplaceStatus status= performReplaceAndFind(findReplaceLogic);
+		assertFalse(status.wasSuccessful());
 		assertEquals("Hello", textViewer.getDocument().get());
 		assertEquals("Hello", findReplaceLogic.getTarget().getSelectionText());
-		assertInstanceOf(InvalidRegExStatus.class, findReplaceLogic.getStatus());
+		assertInstanceOf(InvalidRegExStatus.class, status);
 
 		setFindAndReplaceString(findReplaceLogic, "Hello", "Hello" + System.lineSeparator());
 
 		status= performReplaceAndFind(findReplaceLogic);
-		assertTrue(status);
 		assertEquals("Hello" + System.lineSeparator(), textViewer.getDocument().get());
 		assertEquals("Hello" + System.lineSeparator(), findReplaceLogic.getTarget().getSelectionText());
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 	}
 
 	private void executeReplaceAndFindRegExTest(TextViewer textViewer, IFindReplaceLogic findReplaceLogic) {
 		setFindAndReplaceString(findReplaceLogic, "<(\\w*)>", " ");
 
-		boolean status= performReplaceAndFind(findReplaceLogic);
-		assertTrue(status);
+		IFindReplaceStatus status= performReplaceAndFind(findReplaceLogic);
+		assertTrue(status.wasSuccessful());
 		assertEquals("Hello World<replace>!<r>!", textViewer.getDocument().get());
 		assertEquals("<replace>", findReplaceLogic.getTarget().getSelectionText());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		status= performReplaceAndFind(findReplaceLogic);
-		assertTrue(status);
+		assertTrue(status.wasSuccessful());
 		assertEquals("Hello World !<r>!", textViewer.getDocument().get());
 		assertEquals("<r>", findReplaceLogic.getTarget().getSelectionText());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
 		setFindAndReplaceString(findReplaceLogic, "<(\\w)>", " ");
 		status= performReplaceAndFind(findReplaceLogic);
-		assertTrue(status);
 		assertEquals("Hello World ! !", textViewer.getDocument().get());
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 
 		setFindAndReplaceString(findReplaceLogic, "<(\\w*)>", " ");
 		status= performReplaceAndFind(findReplaceLogic);
-		assertEquals(false, status, "Status wasn't correctly returned");
+		assertFalse(status.wasSuccessful(), "Status wasn't correctly returned");
 		assertEquals("Hello World ! !", textViewer.getDocument().get(), "Text shouldn't have been changed");
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 	}
 
 	@Test
@@ -520,7 +538,7 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.INCREMENTAL);
 		findReplaceLogic.activate(SearchOptions.REGEX);
 
-		findReplaceLogic.setFindString("text");
+		findReplaceLogic.setFindStringAndSearchIncrementally("text");
 		textViewer.setSelectedRange(0, 0);
 
 		findReplaceLogic.setReplaceString("");
@@ -535,19 +553,19 @@ public class FindReplaceLogicTest {
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 
-		findReplaceLogic.setFindString("c");
-		findReplaceLogic.performSelectAll();
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		findReplaceLogic.setFindStringAndSearchIncrementally("c");
+		IFindReplaceStatus status= findReplaceLogic.performSelectAll();
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 
-		findReplaceLogic.setFindString("b");
-		findReplaceLogic.performSelectAll();
-		expectStatusIsFindAllWithCount(findReplaceLogic, 4);
+		findReplaceLogic.setFindStringAndSearchIncrementally("b");
+		status= findReplaceLogic.performSelectAll();
+		expectStatusIsFindAllWithCount(status, 4);
 		// I don't have access to getAllSelectionPoints or similar (not yet implemented), so I cannot really test for correct behavior
 		// related to https://github.com/eclipse-platform/eclipse.platform.ui/issues/1047
 
-		findReplaceLogic.setFindString("AbAbAbAb");
-		findReplaceLogic.performSelectAll();
-		expectStatusIsFindAllWithCount(findReplaceLogic, 1);
+		findReplaceLogic.setFindStringAndSearchIncrementally("AbAbAbAb");
+		status= findReplaceLogic.performSelectAll();
+		expectStatusIsFindAllWithCount(status, 1);
 	}
 
 	@Test
@@ -557,17 +575,17 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 		findReplaceLogic.activate(SearchOptions.REGEX);
 
-		findReplaceLogic.setFindString("c.*");
-		findReplaceLogic.performSelectAll();
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		findReplaceLogic.setFindStringAndSearchIncrementally("c.*");
+		IFindReplaceStatus status= findReplaceLogic.performSelectAll();
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 
-		findReplaceLogic.setFindString("(Ab)*");
-		findReplaceLogic.performSelectAll();
-		expectStatusIsFindAllWithCount(findReplaceLogic, 1);
+		findReplaceLogic.setFindStringAndSearchIncrementally("(Ab)*");
+		status= findReplaceLogic.performSelectAll();
+		expectStatusIsFindAllWithCount(status, 1);
 
-		findReplaceLogic.setFindString("Ab(Ab)+Ab(Ab)+(Ab)+");
-		findReplaceLogic.performSelectAll();
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		findReplaceLogic.setFindStringAndSearchIncrementally("Ab(Ab)+Ab(Ab)+(Ab)+");
+		status= findReplaceLogic.performSelectAll();
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 	}
 
 
@@ -577,15 +595,15 @@ public class FindReplaceLogicTest {
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
 		findReplaceLogic.deactivate(SearchOptions.FORWARD);
 
-		findReplaceLogic.setFindString("b");
-		findReplaceLogic.performSelectAll();
-		expectStatusIsFindAllWithCount(findReplaceLogic, 4);
+		findReplaceLogic.setFindStringAndSearchIncrementally("b");
+		IFindReplaceStatus status= findReplaceLogic.performSelectAll();
+		expectStatusIsFindAllWithCount(status, 4);
 		// I don't have access to getAllSelectionPoints or similar (not yet implemented), so I cannot really test for correct behavior
 		// related to https://github.com/eclipse-platform/eclipse.platform.ui/issues/1047
 
-		findReplaceLogic.setFindString("AbAbAbAb");
-		findReplaceLogic.performSelectAll();
-		expectStatusIsFindAllWithCount(findReplaceLogic, 1);
+		findReplaceLogic.setFindStringAndSearchIncrementally("AbAbAbAb");
+		status= findReplaceLogic.performSelectAll();
+		expectStatusIsFindAllWithCount(status, 1);
 	}
 
 	@Test
@@ -593,9 +611,9 @@ public class FindReplaceLogicTest {
 		TextViewer textViewer= setupTextViewer("Ab Ab");
 		textViewer.setEditable(false);
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
-		findReplaceLogic.setFindString("Ab");
-		findReplaceLogic.performSelectAll();
-		expectStatusIsFindAllWithCount(findReplaceLogic, 2);
+		findReplaceLogic.setFindStringAndSearchIncrementally("Ab");
+		IFindReplaceStatus status= findReplaceLogic.performSelectAll();
+		expectStatusIsFindAllWithCount(status, 2);
 	}
 
 	@Test
@@ -606,10 +624,10 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.WHOLE_WORD);
 		findReplaceLogic.deactivate(SearchOptions.WRAP);
 
-		findReplaceLogic.setFindString("get");
+		findReplaceLogic.setFindStringAndSearchIncrementally("get");
 		findReplaceLogic.performSearch();
-		findReplaceLogic.performSearch();
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+		IFindReplaceStatus status= findReplaceLogic.performSearch();
+		expectStatusIsCode(status, FindStatus.StatusCode.NO_MATCH);
 	}
 
 	@Test
@@ -622,9 +640,9 @@ public class FindReplaceLogicTest {
 		textViewer.setSelection(new TextSelection(lineLength + 1, 0));
 		findReplaceLogic.deactivate(SearchOptions.GLOBAL);
 		setFindAndReplaceString(findReplaceLogic, "l", "");
-		findReplaceLogic.performReplaceAll();
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
 
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 1);
+		expectStatusIsReplaceAllWithCount(status, 1);
 		assertEquals("line1" + lineSeparator() + "ine2" + lineSeparator() + "line3", textViewer.getTextWidget().getText());
 	}
 
@@ -638,9 +656,9 @@ public class FindReplaceLogicTest {
 		textViewer.setSelection(new TextSelection(lineLength, 0));
 		findReplaceLogic.deactivate(SearchOptions.GLOBAL);
 		setFindAndReplaceString(findReplaceLogic, "l", "");
-		findReplaceLogic.performReplaceAll();
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
 
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 1);
+		expectStatusIsReplaceAllWithCount(status, 1);
 		assertEquals("line1" + lineSeparator() + "ine2" + lineSeparator() + "line3", textViewer.getTextWidget().getText());
 	}
 
@@ -654,9 +672,9 @@ public class FindReplaceLogicTest {
 		textViewer.setSelection(new TextSelection(lineLength + 1, 3));
 		findReplaceLogic.deactivate(SearchOptions.GLOBAL);
 		setFindAndReplaceString(findReplaceLogic, "l", "");
-		findReplaceLogic.performReplaceAll();
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
 
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 1);
+		expectStatusIsReplaceAllWithCount(status, 1);
 		assertEquals("line1" + lineSeparator() + "ine2" + lineSeparator() + "line3", textViewer.getTextWidget().getText());
 	}
 
@@ -670,9 +688,9 @@ public class FindReplaceLogicTest {
 		textViewer.setSelection(new TextSelection(beginningOfSecondLine, originalContents.substring(beginningOfSecondLine).length()));
 		findReplaceLogic.deactivate(SearchOptions.GLOBAL);
 		setFindAndReplaceString(findReplaceLogic, "l", "");
-		findReplaceLogic.performReplaceAll();
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
 
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 2);
+		expectStatusIsReplaceAllWithCount(status, 2);
 		assertEquals("line1" + lineSeparator() + "ine2" + lineSeparator() + "ine3", textViewer.getTextWidget().getText());
 	}
 
@@ -687,10 +705,10 @@ public class FindReplaceLogicTest {
 		textViewer.setSelection(new TextSelection(beginningOfSecondLine, lineLength));
 		findReplaceLogic.deactivate(SearchOptions.GLOBAL);
 		setFindAndReplaceString(findReplaceLogic, "l", "");
-		findReplaceLogic.performReplaceAll();
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
 
 		// Selection ending at beginning of new line should not include that line in search scope
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 1);
+		expectStatusIsReplaceAllWithCount(status, 1);
 		assertEquals("line1" + lineSeparator() + "ine2" + lineSeparator() + "line3", textViewer.getTextWidget().getText());
 	}
 
@@ -706,9 +724,9 @@ public class FindReplaceLogicTest {
 		textViewer.setSelection(new TextSelection(0, 2));
 		findReplaceLogic.deactivate(SearchOptions.GLOBAL);
 		setFindAndReplaceString(findReplaceLogic, "l", "");
-		findReplaceLogic.performReplaceAll();
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
 
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 1);
+		expectStatusIsReplaceAllWithCount(status, 1);
 		assertEquals("ine1" + lineSeparator() + "line2" + lineSeparator() + "line3", textViewer.getTextWidget().getText());
 	}
 
@@ -719,7 +737,7 @@ public class FindReplaceLogicTest {
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
 
 		Predicate<String> isConsideredWholeWord= string -> {
-			findReplaceLogic.setFindString(string);
+			findReplaceLogic.setFindStringAndSearchIncrementally(string);
 			return findReplaceLogic.isAvailable(SearchOptions.WHOLE_WORD);
 		};
 
@@ -743,7 +761,7 @@ public class FindReplaceLogicTest {
 	@Test
 	public void testWholeWordRemainsAvailableWhenUnavailableRegexIsActivated() {
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(null);
-		findReplaceLogic.setFindString("word");
+		findReplaceLogic.setFindStringAndSearchIncrementally("word");
 		assertFalse(findReplaceLogic.isAvailable(SearchOptions.REGEX)); // null target has no regex support
 		assertTrue(findReplaceLogic.isAvailable(SearchOptions.WHOLE_WORD));
 
@@ -763,17 +781,17 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.deactivate(SearchOptions.GLOBAL);
 		findReplaceLogic.activate(SearchOptions.WRAP);
 		setFindAndReplaceString(findReplaceLogic, LINE_STRING, "");
-		findReplaceLogic.performSelectAndReplace();
+		IFindReplaceStatus status= findReplaceLogic.performSelectAndReplace();
 		assertEquals(LINE_STRING + lineSeparator() + lineSeparator() + LINE_STRING, textViewer.getTextWidget().getText());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
-		findReplaceLogic.performSelectAndReplace();
+		status= findReplaceLogic.performSelectAndReplace();
 		assertEquals(LINE_STRING + lineSeparator() + lineSeparator(), textViewer.getTextWidget().getText());
-		expectStatusEmpty(findReplaceLogic);
+		expectStatusEmpty(status);
 
-		findReplaceLogic.performSelectAndReplace();
+		status= findReplaceLogic.performSelectAndReplace();
 		assertEquals(LINE_STRING + lineSeparator() + lineSeparator(), textViewer.getTextWidget().getText());
-		expectStatusIsCode(findReplaceLogic, StatusCode.NO_MATCH);
+		expectStatusIsCode(status, StatusCode.NO_MATCH);
 	}
 
 	@Test
@@ -784,9 +802,9 @@ public class FindReplaceLogicTest {
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 		findReplaceLogic.deactivate(SearchOptions.GLOBAL);
-		findReplaceLogic.setFindString(LINE_STRING);
-		findReplaceLogic.performSearch();
-		expectStatusEmpty(findReplaceLogic);
+		findReplaceLogic.setFindStringAndSearchIncrementally(LINE_STRING);
+		IFindReplaceStatus status= findReplaceLogic.performSearch();
+		expectStatusEmpty(status);
 		assertNotEquals(0, findReplaceLogic.getTarget().getSelection().x);
 		assertNotEquals(textViewer.getDocument().get().length() - LINE_STRING_LENGTH, findReplaceLogic.getTarget().getSelection().x);
 	}
@@ -829,12 +847,12 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 		setFindAndReplaceString(findReplaceLogic, "World", "Eclipse");
 
-		assertFalse(findReplaceLogic.performSelectAndReplace());
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.READONLY);
+		IFindReplaceStatus status= findReplaceLogic.performSelectAndReplace();
+		expectStatusIsCode(status, FindStatus.StatusCode.READONLY);
 		assertEquals("Hello World", textViewer.getDocument().get());
 
-		assertFalse(performReplaceAndFind(findReplaceLogic));
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.READONLY);
+		status= performReplaceAndFind(findReplaceLogic);
+		expectStatusIsCode(status, FindStatus.StatusCode.READONLY);
 		assertEquals("Hello World", textViewer.getDocument().get());
 	}
 
@@ -849,9 +867,9 @@ public class FindReplaceLogicTest {
 		IFindReplaceLogic findReplaceLogic= new FindReplaceLogic();
 		findReplaceLogic.updateTarget(mockedTarget, true);
 		setFindAndReplaceString(findReplaceLogic, "Hello", "Bye");
+		IFindReplaceStatus status= findReplaceLogic.performSelectAndReplace();
 
-		assertFalse(findReplaceLogic.performSelectAndReplace());
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.READONLY);
+		expectStatusIsCode(status, FindStatus.StatusCode.READONLY);
 		verify(mockedTarget, never()).replaceSelection(anyString());
 	}
 
@@ -862,8 +880,8 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.updateTarget(textViewer.getFindReplaceTarget(), false);
 		setFindAndReplaceString(findReplaceLogic, "World", "Eclipse");
 
-		findReplaceLogic.performReplaceAll();
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.READONLY);
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
+		expectStatusIsCode(status, FindStatus.StatusCode.READONLY);
 		assertEquals("Hello World", textViewer.getDocument().get());
 	}
 
@@ -877,8 +895,8 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.updateTarget(mockedTarget, true);
 		setFindAndReplaceString(findReplaceLogic, "Hello", "Bye");
 
-		findReplaceLogic.performReplaceAll();
-		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.READONLY);
+		IFindReplaceStatus status= findReplaceLogic.performReplaceAll();
+		expectStatusIsCode(status, FindStatus.StatusCode.READONLY);
 		verify(mockedTarget, never()).replaceSelection(anyString());
 	}
 
@@ -924,7 +942,7 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.WRAP);
 		findReplaceLogic.activate(SearchOptions.INCREMENTAL);
 
-		findReplaceLogic.setFindString("test");
+		findReplaceLogic.setFindStringAndSearchIncrementally("test");
 		assertEquals(new Point(0, 4), textViewer.getSelectedRange());
 		textViewer.setSelectedRange(5, 0);
 		findReplaceLogic.resetIncrementalBaseLocation();
@@ -939,7 +957,7 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.performSearch();
 		assertEquals(new Point(10, 4), textViewer.getSelectedRange());
 		// Verify that after clearing the search, caret goes back to last active location
-		findReplaceLogic.setFindString("");
+		findReplaceLogic.setFindStringAndSearchIncrementally("");
 		findReplaceLogic.performSearch();
 		assertEquals(new Point(10, 4), textViewer.getSelectedRange());
 	}
@@ -955,9 +973,9 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.INCREMENTAL);
 
 		findReplaceLogic.resetIncrementalBaseLocation(); // Set base location
-		findReplaceLogic.setFindString("test");
+		findReplaceLogic.setFindStringAndSearchIncrementally("test");
 		assertEquals(new Point(5, 4), textViewer.getSelectedRange());
-		findReplaceLogic.setFindString(""); // Clear the find string
+		findReplaceLogic.setFindStringAndSearchIncrementally(""); // Clear the find string
 		assertEquals(new Point(5, 0), textViewer.getSelectedRange()); // Restored to base location
 	}
 
@@ -972,45 +990,65 @@ public class FindReplaceLogicTest {
 		// Do NOT activate incremental mode
 
 		findReplaceLogic.resetIncrementalBaseLocation();
-		findReplaceLogic.setFindString("test");
+		findReplaceLogic.setFindStringAndSearchIncrementally("test");
 		assertEquals(new Point(5, 0), textViewer.getSelectedRange());
-		findReplaceLogic.setFindString(""); // Clear the find string
+		findReplaceLogic.setFindStringAndSearchIncrementally(""); // Clear the find string
 		// Will not restore selection since incremental mode is not active
 		assertEquals(new Point(5, 0), textViewer.getSelectedRange()); // Remains unchanged
 	}
 
 	@Test
-	public void testSetFindString_incrementalInactive() {
+	public void testIncrementalSearch_inactive() {
 		TextViewer textViewer= setupTextViewer("Test Test Test Test");
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 
 		assertEquals(new Point(0, 0), findReplaceLogic.getTarget().getSelection());
-		findReplaceLogic.setFindString("Test");
+		IFindReplaceStatus status= findReplaceLogic.setFindStringAndSearchIncrementally("Test");
 		assertEquals(new Point(0, 0), findReplaceLogic.getTarget().getSelection());
+		expectStatusEmpty(status);
 	}
 
 	@Test
-	public void testSetFindString_incrementalActive() {
+	public void testIncrementalSearchStatus() {
+		TextViewer textViewer= setupTextViewer("Test Test");
+		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
+		findReplaceLogic.activate(SearchOptions.INCREMENTAL);
+		findReplaceLogic.activate(SearchOptions.FORWARD);
+		findReplaceLogic.activate(SearchOptions.WRAP);
+		textViewer.setSelectedRange(6, 0);
+		findReplaceLogic.resetIncrementalBaseLocation();
+
+		expectStatusEmpty(findReplaceLogic.setFindStringAndSearchIncrementally("es"));
+		assertEquals(new Point(6, 2), findReplaceLogic.getTarget().getSelection());
+
+		expectStatusIsCode(findReplaceLogic.setFindStringAndSearchIncrementally("Te"), FindStatus.StatusCode.WRAPPED);
+		assertEquals(new Point(0, 2), findReplaceLogic.getTarget().getSelection());
+
+		expectStatusIsCode(findReplaceLogic.setFindStringAndSearchIncrementally("Tex"), FindStatus.StatusCode.NO_MATCH);
+	}
+
+	@Test
+	public void testIncrementalSearch_active() {
 		TextViewer textViewer= setupTextViewer("Test Test Test Test");
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
 		findReplaceLogic.activate(SearchOptions.INCREMENTAL);
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 		assertEquals(new Point(0, 0), findReplaceLogic.getTarget().getSelection());
 
-		findReplaceLogic.setFindString("Test");
+		findReplaceLogic.setFindStringAndSearchIncrementally("Test");
 		assertEquals(new Point(0, 4), findReplaceLogic.getTarget().getSelection());
 
-		findReplaceLogic.setFindString("Test"); // incremental search is idempotent
+		findReplaceLogic.setFindStringAndSearchIncrementally("Test"); // incremental search is idempotent
 		assertEquals(new Point(0, 4), findReplaceLogic.getTarget().getSelection());
 
-		findReplaceLogic.setFindString("T");
+		findReplaceLogic.setFindStringAndSearchIncrementally("T");
 		assertEquals(new Point(0, 1), findReplaceLogic.getTarget().getSelection());
 
-		findReplaceLogic.setFindString("Te");
+		findReplaceLogic.setFindStringAndSearchIncrementally("Te");
 		assertEquals(new Point(0, 2), findReplaceLogic.getTarget().getSelection());
 
-		findReplaceLogic.setFindString(""); // clears the incremental search input, restoring the caret to the base location
+		findReplaceLogic.setFindStringAndSearchIncrementally(""); // clears the incremental search input, restoring the caret to the base location
 		assertEquals(new Point(0, 0), findReplaceLogic.getTarget().getSelection());
 	}
 
@@ -1021,7 +1059,7 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.INCREMENTAL);
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 
-		findReplaceLogic.setFindString("Test");
+		findReplaceLogic.setFindStringAndSearchIncrementally("Test");
 		assertEquals(new Point(0, 4), findReplaceLogic.getTarget().getSelection());
 
 		findReplaceLogic.activate(SearchOptions.REGEX);
@@ -1035,7 +1073,7 @@ public class FindReplaceLogicTest {
 		assertEquals(new Point(10, 4), findReplaceLogic.getTarget().getSelection());
 		findReplaceLogic.deactivate(SearchOptions.REGEX);
 
-		findReplaceLogic.setFindString("Test");
+		findReplaceLogic.setFindStringAndSearchIncrementally("Test");
 		assertEquals(new Point(10, 4), findReplaceLogic.getTarget().getSelection());
 		findReplaceLogic.performSearch();
 		assertEquals(new Point(15, 4), findReplaceLogic.getTarget().getSelection());
@@ -1049,7 +1087,7 @@ public class FindReplaceLogicTest {
 		textViewer.setSelectedRange(0, 4);
 		findReplaceLogic.activate(SearchOptions.INCREMENTAL);
 		textViewer.setSelectedRange(0, 0);
-		findReplaceLogic.setFindString("hello");
+		findReplaceLogic.setFindStringAndSearchIncrementally("hello");
 		assertEquals(new Point(0, 5), findReplaceLogic.getTarget().getSelection());
 	}
 
@@ -1061,7 +1099,7 @@ public class FindReplaceLogicTest {
 		textViewer.setSelectedRange(5, 5);
 		findReplaceLogic.activate(SearchOptions.INCREMENTAL);
 		textViewer.setSelectedRange(5, 0);
-		findReplaceLogic.setFindString("hello");
+		findReplaceLogic.setFindStringAndSearchIncrementally("hello");
 		assertEquals(new Point(5, 5), findReplaceLogic.getTarget().getSelection());
 	}
 
@@ -1130,7 +1168,7 @@ public class FindReplaceLogicTest {
 	public void testAvailabilityListenerCalledWhenRegexActivationMakesWholeWordUnavailable() {
 		TextViewer textViewer= setupTextViewer("");
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
-		findReplaceLogic.setFindString("word");
+		findReplaceLogic.setFindStringAndSearchIncrementally("word");
 		List<Boolean> receivedValues= new ArrayList<>();
 		findReplaceLogic.addSearchOptionAvailabilityChangedListener(SearchOptions.WHOLE_WORD, receivedValues::add);
 
@@ -1143,7 +1181,7 @@ public class FindReplaceLogicTest {
 	public void testAvailabilityListenerCalledWhenRegexDeactivationMakesWholeWordAvailable() {
 		TextViewer textViewer= setupTextViewer("");
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
-		findReplaceLogic.setFindString("word");
+		findReplaceLogic.setFindStringAndSearchIncrementally("word");
 		findReplaceLogic.activate(SearchOptions.REGEX);
 		List<Boolean> receivedValues= new ArrayList<>();
 		findReplaceLogic.addSearchOptionAvailabilityChangedListener(SearchOptions.WHOLE_WORD, receivedValues::add);
@@ -1156,11 +1194,11 @@ public class FindReplaceLogicTest {
 	@Test
 	public void testAvailabilityListenerCalledWhenFindStringBecomesNonWord() {
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(null);
-		findReplaceLogic.setFindString("word");
+		findReplaceLogic.setFindStringAndSearchIncrementally("word");
 		List<Boolean> receivedValues= new ArrayList<>();
 		findReplaceLogic.addSearchOptionAvailabilityChangedListener(SearchOptions.WHOLE_WORD, receivedValues::add);
 
-		findReplaceLogic.setFindString("hello world");
+		findReplaceLogic.setFindStringAndSearchIncrementally("hello world");
 
 		assertEquals(List.of(false), receivedValues);
 	}
@@ -1168,11 +1206,11 @@ public class FindReplaceLogicTest {
 	@Test
 	public void testAvailabilityListenerCalledWhenFindStringBecomesWord() {
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(null);
-		findReplaceLogic.setFindString("hello world");
+		findReplaceLogic.setFindStringAndSearchIncrementally("hello world");
 		List<Boolean> receivedValues= new ArrayList<>();
 		findReplaceLogic.addSearchOptionAvailabilityChangedListener(SearchOptions.WHOLE_WORD, receivedValues::add);
 
-		findReplaceLogic.setFindString("word");
+		findReplaceLogic.setFindStringAndSearchIncrementally("word");
 
 		assertEquals(List.of(true), receivedValues);
 	}
@@ -1181,7 +1219,7 @@ public class FindReplaceLogicTest {
 	public void testAvailabilityListenerNotCalledWhenAvailabilityUnchanged() {
 		TextViewer textViewer= setupTextViewer("");
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
-		findReplaceLogic.setFindString("hello world");
+		findReplaceLogic.setFindStringAndSearchIncrementally("hello world");
 		List<Boolean> receivedValues= new ArrayList<>();
 		findReplaceLogic.addSearchOptionAvailabilityChangedListener(SearchOptions.WHOLE_WORD, receivedValues::add);
 
@@ -1199,37 +1237,37 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 
 		setFindAndReplaceString(findReplaceLogic, "foo", "");
-		findReplaceLogic.performSelectAll();
-		expectStatusIsFindAllWithCount(findReplaceLogic, 3);
+		IFindReplaceStatus status= findReplaceLogic.performSelectAll();
+		expectStatusIsFindAllWithCount(status, 3);
 
-		findReplaceLogic.performReplaceAll();
+		status= findReplaceLogic.performReplaceAll();
 		assertEquals("  ", textViewer.getDocument().get());
-		expectStatusIsReplaceAllWithCount(findReplaceLogic, 3);
+		expectStatusIsReplaceAllWithCount(status, 3);
 		assertEquals(0, textViewer.getSelectedRange().y);
 	}
 
-	private void expectStatusEmpty(IFindReplaceLogic findReplaceLogic) {
-		assertInstanceOf(NoStatus.class, findReplaceLogic.getStatus());
+	private void expectStatusEmpty(IFindReplaceStatus status) {
+		assertInstanceOf(NoStatus.class, status);
 	}
 
-	private void expectStatusIsCode(IFindReplaceLogic findReplaceLogic, FindStatus.StatusCode code) {
-		assertInstanceOf(FindStatus.class, findReplaceLogic.getStatus());
-		assertEquals(code, ((FindStatus) findReplaceLogic.getStatus()).getMessageCode());
+	private void expectStatusIsCode(IFindReplaceStatus status, FindStatus.StatusCode code) {
+		assertInstanceOf(FindStatus.class, status);
+		assertEquals(code, ((FindStatus) status).getMessageCode());
 	}
 
-	private void expectStatusIsReplaceAllWithCount(IFindReplaceLogic findReplaceLogic, int count) {
-		assertInstanceOf(ReplaceAllStatus.class, findReplaceLogic.getStatus());
-		assertEquals(count, ((ReplaceAllStatus) findReplaceLogic.getStatus()).getReplaceCount());
+	private void expectStatusIsReplaceAllWithCount(IFindReplaceStatus status, int count) {
+		assertInstanceOf(ReplaceAllStatus.class, status);
+		assertEquals(count, ((ReplaceAllStatus) status).getReplaceCount());
 	}
 
-	private void expectStatusIsFindAllWithCount(IFindReplaceLogic findReplaceLogic, int count) {
-		assertInstanceOf(FindAllStatus.class, findReplaceLogic.getStatus());
-		assertEquals(count, ((FindAllStatus) findReplaceLogic.getStatus()).getSelectCount());
+	private void expectStatusIsFindAllWithCount(IFindReplaceStatus status, int count) {
+		assertInstanceOf(FindAllStatus.class, status);
+		assertEquals(count, ((FindAllStatus) status).getSelectCount());
 	}
 
-	private void expectStatusIsMessageWithString(IFindReplaceLogic findReplaceLogic, String message) {
-		assertInstanceOf(InvalidRegExStatus.class, findReplaceLogic.getStatus());
-		assertEquals(message, ((InvalidRegExStatus) findReplaceLogic.getStatus()).getMessage());
+	private void expectStatusIsMessageWithString(IFindReplaceStatus status, String message) {
+		assertInstanceOf(InvalidRegExStatus.class, status);
+		assertEquals(message, ((InvalidRegExStatus) status).getMessage());
 	}
 
 }
