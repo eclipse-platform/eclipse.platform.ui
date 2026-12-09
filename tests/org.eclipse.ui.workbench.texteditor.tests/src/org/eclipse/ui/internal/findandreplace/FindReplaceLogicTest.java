@@ -806,6 +806,40 @@ public class FindReplaceLogicTest {
 	}
 
 	@Test
+	public void testPerformSelectAndReplace_notEditable() {
+		TextViewer textViewer= setupTextViewer("Hello World");
+		IFindReplaceLogic findReplaceLogic= new FindReplaceLogic();
+		findReplaceLogic.updateTarget(textViewer.getFindReplaceTarget(), false);
+		findReplaceLogic.activate(SearchOptions.FORWARD);
+		setFindAndReplaceString(findReplaceLogic, "World", "Eclipse");
+
+		assertFalse(findReplaceLogic.performSelectAndReplace());
+		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.READONLY);
+		assertEquals("Hello World", textViewer.getDocument().get());
+
+		assertFalse(performReplaceAndFind(findReplaceLogic));
+		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.READONLY);
+		assertEquals("Hello World", textViewer.getDocument().get());
+	}
+
+	@Test
+	public void testPerformSelectAndReplace_targetStateInvalid() {
+		IFindReplaceTarget mockedTarget= Mockito.mock(IFindReplaceTarget.class, withSettings().extraInterfaces(IFindReplaceTargetExtension2.class));
+		when(mockedTarget.getSelectionText()).thenReturn("Hello");
+		when(mockedTarget.getSelection()).thenReturn(new Point(0, "Hello".length()));
+		when(mockedTarget.isEditable()).thenReturn(true);
+		when(((IFindReplaceTargetExtension2) mockedTarget).validateTargetState()).thenReturn(false);
+
+		IFindReplaceLogic findReplaceLogic= new FindReplaceLogic();
+		findReplaceLogic.updateTarget(mockedTarget, true);
+		setFindAndReplaceString(findReplaceLogic, "Hello", "Bye");
+
+		assertFalse(findReplaceLogic.performSelectAndReplace());
+		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.READONLY);
+		verify(mockedTarget, never()).replaceSelection(anyString());
+	}
+
+	@Test
 	public void testCanReplaceAfterWrap() {
 		TextViewer textViewer= setupTextViewer(LINE_STRING + lineSeparator() + LINE_STRING);
 		textViewer.setSelectedRange(LINE_STRING_LENGTH + lineSeparator().length(), 0);

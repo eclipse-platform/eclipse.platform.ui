@@ -376,7 +376,11 @@ public class FindReplaceLogic implements IFindReplaceLogic {
 				return false;
 			}
 		}
-		return isEditable();
+		if (!isEditable()) {
+			status = new FindStatus(FindStatus.StatusCode.READONLY);
+			return false;
+		}
+		return true;
 	}
 
 	@Override
