@@ -13,6 +13,9 @@
  *******************************************************************************/
 package org.eclipse.ui.internal.findandreplace.overlay;
 
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
+
 import org.osgi.framework.FrameworkUtil;
 
 import org.eclipse.swt.SWT;
@@ -65,6 +68,7 @@ import org.eclipse.ui.internal.findandreplace.FindReplaceMessages;
 import org.eclipse.ui.internal.findandreplace.HistoryStore;
 import org.eclipse.ui.internal.findandreplace.IFindReplaceLogic;
 import org.eclipse.ui.internal.findandreplace.SearchOptions;
+import org.eclipse.ui.internal.findandreplace.status.IFindReplaceStatus;
 
 import org.eclipse.ui.texteditor.FindReplaceAction;
 import org.eclipse.ui.texteditor.IAbstractTextEditorHelpContextIds;
@@ -310,17 +314,22 @@ public class FindReplaceOverlay {
 	}
 
 	private void performReplaceAll() {
-		BusyIndicator.showWhile(containerControl.getShell() != null ? containerControl.getShell().getDisplay() : Display.getCurrent(),
-				findReplaceLogic::performReplaceAll);
-		evaluateStatusAfterReplace();
+		IFindReplaceStatus status = performShowingBusyIndicator(findReplaceLogic::performReplaceAll);
+		evaluateStatusAfterReplace(status);
 		replaceBar.storeHistory();
 		searchBar.storeHistory();
 	}
 
 	private void performSelectAll() {
-		BusyIndicator.showWhile(containerControl.getShell() != null ? containerControl.getShell().getDisplay() : Display.getCurrent(),
-				findReplaceLogic::performSelectAll);
+		performShowingBusyIndicator(findReplaceLogic::performSelectAll);
 		searchBar.storeHistory();
+	}
+
+	private IFindReplaceStatus performShowingBusyIndicator(Supplier<IFindReplaceStatus> operation) {
+		AtomicReference<IFindReplaceStatus> status = new AtomicReference<>();
+		BusyIndicator.showWhile(containerControl.getShell() != null ? containerControl.getShell().getDisplay() : Display.getCurrent(),
+				() -> status.set(operation.get()));
+		return status.get();
 	}
 
 	private final ControlListener targetMovementListener = ControlListener
@@ -750,8 +759,7 @@ public class FindReplaceOverlay {
 	}
 
 	private void updateIncrementalSearch() {
-		findReplaceLogic.setFindString(searchBar.getText());
-		evaluateStatusAfterFind();
+		evaluateStatusAfterFind(findReplaceLogic.setFindStringAndSearchIncrementally(searchBar.getText()));
 	}
 
 	private void createReplaceBar() {
@@ -976,11 +984,11 @@ public class FindReplaceOverlay {
 	}
 
 	private void performSingleReplace() {
-		if (findReplaceLogic.performSelectAndReplace()) {
-			findReplaceLogic.performSearch();
-			evaluateStatusAfterFind();
+		IFindReplaceStatus replaceStatus = findReplaceLogic.performSelectAndReplace();
+		if (replaceStatus.wasSuccessful()) {
+			evaluateStatusAfterFind(findReplaceLogic.performSearch());
 		} else {
-			evaluateStatusAfterReplace();
+			evaluateStatusAfterReplace(replaceStatus);
 		}
 
 		replaceBar.storeHistory();
@@ -990,9 +998,9 @@ public class FindReplaceOverlay {
 	private void performSearch(boolean forward) {
 		boolean oldForwardSearchSetting = findReplaceLogic.isActive(SearchOptions.FORWARD);
 		activateInFindReplacerIf(SearchOptions.FORWARD, forward);
-		findReplaceLogic.performSearch();
+		IFindReplaceStatus status = findReplaceLogic.performSearch();
 		activateInFindReplacerIf(SearchOptions.FORWARD, oldForwardSearchSetting);
-		evaluateStatusAfterFind();
+		evaluateStatusAfterFind(status);
 		searchBar.storeHistory();
 	}
 
@@ -1010,16 +1018,16 @@ public class FindReplaceOverlay {
 		searchBar.setSelection(0, searchBar.getText().length());
 	}
 
-	private void evaluateStatusAfterFind() {
+	private void evaluateStatusAfterFind(IFindReplaceStatus status) {
 		resetErrorColoring();
-		if (!findReplaceLogic.getStatus().wasSuccessful()) {
+		if (!status.wasSuccessful()) {
 			applyErrorColor(searchBar);
 		}
 	}
 
-	private void evaluateStatusAfterReplace() {
+	private void evaluateStatusAfterReplace(IFindReplaceStatus status) {
 		resetErrorColoring();
-		if (!findReplaceLogic.getStatus().wasSuccessful()) {
+		if (!status.wasSuccessful()) {
 			applyErrorColor(replaceBar);
 		}
 	}

@@ -28,16 +28,17 @@ import org.eclipse.ui.internal.findandreplace.status.IFindReplaceStatus;
 public interface IFindReplaceLogic {
 
 	/**
-	 * Sets the string to be used for searching in find and replace operations. In
-	 * case the {@link SearchOptions#INCREMENTAL} is active, this also triggers an
-	 * incremental search operation, starting from the current incremental base
-	 * location. This also updates the search status accordingly.
+	 * Sets the string to be used for searching in find and replace operations. If
+	 * {@link SearchOptions#INCREMENTAL} is available and active, it is searched
+	 * for starting from the incremental base location, which can be reset using
+	 * {@link #resetIncrementalBaseLocation()}, and an empty find string restores
+	 * the selection to that location.
 	 *
 	 * @param findString the find string to use, must not be null
-	 *
-	 * @see #getStatus()
+	 * @return the status of the incremental search, which is unsuccessful if the
+	 *         find string was not found or is no valid regular expression
 	 */
-	public void setFindString(String findString);
+	public IFindReplaceStatus setFindStringAndSearchIncrementally(String findString);
 
 	/**
 	 * Sets the string to be used as a replacement in replace operations.
@@ -131,34 +132,32 @@ public interface IFindReplaceLogic {
 	public boolean isAvailableAndActive(SearchOptions searchOption);
 
 	/**
-	 * Returns the current status of FindReplaceLogic. The Status can inform about
-	 * events such as an error happening, a warning happening (e.g.: the
-	 * search-string wasn't found) and brings a method to retrieve a message that
-	 * can directly be displayed to the user.
-	 *
-	 * @return FindAndReplaceMessageStatus
-	 */
-	public IFindReplaceStatus getStatus();
-
-	/**
 	 * Replaces all occurrences of the current find string with the replace string.
-	 * Indicate to the user the number of replacements that occur.
+	 *
+	 * @return the status of the operation, e.g., the number of replacements
 	 */
-	public void performReplaceAll();
+	public IFindReplaceStatus performReplaceAll();
 
 	/**
 	 * Selects all occurrences of the current find string.
+	 *
+	 * @return the status of the operation, e.g., the number of selected
+	 *         occurrences
 	 */
-	public void performSelectAll();
+	public IFindReplaceStatus performSelectAll();
 
 	/**
-	 * Locates the current find string in the target. If incremental search is
-	 * activated, the search will be performed starting from an incremental search
-	 * position, which can be reset using {@link #resetIncrementalBaseLocation()}.
+	 * Locates the current find string in the target, starting from the current
+	 * selection, and selects it. Afterwards, the incremental base location is
+	 * reset (see {@link #resetIncrementalBaseLocation()}). If the find string is
+	 * empty, no search is performed and, if {@link SearchOptions#INCREMENTAL} is
+	 * available and active, the selection is restored to the incremental base
+	 * location.
 	 *
-	 * @return Whether the string was found in the target
+	 * @return the status of the search, which is unsuccessful if the find string
+	 *         was not found or is no valid regular expression
 	 */
-	public boolean performSearch();
+	public IFindReplaceStatus performSearch();
 
 	/**
 	 * Searches for the current find string starting at the given offset and using
@@ -172,11 +171,15 @@ public interface IFindReplaceLogic {
 	public int findAndSelect(int offset);
 
 	/**
-	 * Selects first and then replaces the next occurrence.
+	 * Replaces the current selection if it is an occurrence of the find string, or
+	 * otherwise searches for the next occurrence and replaces it.
 	 *
-	 * @return whether a replacement has been performed
+	 * @return a successful status if a replacement has been performed, which is
+	 *         the status of the search for the occurrence if one was necessary,
+	 *         or otherwise an unsuccessful status explaining why no replacement
+	 *         has been performed
 	 */
-	public boolean performSelectAndReplace();
+	public IFindReplaceStatus performSelectAndReplace();
 
 	/**
 	 * Updates the target on which to perform Find/Replace-operations on.
