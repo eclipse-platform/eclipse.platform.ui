@@ -78,6 +78,12 @@ CTabFolder > Composite#ToolbarComposite {
   background-color: '#org-eclipse-ui-workbench-ACTIVE_TAB_BG_END'; /* HACK for background of CTabFolder inner Toolbars */
 }
 
+/* The onboarding area of an empty editor stack shows the folder's background */
+.OnboardingArea,
+.OnboardingArea * {
+    background-color: inherit;
+}
+
 CTabFolder.MArea {
     background-color: '#org-eclipse-ui-workbench-DARK_BACKGROUND';  /* Disable HACK for background of CTabFolder inner Toolbars */
 }
