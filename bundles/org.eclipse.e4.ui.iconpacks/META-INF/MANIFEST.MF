@@ -9,10 +9,13 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Bundle-ActivationPolicy: lazy
 Require-Bundle: org.eclipse.core.runtime;bundle-version="[3.29.0,4.0.0)",
  org.eclipse.jface;bundle-version="[3.41.0,4.0.0)"
-Import-Package: org.osgi.framework;version="[1.10.0,2.0.0)"
+Import-Package: org.osgi.framework;version="[1.10.0,2.0.0)",
+ org.osgi.service.prefs;version="[1.1.0,2.0.0)"
+Export-Package: org.eclipse.e4.ui.internal.iconpacks;x-friends:="org.eclipse.ui.workbench"
 Require-Capability: osgi.extender;
   filter:="(&(osgi.extender=osgi.component)(version>=1.4)(!(version>=2.0)))"
 Automatic-Module-Name: org.eclipse.e4.ui.iconpacks
 Service-Component: OSGI-INF/org.eclipse.e4.ui.internal.iconpacks.IconPackImageURLModifier.xml,
+ OSGI-INF/org.eclipse.e4.ui.internal.iconpacks.IconPackManager.xml,
  OSGI-INF/org.eclipse.e4.ui.internal.iconpacks.IconPackPreferences.xml,
  OSGI-INF/org.eclipse.e4.ui.internal.iconpacks.IconPackRegistry.xml

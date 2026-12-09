@@ -61,6 +61,13 @@ public class WorkbenchMessages extends NLS {
 	public static String ThemeDefault_setDefault;
 	public static String ThemeDefault_removeDefault;
 
+	public static String IconPacksPreference_label;
+	public static String IconPacksPreference_upButton;
+	public static String IconPacksPreference_downButton;
+	public static String IconPacksPreference_providedBy;
+	public static String IconPacksPreference_restartTitle;
+	public static String IconPacksPreference_restartMessage;
+
 	public static String BundleSigningTray_Cant_Find_Service;
 
 	public static String BundleSigningTray_Determine_Signer_For;

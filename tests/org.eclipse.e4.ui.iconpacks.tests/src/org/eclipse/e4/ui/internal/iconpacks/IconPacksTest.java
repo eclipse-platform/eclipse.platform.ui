@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.eclipse.core.runtime.Platform;
+import org.eclipse.core.runtime.preferences.ConfigurationScope;
 import org.eclipse.core.runtime.preferences.DefaultScope;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.junit.jupiter.api.AfterEach;
@@ -56,6 +57,7 @@ public class IconPacksTest {
 	public void tearDown() throws Exception {
 		InstanceScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).remove(IconPackPreferences.ENABLED_ICON_PACKS);
 		DefaultScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).remove(IconPackPreferences.ENABLED_ICON_PACKS);
+		ConfigurationScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).remove(IconPackPreferences.ENABLED_ICON_PACKS);
 	}
 
 	@Test
@@ -191,6 +193,31 @@ public class IconPacksTest {
 	}
 
 	@Test
+	public void testManagerStoresEnabledIconPacks() throws Exception {
+		manager().setEnabledIconPacks(List.of(iconPack(SECOND_PACK), iconPack(FIRST_PACK)));
+		assertEquals(List.of(SECOND_PACK, FIRST_PACK), preferences().getEnabledIconPackIds());
+	}
+
+	@Test
+	public void testManagerReturnsInstalledEnabledIconPacksInOrder() {
+		enable(SECOND_PACK, "unknown.pack", FIRST_PACK);
+		assertEquals(List.of(iconPack(SECOND_PACK), iconPack(FIRST_PACK)), manager().getEnabledIconPacks());
+	}
+
+	@Test
+	public void testManagerReturnsInstalledDefaultIconPacks() {
+		DefaultScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).put(IconPackPreferences.ENABLED_ICON_PACKS,
+				"unknown.pack," + FIRST_PACK);
+		enable(SECOND_PACK);
+		assertEquals(List.of(iconPack(FIRST_PACK)), manager().getDefaultEnabledIconPacks());
+	}
+
+	@Test
+	public void testManagerIsRegisteredAsService() {
+		assertNotNull(host.getBundleContext().getServiceReference(IconPackManager.class));
+	}
+
+	@Test
 	public void testEnabledIconPacksAreParsed() {
 		InstanceScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).put(IconPackPreferences.ENABLED_ICON_PACKS,
 				" a, b ,a,,");
@@ -204,6 +231,30 @@ public class IconPacksTest {
 
 		InstanceScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).put(IconPackPreferences.ENABLED_ICON_PACKS, "c");
 		assertEquals(List.of("c"), preferences().getEnabledIconPackIds());
+		assertEquals(List.of("a", "b"), preferences().getDefaultEnabledIconPackIds());
+	}
+
+	@Test
+	public void testStoringNoIconPacksOverridesProductCustomization() throws Exception {
+		DefaultScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).put(IconPackPreferences.ENABLED_ICON_PACKS, "a,b");
+		preferences().setEnabledIconPackIds(List.of());
+		assertEquals(List.of(), preferences().getEnabledIconPackIds());
+	}
+
+	@Test
+	public void testStoringProductCustomizationRemovesInstanceValue() throws Exception {
+		DefaultScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).put(IconPackPreferences.ENABLED_ICON_PACKS, "a,b");
+		preferences().setEnabledIconPackIds(List.of("b", "a"));
+		preferences().setEnabledIconPackIds(List.of("a", "b"));
+		assertNull(InstanceScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).get(IconPackPreferences.ENABLED_ICON_PACKS, null));
+	}
+
+	@Test
+	public void testStoringProductCustomizationKeepsInstanceValueOverConfiguration() throws Exception {
+		DefaultScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).put(IconPackPreferences.ENABLED_ICON_PACKS, "a,b");
+		ConfigurationScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).put(IconPackPreferences.ENABLED_ICON_PACKS, "a");
+		preferences().setEnabledIconPackIds(List.of("a", "b"));
+		assertEquals(List.of("a", "b"), preferences().getEnabledIconPackIds());
 	}
 
 	@Test
@@ -255,6 +306,10 @@ public class IconPacksTest {
 	private IconPack iconPack(String id) {
 		return new IconPackRegistry(Platform.getExtensionRegistry(), preferences()).getIconPacks().stream()
 				.filter(iconPack -> iconPack.getId().equals(id)).findFirst().orElseThrow();
+	}
+
+	private static IconPackManager manager() {
+		return new IconPackManager(new IconPackRegistry(Platform.getExtensionRegistry(), preferences()), preferences());
 	}
 
 	private static IconPackPreferences preferences() {

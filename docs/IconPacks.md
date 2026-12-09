@@ -9,15 +9,15 @@ The concept is discussed in [eclipse.platform.ui#2870](https://github.com/eclips
 
 ## Using icon packs
 
-Icon packs are enabled by the preference `enabledIconPacks` of the node `org.eclipse.e4.ui.iconpacks`, a
-comma-separated list of icon pack IDs ordered by precedence. Changes take effect after a restart.
+Icon packs are enabled and ordered on the preference page _General > Appearance_. Changes take effect after a restart.
 
 - If more than one enabled pack replaces the same icon, the pack that comes first in the list wins.
 - Icons that no enabled pack replaces keep their original appearance.
 - Packs do not need to know each other, so a user can, for example, combine a pack for the Platform with a pack in a
   different style for an extension for which no pack in the Platform's style exists.
 
-The preference is stored per workspace.
+The enabled packs are stored per workspace in the preference `enabledIconPacks` of the node
+`org.eclipse.e4.ui.iconpacks`, a comma-separated list of icon pack IDs ordered by precedence.
 A product can enable icon packs by default via its `plugin_customization.ini`:
 
 ```properties

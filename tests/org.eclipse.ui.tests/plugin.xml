@@ -5001,4 +5001,14 @@
    </handler>
  </extension>
 
+ <extension
+       point="org.eclipse.e4.ui.iconpacks.iconPacks">
+    <iconPack
+          description="Icon pack of the UI tests"
+          id="org.eclipse.ui.tests.iconpack"
+          mapping="data/iconpacks/test.properties"
+          name="Test Icon Pack">
+    </iconPack>
+ </extension>
+
 </plugin>
