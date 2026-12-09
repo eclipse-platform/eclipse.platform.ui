@@ -132,6 +132,7 @@ public class StackRenderer extends LazyStackRenderer {
 	private static final String ONBOARDING_COMPOSITE = "EditorStack.OnboardingComposite"; //$NON-NLS-1$
 	private static final String ONBOARDING_IMAGE = "EditorStack.OnboardingImage"; //$NON-NLS-1$
 	private static final String ONBOARDING_TEXT = "EditorStack.OnboardingText"; //$NON-NLS-1$
+	private static final String ONBOARDING_AREA_CSS_CLASS = "OnboardingArea"; //$NON-NLS-1$
 
 	/**
 	 * Id of a a control.
@@ -854,7 +855,8 @@ public class StackRenderer extends LazyStackRenderer {
 		// no background of its own, so it inherits the folder's current one through the window's background mode
 		Composite onBoardingContainer = WidgetFactory.composite(SWT.NONE).data(ID, ONBOARDING_CONTAINER)
 				.layout(GridLayoutFactory.swtDefaults().create()).create(tabFolder);
-		// CSS matches only the container, so its children must inherit its background
+		// lets themes that style every composite exempt the area; INHERIT_FORCE serves themes styling only the container
+		WidgetElement.setCSSClass(onBoardingContainer, ONBOARDING_AREA_CSS_CLASS);
 		onBoardingContainer.setBackgroundMode(SWT.INHERIT_FORCE);
 
 		Composite onboardingComposite = WidgetFactory.composite(SWT.NONE).data(ID, ONBOARDING_COMPOSITE)
