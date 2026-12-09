@@ -103,6 +103,9 @@ class OverlayAccess implements IFindReplaceUIAccess {
 	public void closeAndRestore() {
 		restoreInitialConfiguration();
 		assertInitialConfiguration();
+		// The overlay remembers whether the replace bar was open for the next overlay
+		// it opens, so leaving it open here would change how the next test starts.
+		closeReplaceDialog();
 		close();
 	}
 
