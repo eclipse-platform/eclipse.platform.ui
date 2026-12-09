@@ -604,16 +604,6 @@ public class FindReplaceLogic implements IFindReplaceLogic {
 	}
 
 	@Override
-	public boolean performReplaceAndFind() {
-		resetStatus();
-		if (performSelectAndReplace()) {
-			performSearch();
-			return true;
-		}
-		return false;
-	}
-
-	@Override
 	public boolean performSelectAndReplace() {
 		resetStatus();
 		if (!isFindStringSelected()) {

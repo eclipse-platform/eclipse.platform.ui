@@ -347,7 +347,8 @@ class FindReplaceDialog extends Dialog {
 				new SelectionAdapter() {
 					@Override
 					public void widgetSelected(SelectionEvent e) {
-						if (findReplaceLogic.performReplaceAndFind()) {
+						if (findReplaceLogic.performSelectAndReplace()) {
+							findReplaceLogic.performSearch();
 							writeSelection();
 						}
 						updateButtonState();

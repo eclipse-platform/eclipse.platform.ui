@@ -172,16 +172,6 @@ public interface IFindReplaceLogic {
 	public int findAndSelect(int offset);
 
 	/**
-	 * Replaces the current selection if it matches the find string or performs a
-	 * search and does a replacement. It then performs another search for the
-	 * current find string. Will not fail in case the selection is invalidated,
-	 * e.g., after a replace operation or after the target was updated.
-	 *
-	 * @return whether a replacement has been performed
-	 */
-	public boolean performReplaceAndFind();
-
-	/**
 	 * Selects first and then replaces the next occurrence.
 	 *
 	 * @return whether a replacement has been performed
