@@ -80,6 +80,14 @@ public class FindReplaceLogicTest {
 		return textViewer;
 	}
 
+	private static boolean performReplaceAndFind(IFindReplaceLogic findReplaceLogic) {
+		if (findReplaceLogic.performSelectAndReplace()) {
+			findReplaceLogic.performSearch();
+			return true;
+		}
+		return false;
+	}
+
 	private void setFindAndReplaceString(IFindReplaceLogic findReplaceLogic, String findString, String replaceString) {
 		findReplaceLogic.setFindString(findString);
 		findReplaceLogic.setReplaceString(replaceString);
@@ -353,19 +361,19 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.FORWARD);
 		setFindAndReplaceString(findReplaceLogic, "<Replace>", " ");
 
-		boolean status= findReplaceLogic.performReplaceAndFind();
+		boolean status= performReplaceAndFind(findReplaceLogic);
 		assertTrue(status, "replace should have been performed");
 		assertEquals("Hello World<replace>!", textViewer.getDocument().get());
 		assertEquals("<replace>", findReplaceLogic.getTarget().getSelectionText());
 		expectStatusEmpty(findReplaceLogic);
 
 		setFindAndReplaceString(findReplaceLogic, "<replace>", " ");
-		status= findReplaceLogic.performReplaceAndFind();
+		status= performReplaceAndFind(findReplaceLogic);
 		assertTrue(status, "replace should have been performed");
 		assertEquals("Hello World !", textViewer.getDocument().get());
 		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
 
-		status= findReplaceLogic.performReplaceAndFind();
+		status= performReplaceAndFind(findReplaceLogic);
 		assertFalse(status, "replace should not have been performed");
 		assertEquals("Hello World !", textViewer.getDocument().get(), "Text shouldn't have been changed");
 		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
@@ -379,12 +387,12 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.CASE_SENSITIVE);
 		setFindAndReplaceString(findReplaceLogic, "<replace>", " ");
 
-		boolean status= findReplaceLogic.performReplaceAndFind();
+		boolean status= performReplaceAndFind(findReplaceLogic);
 		assertTrue(status, "replace should have been performed");
 		assertEquals("Hello<Replace>World !", textViewer.getDocument().get());
 		assertEquals(" ", findReplaceLogic.getTarget().getSelectionText());
 
-		status= findReplaceLogic.performReplaceAndFind();
+		status= performReplaceAndFind(findReplaceLogic);
 		assertFalse(status, "replace should not have been performed");
 		assertEquals("Hello<Replace>World !", textViewer.getDocument().get());
 		assertEquals(" ", findReplaceLogic.getTarget().getSelectionText());
@@ -398,19 +406,19 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.INCREMENTAL);
 		setFindAndReplaceString(findReplaceLogic, "<Replace>", " ");
 
-		boolean status= findReplaceLogic.performReplaceAndFind();
+		boolean status= performReplaceAndFind(findReplaceLogic);
 		assertTrue(status, "replace should have been performed");
 		assertEquals("Hello World<replace>!", textViewer.getDocument().get());
 		assertEquals("<replace>", findReplaceLogic.getTarget().getSelectionText());
 		expectStatusEmpty(findReplaceLogic);
 
 		setFindAndReplaceString(findReplaceLogic, "<replace>", " ");
-		status= findReplaceLogic.performReplaceAndFind();
+		status= performReplaceAndFind(findReplaceLogic);
 		assertTrue(status, "replace should have been performed");
 		assertEquals("Hello World !", textViewer.getDocument().get());
 		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
 
-		status= findReplaceLogic.performReplaceAndFind();
+		status= performReplaceAndFind(findReplaceLogic);
 		assertFalse(status, "replace should not have been performed");
 		assertEquals("Hello World !", textViewer.getDocument().get(), "Text shouldn't have been changed");
 		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
@@ -445,7 +453,7 @@ public class FindReplaceLogicTest {
 		findReplaceLogic.activate(SearchOptions.REGEX);
 
 		setFindAndReplaceString(findReplaceLogic, "Hello", "Hello\\");
-		boolean status= findReplaceLogic.performReplaceAndFind();
+		boolean status= performReplaceAndFind(findReplaceLogic);
 		assertFalse(status);
 		assertEquals("Hello", textViewer.getDocument().get());
 		assertEquals("Hello", findReplaceLogic.getTarget().getSelectionText());
@@ -453,7 +461,7 @@ public class FindReplaceLogicTest {
 
 		setFindAndReplaceString(findReplaceLogic, "Hello", "Hello" + System.lineSeparator());
 
-		status= findReplaceLogic.performReplaceAndFind();
+		status= performReplaceAndFind(findReplaceLogic);
 		assertTrue(status);
 		assertEquals("Hello" + System.lineSeparator(), textViewer.getDocument().get());
 		assertEquals("Hello" + System.lineSeparator(), findReplaceLogic.getTarget().getSelectionText());
@@ -463,26 +471,26 @@ public class FindReplaceLogicTest {
 	private void executeReplaceAndFindRegExTest(TextViewer textViewer, IFindReplaceLogic findReplaceLogic) {
 		setFindAndReplaceString(findReplaceLogic, "<(\\w*)>", " ");
 
-		boolean status= findReplaceLogic.performReplaceAndFind();
+		boolean status= performReplaceAndFind(findReplaceLogic);
 		assertTrue(status);
 		assertEquals("Hello World<replace>!<r>!", textViewer.getDocument().get());
 		assertEquals("<replace>", findReplaceLogic.getTarget().getSelectionText());
 		expectStatusEmpty(findReplaceLogic);
 
-		status= findReplaceLogic.performReplaceAndFind();
+		status= performReplaceAndFind(findReplaceLogic);
 		assertTrue(status);
 		assertEquals("Hello World !<r>!", textViewer.getDocument().get());
 		assertEquals("<r>", findReplaceLogic.getTarget().getSelectionText());
 		expectStatusEmpty(findReplaceLogic);
 
 		setFindAndReplaceString(findReplaceLogic, "<(\\w)>", " ");
-		status= findReplaceLogic.performReplaceAndFind();
+		status= performReplaceAndFind(findReplaceLogic);
 		assertTrue(status);
 		assertEquals("Hello World ! !", textViewer.getDocument().get());
 		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
 
 		setFindAndReplaceString(findReplaceLogic, "<(\\w*)>", " ");
-		status= findReplaceLogic.performReplaceAndFind();
+		status= performReplaceAndFind(findReplaceLogic);
 		assertEquals(false, status, "Status wasn't correctly returned");
 		assertEquals("Hello World ! !", textViewer.getDocument().get(), "Text shouldn't have been changed");
 		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
