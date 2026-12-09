@@ -25,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.inject.Inject;
+import java.io.IOException;
+import java.io.StringReader;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -33,6 +35,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import org.eclipse.e4.core.contexts.IEclipseContext;
+import org.eclipse.e4.ui.css.core.engine.CSSEngine;
+import org.eclipse.e4.ui.css.swt.engine.CSSSWTEngineImpl;
 import org.eclipse.e4.ui.internal.workbench.PartStackUtil;
 import org.eclipse.e4.ui.internal.workbench.swt.CSSConstants;
 import org.eclipse.e4.ui.model.application.MApplication;
@@ -56,6 +60,7 @@ import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -548,6 +553,48 @@ public class StackRendererTest {
 		assertEquals(folderColor, innerOnboardingComposite.getBackground());
 		for (Control child : innerOnboardingComposite.getChildren()) {
 			assertEquals(folderColor, child.getBackground());
+		}
+	}
+
+	@Test
+	public void testOnboardingShowsFolderBackgroundWithThemeStylingAllComposites() throws IOException {
+		MPerspective perspective = createPerspective();
+		PartStackUtil.makeEditorStack(partStack);
+
+		contextRule.createAndRunWorkbench(window);
+		switchToPerspective(perspective);
+
+		CTabFolder tabFolder = (CTabFolder) partStack.getWidget();
+		Composite outerOnboardingComposite = (Composite) tabFolder.getChildren()[2];
+		Composite innerOnboardingComposite = (Composite) outerOnboardingComposite.getChildren()[0];
+		// the catch-all rules of the dark theme and its exemption of the onboarding area
+		String themeRules = """
+				Composite, Composite > * { background-color: #00FF00; }
+				.OnboardingArea, .OnboardingArea * { background-color: inherit; }
+				""";
+
+		CSSEngine engine = new CSSSWTEngineImpl(tabFolder.getDisplay());
+		engine.parseStyleSheet(new StringReader(themeRules + "CTabFolder { background-color: #FF0000; }"));
+		engine.applyStyles(tabFolder.getShell(), true);
+		assertEquals(new RGB(255, 0, 0), tabFolder.getBackground().getRGB());
+		assertOnboardingBackground(new RGB(255, 0, 0), outerOnboardingComposite, innerOnboardingComposite);
+
+		// the folder is recolored, e.g. by switching to a theme that colors it differently
+		engine.reset();
+		engine.parseStyleSheet(new StringReader(themeRules + "CTabFolder { background-color: #0000FF; }"));
+		engine.applyStyles(tabFolder.getShell(), true);
+		assertEquals(new RGB(0, 0, 255), tabFolder.getBackground().getRGB());
+		assertOnboardingBackground(new RGB(0, 0, 255), outerOnboardingComposite, innerOnboardingComposite);
+	}
+
+	private static void assertOnboardingBackground(RGB expected, Composite outerOnboardingComposite,
+			Composite innerOnboardingComposite) {
+		assertEquals(expected, outerOnboardingComposite.getBackground().getRGB());
+		assertEquals(expected, innerOnboardingComposite.getBackground().getRGB());
+		// the image, the text and the command labels added for the perspective
+		assertEquals(4, innerOnboardingComposite.getChildren().length);
+		for (Control child : innerOnboardingComposite.getChildren()) {
+			assertEquals(expected, child.getBackground().getRGB());
 		}
 	}
 
