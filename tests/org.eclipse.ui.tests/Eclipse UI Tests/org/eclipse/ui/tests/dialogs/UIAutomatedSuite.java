@@ -24,7 +24,8 @@ import org.junit.platform.suite.api.Suite;
 		DeprecatedUIPreferencesAuto.class, UIMessageDialogsAuto.class, UINewWorkingSetWizardAuto.class,
 		UIEditWorkingSetWizardAuto.class, SearchPatternAuto.class, InfixSearchPatternAuto.class,
 		UIFilteredResourcesSelectionDialogAuto.class,
-		TreeManagerTest.class, ContainerCheckedTreeViewerTest.class, TwoPaneElementSelectorOrderTest.class })
+		TreeManagerTest.class, ContainerCheckedTreeViewerTest.class, TwoPaneElementSelectorOrderTest.class,
+		PrecedenceSelectionTest.class })
 public class UIAutomatedSuite {
 
 }

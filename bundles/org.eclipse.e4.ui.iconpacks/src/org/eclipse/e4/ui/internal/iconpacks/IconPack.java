@@ -138,6 +138,17 @@ public final class IconPack {
 		return ILog.of(IconPack.class);
 	}
 
+	// the registry ignores packs with duplicate IDs, so the ID identifies a pack
+	@Override
+	public boolean equals(Object obj) {
+		return obj instanceof IconPack other && id.equals(other.id);
+	}
+
+	@Override
+	public int hashCode() {
+		return id.hashCode();
+	}
+
 	@Override
 	public String toString() {
 		return "IconPack[" + id + "]"; //$NON-NLS-1$ //$NON-NLS-2$
