@@ -623,6 +623,8 @@ public class FindReplaceLogic implements IFindReplaceLogic {
 			} catch (PatternSyntaxException ex) {
 				status = new InvalidRegExStatus(ex);
 			} catch (IllegalStateException ex) {
+				// the target refuses to replace a selection that its last search did not find
+				status = new FindStatus(FindStatus.StatusCode.NO_MATCH);
 			}
 		}
 		return false;

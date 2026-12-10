@@ -355,6 +355,22 @@ public class FindReplaceLogicTest {
 	}
 
 	@Test
+	public void testPerformSelectAndReplace_targetRefusesReplacement() {
+		IFindReplaceTarget mockedTarget= Mockito.mock(IFindReplaceTarget.class);
+		when(mockedTarget.getSelectionText()).thenReturn("Hello");
+		when(mockedTarget.getSelection()).thenReturn(new Point(0, "Hello".length()));
+		when(mockedTarget.isEditable()).thenReturn(true);
+		Mockito.doThrow(new IllegalStateException()).when(mockedTarget).replaceSelection(anyString());
+
+		IFindReplaceLogic findReplaceLogic= new FindReplaceLogic();
+		findReplaceLogic.updateTarget(mockedTarget, true);
+		setFindAndReplaceString(findReplaceLogic, "Hello", "Bye");
+
+		assertFalse(findReplaceLogic.performSelectAndReplace());
+		expectStatusIsCode(findReplaceLogic, FindStatus.StatusCode.NO_MATCH);
+	}
+
+	@Test
 	public void testPerformReplaceAndFind_caseInsensitive() {
 		TextViewer textViewer= setupTextViewer("Hello<replace>World<replace>!");
 		IFindReplaceLogic findReplaceLogic= setupFindReplaceLogicObject(textViewer);
