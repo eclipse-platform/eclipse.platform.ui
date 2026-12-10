@@ -305,6 +305,9 @@ public class FindReplaceLogic implements IFindReplaceLogic {
 
 		if (findString != null && !findString.isEmpty()) {
 			try {
+				if (!prepareTargetForEditing()) {
+					return;
+				}
 				int replaceCount = replaceAll();
 				if (replaceCount != 0) {
 					if (replaceCount == 1) { // not plural
@@ -431,10 +434,6 @@ public class FindReplaceLogic implements IFindReplaceLogic {
 	 *
 	 */
 	private int replaceAll() {
-		if (!prepareTargetForEditing()) {
-			return 0;
-		}
-
 		List<Point> replacements = new ArrayList<>();
 		executeInForwardMode(() -> {
 			executeWithReplaceAllEnabled(() -> {
