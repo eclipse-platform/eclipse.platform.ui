@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2015, 2017 Tasktop Technologies and others.
+ * Copyright (c) 2015, 2026 Tasktop Technologies and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -22,12 +22,15 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
+import org.eclipse.core.runtime.jobs.IJobChangeListener;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.accessibility.Accessible;
@@ -146,11 +149,17 @@ public class ProgressAnimationItemTest {
 				return Status.OK_STATUS;
 			}
 		};
+		// join() may return as soon as the job is NONE, before the done listeners
+		// have run, including ProgressManager's, which removes the job. Listeners
+		// on the job itself are notified after the global ones, so wait for them.
+		CountDownLatch bothRunsDone = new CountDownLatch(2);
+		job.addJobChangeListener(IJobChangeListener.onDone(_ -> bothRunsDone.countDown()));
 
 		try {
 			job.schedule();
 			job.join();
 			job.join();
+			assertTrue("job did not finish both runs in time", bothRunsDone.await(5, TimeUnit.SECONDS));
 
 			JobInfo[] jobInfos = ProgressManager.getInstance().getJobInfos(false);
 			assertTrue(contains.get());
