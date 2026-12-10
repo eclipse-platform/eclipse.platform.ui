@@ -56,6 +56,7 @@ import org.eclipse.e4.ui.model.application.ui.basic.MWindowElement;
 import org.eclipse.e4.ui.services.IServiceConstants;
 import org.eclipse.e4.ui.tests.model.test.util.TestException;
 import org.eclipse.e4.ui.tests.workbench.TargetedView;
+import org.eclipse.e4.ui.workbench.IPresentationEngine;
 import org.eclipse.e4.ui.workbench.UIEvents;
 import org.eclipse.e4.ui.workbench.modeling.EModelService;
 import org.eclipse.e4.ui.workbench.modeling.EPartService;
@@ -102,19 +103,10 @@ public class EPartServiceTest extends UITest {
 		windowContext.set(Logger.class, logger);
 		IEclipseContext originalA = f.partA().getContext();
 		IEclipseContext originalB = f.partB().getContext();
-		IEclipseContext contextA = mock(IEclipseContext.class, delegatesTo(originalA));
-		IEclipseContext contextB = mock(IEclipseContext.class, delegatesTo(originalB));
 		AtomicInteger branches = new AtomicInteger();
-		doAnswer(_ -> {
-			activateBranchWithIntermediatePart(windowContext, originalA, f.partB(), branches);
-			return null;
-		}).when(contextA).activateBranch();
-		doAnswer(_ -> {
-			activateBranchWithIntermediatePart(windowContext, originalB, f.partA(), branches);
-			return null;
-		}).when(contextB).activateBranch();
-		f.partA().setContext(contextA);
-		f.partB().setContext(contextB);
+		Runnable restore = installFocusCycle(f,
+				() -> activateBranchWithIntermediatePart(windowContext, originalA, f.partB(), branches),
+				() -> activateBranchWithIntermediatePart(windowContext, originalB, f.partA(), branches));
 		try {
 			f.service().activate(f.partB());
 			assertEquals(3, branches.get(), "Repeated injection must stop before the test's safety limit");
@@ -134,8 +126,7 @@ public class EPartServiceTest extends UITest {
 			assertEquals(f.partB(), windowContext.get(IServiceConstants.ACTIVE_PART));
 			verify(logger, atLeast(1)).warn(any(Throwable.class), any(String.class));
 		} finally {
-			f.partA().setContext(originalA);
-			f.partB().setContext(originalB);
+			restore.run();
 			windowContext.remove(IServiceConstants.ACTIVE_PART);
 			windowContext.remove(Logger.class);
 			assertEquals(originalLogger, windowContext.get(Logger.class));
@@ -164,22 +155,8 @@ public class EPartServiceTest extends UITest {
 		Logger logger = mock(Logger.class);
 		windowContext.set(Logger.class, logger);
 		IEclipseContext originalA = f.partA().getContext();
-		IEclipseContext originalB = f.partB().getContext();
-		IEclipseContext contextA = mock(IEclipseContext.class, delegatesTo(originalA));
-		IEclipseContext contextB = mock(IEclipseContext.class, delegatesTo(originalB));
 		AtomicInteger branches = new AtomicInteger();
-		// activating one part's branch passes through the other part's branch first, so
-		// the context reports the other part as an intermediate ACTIVE_PART
-		doAnswer(_ -> {
-			activateBranchThrough(originalB, originalA, branches);
-			return null;
-		}).when(contextA).activateBranch();
-		doAnswer(_ -> {
-			activateBranchThrough(originalA, originalB, branches);
-			return null;
-		}).when(contextB).activateBranch();
-		f.partA().setContext(contextA);
-		f.partB().setContext(contextB);
+		Runnable restore = installContextFocusCycle(f, branches);
 		List<String> notifications = new ArrayList<>();
 		IPartListener listener = new PartListener() {
 			@Override
@@ -218,8 +195,7 @@ public class EPartServiceTest extends UITest {
 					notifications.subList(notifications.size() - 2, notifications.size()), notifications.toString());
 		} finally {
 			f.service().removePartListener(listener);
-			f.partA().setContext(originalA);
-			f.partB().setContext(originalB);
+			restore.run();
 			windowContext.remove(Logger.class);
 		}
 	}
@@ -235,29 +211,45 @@ public class EPartServiceTest extends UITest {
 	}
 
 	/**
-	 * Makes activating the branch of partA pass through the branch of partB and vice
-	 * versa, so the context reports the other part as an intermediate ACTIVE_PART.
-	 *
-	 * @return restores the original part contexts
+	 * Changes context branches during focus delivery, after the showing-part guard
+	 * has ended. This keeps testing the recursive-injection safety net rather than
+	 * the earlier suppression of context echoes during tab/branch activation.
 	 */
-	private static Runnable installContextBranchCycle(ActivationFixture f, AtomicInteger branches) {
-		IEclipseContext originalA = f.partA().getContext();
-		IEclipseContext originalB = f.partB().getContext();
-		IEclipseContext contextA = mock(IEclipseContext.class, delegatesTo(originalA));
-		IEclipseContext contextB = mock(IEclipseContext.class, delegatesTo(originalB));
+	private static Runnable installContextFocusCycle(ActivationFixture f, AtomicInteger branches) {
+		IEclipseContext contextA = f.partA().getContext();
+		IEclipseContext contextB = f.partB().getContext();
+		return installFocusCycle(f, () -> activateBranchThrough(contextB, contextA, branches),
+				() -> activateBranchThrough(contextA, contextB, branches));
+	}
+
+	private static Runnable installFocusCycle(ActivationFixture f, Runnable focusA, Runnable focusB) {
+		IEclipseContext contextA = f.partA().getContext();
+		IEclipseContext contextB = f.partB().getContext();
+		IPresentationEngine localEngineA = contextA.getLocal(IPresentationEngine.class);
+		IPresentationEngine localEngineB = contextB.getLocal(IPresentationEngine.class);
+		IPresentationEngine engineA = mock(IPresentationEngine.class, delegatesTo(contextA.get(IPresentationEngine.class)));
+		IPresentationEngine engineB = mock(IPresentationEngine.class, delegatesTo(contextB.get(IPresentationEngine.class)));
 		doAnswer(_ -> {
-			activateBranchThrough(originalB, originalA, branches);
+			focusA.run();
 			return null;
-		}).when(contextA).activateBranch();
+		}).when(engineA).focusGui(f.partA());
 		doAnswer(_ -> {
-			activateBranchThrough(originalA, originalB, branches);
+			focusB.run();
 			return null;
-		}).when(contextB).activateBranch();
-		f.partA().setContext(contextA);
-		f.partB().setContext(contextB);
+		}).when(engineB).focusGui(f.partB());
+		contextA.set(IPresentationEngine.class, engineA);
+		contextB.set(IPresentationEngine.class, engineB);
 		return () -> {
-			f.partA().setContext(originalA);
-			f.partB().setContext(originalB);
+			if (localEngineA == null) {
+				contextA.remove(IPresentationEngine.class);
+			} else {
+				contextA.set(IPresentationEngine.class, localEngineA);
+			}
+			if (localEngineB == null) {
+				contextB.remove(IPresentationEngine.class);
+			} else {
+				contextB.set(IPresentationEngine.class, localEngineB);
+			}
 		};
 	}
 
@@ -270,7 +262,7 @@ public class EPartServiceTest extends UITest {
 		IEclipseContext originalA = f.partA().getContext();
 		IEclipseContext contextC = f.partC().getContext();
 		AtomicInteger branches = new AtomicInteger();
-		Runnable restore = installContextBranchCycle(f, branches);
+		Runnable restore = installContextFocusCycle(f, branches);
 		AtomicBoolean partBDeactivated = new AtomicBoolean();
 		AtomicBoolean armed = new AtomicBoolean(true);
 		IPartListener listener = new PartListener() {
@@ -313,7 +305,7 @@ public class EPartServiceTest extends UITest {
 		windowContext.set(Logger.class, mock(Logger.class));
 		IEclipseContext originalA = f.partA().getContext();
 		AtomicInteger branches = new AtomicInteger();
-		Runnable restore = installContextBranchCycle(f, branches);
+		Runnable restore = installContextFocusCycle(f, branches);
 		AtomicBoolean armed = new AtomicBoolean(true);
 		IPartListener listener = new PartListener() {
 			@Override
