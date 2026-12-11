@@ -18,6 +18,7 @@ import org.eclipse.e4.ui.model.application.MAddon;
 import org.eclipse.e4.ui.model.application.MApplication;
 import org.eclipse.e4.ui.model.application.MApplicationElement;
 import org.eclipse.e4.ui.model.application.MContribution;
+import org.eclipse.e4.ui.model.application.MPreferencePageDescriptor;
 import org.eclipse.e4.ui.model.application.commands.MBindingTableContainer;
 import org.eclipse.e4.ui.model.application.commands.MBindings;
 import org.eclipse.e4.ui.model.application.commands.MHandlerContainer;
@@ -28,6 +29,7 @@ import org.eclipse.e4.ui.model.application.ui.MElementContainer;
 import org.eclipse.e4.ui.model.application.ui.MLocalizable;
 import org.eclipse.e4.ui.model.application.ui.MSnippetContainer;
 import org.eclipse.e4.ui.model.application.ui.MUIElement;
+import org.eclipse.e4.ui.model.application.ui.MUILabel;
 import org.eclipse.e4.ui.model.application.ui.menu.MMenuContributions;
 import org.eclipse.e4.ui.model.application.ui.menu.MToolBarContributions;
 import org.eclipse.e4.ui.model.application.ui.menu.MTrimContributions;
@@ -181,6 +183,26 @@ public class ApplicationSwitch<T1> extends Switch<T1> {
 			}
 			return result;
 		}
+		case ApplicationPackageImpl.PREFERENCE_PAGE_DESCRIPTOR: {
+			MPreferencePageDescriptor preferencePageDescriptor = (MPreferencePageDescriptor) theEObject;
+			T1 result = casePreferencePageDescriptor(preferencePageDescriptor);
+			if (result == null) {
+				result = caseContribution(preferencePageDescriptor);
+			}
+			if (result == null) {
+				result = caseUILabel(preferencePageDescriptor);
+			}
+			if (result == null) {
+				result = caseApplicationElement(preferencePageDescriptor);
+			}
+			if (result == null) {
+				result = caseLocalizable(preferencePageDescriptor);
+			}
+			if (result == null) {
+				result = defaultCase(theEObject);
+			}
+			return result;
+		}
 		case ApplicationPackageImpl.STRING_TO_OBJECT_MAP: {
 			@SuppressWarnings("unchecked")
 			Map.Entry<String, Object> stringToObjectMap = (Map.Entry<String, Object>) theEObject;
@@ -271,6 +293,22 @@ public class ApplicationSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	public T1 caseAddon(MAddon object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Preference Page Descriptor</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Preference Page Descriptor</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @since 2.5
+	 * @generated
+	 */
+	public T1 casePreferencePageDescriptor(MPreferencePageDescriptor object) {
 		return null;
 	}
 
@@ -481,6 +519,22 @@ public class ApplicationSwitch<T1> extends Switch<T1> {
 	 * @generated
 	 */
 	public T1 caseSnippetContainer(MSnippetContainer object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>UI Label</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>UI Label</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @since 1.0
+	 * @generated
+	 */
+	public T1 caseUILabel(MUILabel object) {
 		return null;
 	}
 
