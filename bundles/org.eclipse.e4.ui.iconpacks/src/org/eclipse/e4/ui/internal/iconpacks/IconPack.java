@@ -42,11 +42,17 @@ import org.osgi.framework.Bundle;
  */
 public final class IconPack {
 
+	/** The appearance of the themes an icon pack is made for. */
+	public enum Appearance {
+		LIGHT, DARK
+	}
+
 	private final String id;
 	private final String name;
 	private final String description;
 	private final Bundle bundle;
 	private final String mappingPath;
+	private final Appearance appearance;
 
 	/**
 	 * @param id          the unique ID of the pack
@@ -57,11 +63,27 @@ public final class IconPack {
 	 * @param mappingPath the path of the mapping file inside the bundle
 	 */
 	public IconPack(String id, String name, String description, Bundle bundle, String mappingPath) {
+		this(id, name, description, bundle, mappingPath, null);
+	}
+
+	/**
+	 * @param id          the unique ID of the pack
+	 * @param name        the name of the pack as shown to the user
+	 * @param description the description of the pack, or <code>null</code>
+	 * @param bundle      the bundle containing the mapping file and the
+	 *                    replacement icons
+	 * @param mappingPath the path of the mapping file inside the bundle
+	 * @param appearance  the appearance of the themes the pack is made for, or
+	 *                    <code>null</code> if it is made for all themes
+	 */
+	public IconPack(String id, String name, String description, Bundle bundle, String mappingPath,
+			Appearance appearance) {
 		this.id = Objects.requireNonNull(id);
 		this.name = Objects.requireNonNull(name);
 		this.description = description;
 		this.bundle = Objects.requireNonNull(bundle);
 		this.mappingPath = Objects.requireNonNull(mappingPath);
+		this.appearance = appearance;
 	}
 
 	public String getId() {
@@ -77,6 +99,22 @@ public final class IconPack {
 	 */
 	public String getDescription() {
 		return description;
+	}
+
+	/**
+	 * @return the appearance of the themes the pack is made for, or
+	 *         <code>null</code> if it is made for all themes
+	 */
+	public Appearance getAppearance() {
+		return appearance;
+	}
+
+	/**
+	 * @return whether the pack is applied while a theme with the given appearance
+	 *         is active
+	 */
+	public boolean appliesTo(Appearance themeAppearance) {
+		return appearance == null || appearance == themeAppearance;
 	}
 
 	/**

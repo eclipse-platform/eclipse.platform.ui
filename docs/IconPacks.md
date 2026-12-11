@@ -16,6 +16,8 @@ comma-separated list of icon pack IDs ordered by precedence. Changes take effect
 - Icons that no enabled pack replaces keep their original appearance.
 - Packs do not need to know each other, so a user can, for example, combine a pack for the Platform with a pack in a
   different style for an extension for which no pack in the Platform's style exists.
+- A pack made for light or dark themes is only applied while a theme with that appearance is active.
+  Enabling the light and the dark variant of a pack together lets the icons follow the theme after a restart.
 
 The preference is stored per workspace.
 A product can enable icon packs by default via its `plugin_customization.ini`:
@@ -59,6 +61,9 @@ org.eclipse.jface/icons/full/message_error = icons/error.svg
   A key with file extension matches only that file, e.g., to replace one format of an icon differently.
   Within a pack, it takes precedence over the key without extension, while across packs the first enabled pack that
   replaces an icon wins either way.
+- The optional `appearance` attribute, `light` or `dark`, restricts a pack to themes with that appearance, as
+  declared by the `isDarkTheme` attribute of the theme.
+  A pack without it is applied with every theme.
 - HiDPI variants of PNG replacements (`@2x`, `@1.5x`) are found next to the replacement icon.
 - For icons that are loaded relative to a class, e.g., with `ImageDescriptor.createFromFile(Class, String)`, the path
   is relative to the bundle class path, which for most bundles is the bundle root.
@@ -86,7 +91,8 @@ higher ranking than the default replaces this service, and icon packs are then n
 
 ## Limitations
 
-- Changes take effect after a restart, as images that have already been created are not reloaded.
+- Changes, including a switch between a light and a dark theme, take effect after a restart, as images that have
+  already been created are not reloaded.
 - Images that are not loaded via a JFace `ImageDescriptor` from a URL are not replaced.
   This applies, for example, to images created directly with SWT and images in help and documentation pages.
 - Images that are loaded before a workspace is selected keep their original appearance.

@@ -26,7 +26,9 @@ import java.util.Map;
 
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.preferences.DefaultScope;
+import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
+import org.eclipse.e4.ui.internal.iconpacks.IconPack.Appearance;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.osgi.framework.Bundle;
@@ -43,6 +45,9 @@ public class IconPacksTest {
 	private static final String FIRST_PACK = "org.eclipse.e4.ui.iconpacks.tests.first";
 	private static final String SECOND_PACK = "org.eclipse.e4.ui.iconpacks.tests.second";
 	private static final String FORMATS_PACK = "org.eclipse.e4.ui.iconpacks.tests.formats";
+	private static final String LIGHT_PACK = "org.eclipse.e4.ui.iconpacks.tests.light";
+	private static final String DARK_PACK = "org.eclipse.e4.ui.iconpacks.tests.dark";
+	private static final String TEST_THEME = "org.eclipse.e4.ui.iconpacks.tests.theme";
 	private static final String FILENAV_ICON = "icons/filenav_nav.svg";
 	private static final String PINNED_ICON = "icons/pinned_ovr.svg";
 
@@ -52,10 +57,21 @@ public class IconPacksTest {
 	/** The host bundle, through which the classes of the fragment are loaded. */
 	private final Bundle host = FrameworkUtil.getBundle(IconPacksTest.class);
 
+	private final String originalThemeId = InstanceScope.INSTANCE.getNode(IconPackPreferences.THEME_QUALIFIER)
+			.get(IconPackPreferences.THEME_ID, null);
+
 	@AfterEach
 	public void tearDown() throws Exception {
 		InstanceScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).remove(IconPackPreferences.ENABLED_ICON_PACKS);
 		DefaultScope.INSTANCE.getNode(IconPackPreferences.QUALIFIER).remove(IconPackPreferences.ENABLED_ICON_PACKS);
+		IEclipsePreferences themeNode = InstanceScope.INSTANCE.getNode(IconPackPreferences.THEME_QUALIFIER);
+		if (originalThemeId == null) {
+			themeNode.remove(IconPackPreferences.THEME_ID);
+		} else {
+			themeNode.put(IconPackPreferences.THEME_ID, originalThemeId);
+		}
+		themeNode.remove(IconPackPreferences.THEME_IS_DARK_PREFIX + TEST_THEME);
+		themeNode.remove(IconPackPreferences.THEME_IS_DARK_PREFIX + TEST_THEME + ".dark");
 	}
 
 	@Test
@@ -171,6 +187,51 @@ public class IconPacksTest {
 	}
 
 	@Test
+	public void testAppearanceIsRead() {
+		assertEquals(Appearance.LIGHT, iconPack(LIGHT_PACK).getAppearance());
+		assertEquals(Appearance.DARK, iconPack(DARK_PACK).getAppearance());
+		assertNull(iconPack(FIRST_PACK).getAppearance());
+	}
+
+	@Test
+	public void testIconPackWithInvalidAppearanceIsIgnored() {
+		assertTrue(new IconPackRegistry(Platform.getExtensionRegistry(), preferences()).getIconPacks().stream()
+				.noneMatch(iconPack -> iconPack.getId().endsWith(".invalidappearance")));
+	}
+
+	@Test
+	public void testDarkVariantAppliesWithDarkTheme() {
+		setTheme(TEST_THEME, true);
+		assertReplacement("first", modifier(LIGHT_PACK, DARK_PACK).modifyURL(bundle.getEntry(FILENAV_ICON)));
+	}
+
+	@Test
+	public void testLightVariantAppliesWithLightTheme() {
+		setTheme(TEST_THEME, false);
+		assertReplacement("second", modifier(DARK_PACK, LIGHT_PACK).modifyURL(bundle.getEntry(FILENAV_ICON)));
+	}
+
+	@Test
+	public void testPackWithoutAppearanceAppliesWithEveryTheme() {
+		setTheme(TEST_THEME, true);
+		assertReplacement("second", modifier(SECOND_PACK).modifyURL(bundle.getEntry(FILENAV_ICON)));
+		setTheme(TEST_THEME, false);
+		assertReplacement("second", modifier(SECOND_PACK).modifyURL(bundle.getEntry(FILENAV_ICON)));
+	}
+
+	@Test
+	public void testThemeAppearance() {
+		setTheme(TEST_THEME, true);
+		assertEquals(Appearance.DARK, preferences().getThemeAppearance());
+		setTheme(TEST_THEME, false);
+		assertEquals(Appearance.LIGHT, preferences().getThemeAppearance());
+		// preferences without recorded appearance fall back to the theme id
+		InstanceScope.INSTANCE.getNode(IconPackPreferences.THEME_QUALIFIER).put(IconPackPreferences.THEME_ID,
+				TEST_THEME + ".dark");
+		assertEquals(Appearance.DARK, preferences().getThemeAppearance());
+	}
+
+	@Test
 	public void testInvalidReplacementsAreIgnored() {
 		Map<IconKey, URL> replacements = iconPack(FIRST_PACK).loadReplacements();
 		assertFalse(replacements.containsKey(key("icons/empty.svg")));
@@ -245,6 +306,12 @@ public class IconPacksTest {
 	private IconPackImageURLModifier newModifier() {
 		return new IconPackImageURLModifier(host.getBundleContext(),
 				new IconPackRegistry(Platform.getExtensionRegistry(), preferences()));
+	}
+
+	private static void setTheme(String themeId, boolean dark) {
+		IEclipsePreferences themeNode = InstanceScope.INSTANCE.getNode(IconPackPreferences.THEME_QUALIFIER);
+		themeNode.put(IconPackPreferences.THEME_ID, themeId);
+		themeNode.putBoolean(IconPackPreferences.THEME_IS_DARK_PREFIX + themeId, dark);
 	}
 
 	private static void enable(String... packIds) {
