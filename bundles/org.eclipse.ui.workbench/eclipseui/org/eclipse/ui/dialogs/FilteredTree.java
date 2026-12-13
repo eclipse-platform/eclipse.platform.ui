@@ -25,6 +25,7 @@ import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.jface.action.ToolBarManager;
+import org.eclipse.jface.internal.QuickSelection;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.jface.viewers.AbstractFilteredViewerComposite;
 import org.eclipse.jface.viewers.IContentProvider;
@@ -101,8 +102,10 @@ public class FilteredTree extends AbstractFilteredViewerComposite<PatternFilter>
 
 	/**
 	 * Tells whether this filtered tree is used to make quick selections. In this
-	 * mode the first match in the tree is automatically selected while filtering
-	 * and the 'Enter' key is not used to move the focus to the tree.
+	 * mode the best match in the tree is automatically selected while filtering
+	 * and the 'Enter' key is not used to move the focus to the tree. An item with
+	 * a label equal to the filter text is the best match, then an item with a
+	 * label that starts with the filter text, then the first other match.
 	 *
 	 * @since 3.105
 	 */
@@ -368,6 +371,16 @@ public class FilteredTree extends AbstractFilteredViewerComposite<PatternFilter>
 			}
 		}
 		return null;
+	}
+
+	private QuickSelection getQuickSelection() {
+		if (quickSelection == null) {
+			quickSelection = new QuickSelection(treeViewer,
+					element -> getPatternFilter().isLeafMatch(treeViewer, element)
+							&& getPatternFilter().isElementSelectable(element),
+					SOFT_MAX_EXPAND_TIME);
+		}
+		return quickSelection;
 	}
 
 	/**
@@ -638,6 +651,9 @@ public class FilteredTree extends AbstractFilteredViewerComposite<PatternFilter>
 	 * @since 3.105
 	 */
 	protected void updateTreeSelection(boolean setFocus) {
+		if (quickSelection != null && filterText.getText().trim().isEmpty()) {
+			quickSelection.reset();
+		}
 		Tree tree = getViewer().getTree();
 		if (tree.getItemCount() == 0) {
 			return;
@@ -647,6 +663,10 @@ public class FilteredTree extends AbstractFilteredViewerComposite<PatternFilter>
 		boolean hasFocus = setFocus ? tree.setFocus() : true;
 		boolean textChanged = !getInitialText().equals(filterText.getText().trim());
 		if (hasFocus && textChanged && filterText.getText().trim().length() > 0) {
+			if (quickSelectionMode) {
+				getQuickSelection().selectBestMatch(filterText.getText().trim());
+				return;
+			}
 			TreeItem item;
 			if (tree.getSelectionCount() > 0) {
 				item = getFirstMatchingItem(tree.getSelection());
@@ -670,6 +690,11 @@ public class FilteredTree extends AbstractFilteredViewerComposite<PatternFilter>
 
 	private boolean narrowingDown;
 
+	/**
+	 * Selects the best match in quick selection mode, or <code>null</code>.
+	 */
+	private QuickSelection quickSelection;
+
 	@Override
 	protected void textChanged() {
 		narrowingDown = previousFilterText == null || getFilterString().startsWith(previousFilterText);
@@ -691,8 +716,10 @@ public class FilteredTree extends AbstractFilteredViewerComposite<PatternFilter>
 
 	/**
 	 * Sets whether this filtered tree is used to make quick selections. In this
-	 * mode the first match in the tree is automatically selected while filtering
-	 * and the 'Enter' key is not used to move the focus to the tree.
+	 * mode the best match in the tree is automatically selected while filtering
+	 * and the 'Enter' key is not used to move the focus to the tree. An item with
+	 * a label equal to the filter text is the best match, then an item with a
+	 * label that starts with the filter text, then the first other match.
 	 * <p>
 	 * By default, this is set to <code>false</code>.
 	 * </p>
