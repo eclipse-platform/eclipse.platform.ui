@@ -236,6 +236,21 @@ Note: The following examples assume that you have first set the tab-renderer to 
 
 
 
+### Widget: Composite of a part sash container
+
+The parts of a part sash container are laid out by `SashLayout`, which leaves a sash between neighboring parts.
+The sash shows as the gap between the part stacks and can be dragged over its full width to resize them.
+Its width is given in CSS pixels, which SWT scales with the monitor zoom like all its layout sizes, and defaults to 4px.
+Values below 1px are treated as 1px, so that the sashes stay draggable.
+Part sash containers nested directly in one another share one composite and thus one width;
+the window, each perspective and the editor area have their own.
+
+| e4 Layout Method | CSS Property Name | CSS Example |
+| --- | --- | --- |
+| setSashWidth(int) | swt-sash-width | Composite.MPartSashContainer { swt-sash-width: 8px; } |
+
+
+
 ### Pseudo classes which can be used in CSS to style SWT widgets
 
 | SWT Widgets | CSS Pseudo Selector | CSS Example |

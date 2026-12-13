@@ -57,6 +57,8 @@ import org.eclipse.e4.ui.workbench.renderers.swt.CTabRenderingTest;
 import org.eclipse.e4.ui.workbench.renderers.swt.MenuContributionTest;
 import org.eclipse.e4.ui.workbench.renderers.swt.MenuManagerRendererTest;
 import org.eclipse.e4.ui.workbench.renderers.swt.SashLayoutDragTest;
+import org.eclipse.e4.ui.workbench.renderers.swt.SashLayoutTest;
+import org.eclipse.e4.ui.workbench.renderers.swt.SashWidthCSSTest;
 import org.eclipse.e4.ui.workbench.renderers.swt.StackRendererTest;
 import org.eclipse.e4.ui.workbench.renderers.swt.TabStateHandlerTest;
 import org.eclipse.e4.ui.workbench.renderers.swt.ThemeDefinitionChangedHandlerTest;
@@ -80,6 +82,8 @@ import org.junit.platform.suite.api.Suite;
 		PartRenderingEngineTests.class,
 		PartActivationFocusTest.class,
 		SashRendererTest.class,
+		SashLayoutTest.class,
+		SashWidthCSSTest.class,
 		MApplicationCommandAccessTest.class,
 		MMenuItemTest.class,
 		ContributionsAnalyzerTest.class,
