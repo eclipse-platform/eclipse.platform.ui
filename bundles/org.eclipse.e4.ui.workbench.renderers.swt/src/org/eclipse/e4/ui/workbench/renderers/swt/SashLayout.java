@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013, 2018 IBM Corporation and others.
+ * Copyright (c) 2013, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -32,6 +32,12 @@ import org.eclipse.swt.widgets.Layout;
 import org.eclipse.swt.widgets.Shell;
 
 public class SashLayout extends Layout {
+	/**
+	 * The width of the sashes between the children in points when no theme sets
+	 * it via the CSS property {@code swt-sash-width}.
+	 */
+	public static final int DEFAULT_SASH_WIDTH = 4;
+
 	// The minimum value (as a percentage) that a sash can be dragged to
 	int minSashPercent = 10;
 
@@ -39,7 +45,7 @@ public class SashLayout extends Layout {
 	int marginRight = 0;
 	int marginTop = 0;
 	int marginBottom = 0;
-	int sashWidth = 4;
+	int sashWidth = DEFAULT_SASH_WIDTH;
 
 	MUIElement root;
 	private Composite host;
@@ -76,6 +82,10 @@ public class SashLayout extends Layout {
 	public SashLayout(final Composite host, MUIElement root) {
 		this.root = root;
 		this.host = host;
+		// keep the width a theme set when replacing the layout, e.g. on unwrapping a sash container
+		if (host.getLayout() instanceof SashLayout previous) {
+			sashWidth = previous.sashWidth;
+		}
 
 		host.addMouseTrackListener(MouseTrackListener.mouseExitAdapter(e -> {
 			host.setCursor(null);
@@ -154,6 +164,32 @@ public class SashLayout extends Layout {
 				layoutUpdateInProgress = false;
 			}
 		}
+	}
+
+	/**
+	 * Sets the width of the sashes between the children, which themes set with the
+	 * CSS property {@code swt-sash-width}, and lays the host out again if it
+	 * changed.
+	 *
+	 * @param width the width in points; values below 1 are treated as 1, so that
+	 *              the sashes stay draggable
+	 */
+	public void setSashWidth(int width) {
+		int newWidth = Math.max(1, width);
+		if (newWidth == sashWidth) {
+			return;
+		}
+		sashWidth = newWidth;
+		if (!host.isDisposed()) {
+			host.requestLayout();
+		}
+	}
+
+	/**
+	 * @return the width of the sashes between the children in points
+	 */
+	public int getSashWidth() {
+		return sashWidth;
 	}
 
 	@Override
