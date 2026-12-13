@@ -63,6 +63,7 @@ import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.fieldassist.ContentAssistCommandAdapter;
 import org.eclipse.ui.internal.SearchDecoration;
+import org.eclipse.ui.internal.findandreplace.EditorStatusLineReporter;
 import org.eclipse.ui.internal.findandreplace.FindReplaceLogic;
 import org.eclipse.ui.internal.findandreplace.FindReplaceMessages;
 import org.eclipse.ui.internal.findandreplace.HistoryStore;
@@ -1023,6 +1024,7 @@ public class FindReplaceOverlay {
 		if (!status.wasSuccessful()) {
 			applyErrorColor(searchBar);
 		}
+		EditorStatusLineReporter.report(status, searchBar.getText());
 	}
 
 	private void evaluateStatusAfterReplace(IFindReplaceStatus status) {
@@ -1030,6 +1032,7 @@ public class FindReplaceOverlay {
 		if (!status.wasSuccessful()) {
 			applyErrorColor(replaceBar);
 		}
+		EditorStatusLineReporter.report(status, searchBar.getText());
 	}
 
 	private void applyErrorColor(HistoryTextWrapper inputField) {
