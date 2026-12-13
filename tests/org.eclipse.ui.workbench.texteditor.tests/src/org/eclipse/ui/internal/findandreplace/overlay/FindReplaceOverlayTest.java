@@ -368,6 +368,22 @@ public class FindReplaceOverlayTest extends FindReplaceUITest<OverlayAccess> {
 	}
 
 	@Test
+	public void testSelectAllMarksSearchFieldIfNothingFound() {
+		initializeTextViewerWithFindReplaceUI("foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		assertFalse(dialog.isFindTextMarkedAsNotFound());
+
+		getTextViewer().getDocument().set("bar");
+		dialog.pressSelectAll();
+		assertTrue(dialog.isFindTextMarkedAsNotFound());
+
+		getTextViewer().getDocument().set("foo bar foo");
+		dialog.pressSelectAll();
+		assertFalse(dialog.isFindTextMarkedAsNotFound());
+	}
+
+	@Test
 	public void testSelectAllSelectsAllOccurrences() {
 		initializeTextViewerWithFindReplaceUI("foo bar foo bar foo");
 		OverlayAccess dialog= getDialog();

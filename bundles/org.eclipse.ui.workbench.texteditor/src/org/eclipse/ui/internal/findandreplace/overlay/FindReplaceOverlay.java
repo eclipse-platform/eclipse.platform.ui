@@ -321,7 +321,7 @@ public class FindReplaceOverlay {
 	}
 
 	private void performSelectAll() {
-		performShowingBusyIndicator(findReplaceLogic::performSelectAll);
+		evaluateStatusAfterFind(performShowingBusyIndicator(findReplaceLogic::performSelectAll));
 		searchBar.storeHistory();
 	}
 
