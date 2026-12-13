@@ -13,27 +13,34 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.rcp.performance;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.test.performance.Dimension;
 import org.eclipse.test.performance.Performance;
 import org.eclipse.test.performance.PerformanceMeter;
-import org.eclipse.test.performance.PerformanceTestCase;
+import org.eclipse.test.performance.PerformanceTestCaseJunit5;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.application.WorkbenchAdvisor;
 import org.eclipse.ui.tests.rcp.util.OpenWorkbenchIntervalMonitor;
 import org.eclipse.ui.tests.rcp.util.RestoreWorkbenchIntervalMonitor;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 
 /**
  * @since 3.1
  */
-public class EmptyWorkbenchPerfTest extends PerformanceTestCase {
+class EmptyWorkbenchPerfTest extends PerformanceTestCaseJunit5 {
 
 	private static final int REPEAT_COUNT = 25;
 
-	public void testOpen() {
+	@Test
+	void testOpen(TestInfo testInfo) {
 		Display display = PlatformUI.createDisplay();
 		Performance perf = Performance.getDefault();
-		String baseScenarioId = perf.getDefaultScenarioId(this);
+		String baseScenarioId = perf.getDefaultScenarioId(getClass(), testInfo.getDisplayName());
 		PerformanceMeter startupMeter = perf.createPerformanceMeter( baseScenarioId + " [open]");
 		PerformanceMeter shutdownMeter = perf.createPerformanceMeter( baseScenarioId + " [close]");
 
@@ -61,10 +68,11 @@ public class EmptyWorkbenchPerfTest extends PerformanceTestCase {
 		shutdownMeter.dispose();
 	}
 
-	public void testRestore() {
+	@Test
+	public void testRestore(TestInfo testInfo) {
 		Display display = PlatformUI.createDisplay();
 		Performance perf = Performance.getDefault();
-		String baseScenarioId = perf.getDefaultScenarioId(this);
+		String baseScenarioId = perf.getDefaultScenarioId(getClass(), testInfo.getDisplayName());
 		PerformanceMeter startupMeter = perf.createPerformanceMeter( baseScenarioId + " [open]");
 		PerformanceMeter shutdownMeter = perf.createPerformanceMeter( baseScenarioId + " [close]");
 

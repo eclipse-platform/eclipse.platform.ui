@@ -27,7 +27,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.test.performance.Dimension;
 import org.eclipse.test.performance.Performance;
-import org.eclipse.test.performance.PerformanceTestCase;
+import org.eclipse.test.performance.PerformanceTestCaseJunit5;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.forms.events.ExpansionAdapter;
 import org.eclipse.ui.forms.events.ExpansionEvent;
@@ -44,10 +44,10 @@ import org.eclipse.ui.forms.widgets.TableWrapData;
 import org.eclipse.ui.forms.widgets.TableWrapLayout;
 import org.junit.jupiter.api.Test;
 
-public class FormsPerformanceTest extends PerformanceTestCase {
+public class FormsPerformanceTest extends PerformanceTestCaseJunit5 {
 
 	@Test
-	public void test_createForm() {
+	void test_createForm() {
 		tagAsSummary("Create Form", Dimension.ELAPSED_PROCESS);
 		Performance.getDefault();
 
@@ -98,7 +98,7 @@ public class FormsPerformanceTest extends PerformanceTestCase {
 		assertPerformance();
 	}
 
-	public void createPartControl(Composite parent, FormToolkit toolkit) {
+	private void createPartControl(Composite parent, FormToolkit toolkit) {
 		//Label l = new Label(parent, SWT.NULL);
 		//l.setText ("a label");
 		ScrolledForm form;
