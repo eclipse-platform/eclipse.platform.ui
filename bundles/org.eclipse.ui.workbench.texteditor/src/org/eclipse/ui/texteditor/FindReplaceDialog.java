@@ -68,6 +68,7 @@ import org.eclipse.jface.text.TextUtilities;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.fieldassist.ContentAssistCommandAdapter;
 import org.eclipse.ui.internal.SearchDecoration;
+import org.eclipse.ui.internal.findandreplace.EditorStatusLineReporter;
 import org.eclipse.ui.internal.findandreplace.FindReplaceLogic;
 import org.eclipse.ui.internal.findandreplace.FindReplaceLogicMessageGenerator;
 import org.eclipse.ui.internal.findandreplace.FindReplaceMessages;
@@ -681,7 +682,10 @@ class FindReplaceDialog extends Dialog {
 
 	private void updateFindString() {
 		if (okToUse(fFindField)) {
-			findReplaceLogic.setFindStringAndSearchIncrementally(fFindField.getText());
+			IFindReplaceStatus status = findReplaceLogic.setFindStringAndSearchIncrementally(fFindField.getText());
+			if (findReplaceLogic.isAvailableAndActive(SearchOptions.INCREMENTAL)) {
+				updateEditorStatusLine(status);
+			}
 		}
 	}
 
@@ -1400,7 +1404,16 @@ class FindReplaceDialog extends Dialog {
 				fStatusLabel.setForeground(JFaceColors.getErrorText(fStatusLabel.getDisplay()));
 			}
 		}
+		updateEditorStatusLine(status);
+	}
 
+	/**
+	 * Reports the outcome of the last find/replace operation in the status line of
+	 * the active editor as well, where it remains visible after the dialog has been
+	 * closed.
+	 */
+	private void updateEditorStatusLine(IFindReplaceStatus status) {
+		EditorStatusLineReporter.report(status, fFindField.getText());
 	}
 
 	private String getCurrentSelection() {

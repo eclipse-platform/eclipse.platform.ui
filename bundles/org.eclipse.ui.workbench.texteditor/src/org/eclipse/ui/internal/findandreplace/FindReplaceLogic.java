@@ -37,19 +37,13 @@ import org.eclipse.jface.text.IFindReplaceTargetExtension4;
 import org.eclipse.jface.text.IRegion;
 import org.eclipse.jface.text.Region;
 
-import org.eclipse.ui.IEditorPart;
-import org.eclipse.ui.IWorkbenchPage;
-import org.eclipse.ui.IWorkbenchWindow;
-import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.internal.findandreplace.status.FindAllStatus;
 import org.eclipse.ui.internal.findandreplace.status.FindStatus;
 import org.eclipse.ui.internal.findandreplace.status.IFindReplaceStatus;
 import org.eclipse.ui.internal.findandreplace.status.InvalidRegExStatus;
 import org.eclipse.ui.internal.findandreplace.status.NoStatus;
 import org.eclipse.ui.internal.findandreplace.status.ReplaceAllStatus;
-import org.eclipse.ui.internal.texteditor.NLSUtility;
 
-import org.eclipse.ui.texteditor.IEditorStatusLine;
 import org.eclipse.ui.texteditor.IFindReplaceTargetExtension2;
 
 public class FindReplaceLogic implements IFindReplaceLogic {
@@ -259,31 +253,6 @@ public class FindReplaceLogic implements IFindReplaceLogic {
 		extensionTarget.setScope(null);
 	}
 
-	/**
-	 * Returns the status line manager of the active editor or <code>null</code> if
-	 * there is no such editor.
-	 *
-	 * @return the status line manager of the active editor
-	 */
-	private IEditorStatusLine getStatusLineManager() {
-		IWorkbenchWindow window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
-		if (window == null) {
-			return null;
-		}
-
-		IWorkbenchPage page = window.getActivePage();
-		if (page == null) {
-			return null;
-		}
-
-		IEditorPart editor = page.getActiveEditor();
-		if (editor == null) {
-			return null;
-		}
-
-		return editor.getAdapter(IEditorStatusLine.class);
-	}
-
 	@Override
 	public IFindReplaceStatus performReplaceAll() {
 		if (findString != null && !findString.isEmpty()) {
@@ -293,18 +262,8 @@ public class FindReplaceLogic implements IFindReplaceLogic {
 				}
 				int replaceCount = replaceAll();
 				if (replaceCount != 0) {
-					if (replaceCount == 1) { // not plural
-						statusLineMessage(FindReplaceMessages.FindReplace_Status_replacement_label);
-					} else {
-						String msg = FindReplaceMessages.FindReplace_Status_replacements_label;
-						msg = NLSUtility.format(msg, String.valueOf(replaceCount));
-						statusLineMessage(msg);
-					}
 					return new ReplaceAllStatus(replaceCount);
 				} else {
-					String msg = NLSUtility.format(FindReplaceMessages.FindReplace_Status_noMatchWithValue_label,
-							findString);
-					statusLineMessage(false, msg);
 					return new FindStatus(FindStatus.StatusCode.NO_MATCH);
 				}
 			} catch (PatternSyntaxException ex) {
@@ -322,18 +281,8 @@ public class FindReplaceLogic implements IFindReplaceLogic {
 			try {
 				int selectCount = selectAll();
 				if (selectCount != 0) {
-					if (selectCount == 1) { // not plural
-						statusLineMessage(FindReplaceMessages.FindReplace_Status_selection_label);
-					} else {
-						String msg = FindReplaceMessages.FindReplace_Status_selections_label;
-						msg = NLSUtility.format(msg, String.valueOf(selectCount));
-						statusLineMessage(msg);
-					}
 					return new FindAllStatus(selectCount);
 				} else {
-					String msg = NLSUtility.format(FindReplaceMessages.FindReplace_Status_noMatchWithValue_label,
-							findString);
-					statusLineMessage(false, msg);
 					return new FindStatus(FindStatus.StatusCode.NO_MATCH);
 				}
 			} catch (PatternSyntaxException ex) {
@@ -532,20 +481,12 @@ public class FindReplaceLogic implements IFindReplaceLogic {
 		IFindReplaceStatus result = new NoStatus();
 		int index = findIndex(findReplacePosition);
 		if (index == -1 && isAvailableAndActive(SearchOptions.WRAP)) {
-			statusLineMessage(FindReplaceMessages.FindReplace_Status_wrapped_label);
 			result = new FindStatus(FindStatus.StatusCode.WRAPPED);
 			index = findAndSelect(-1);
 		}
 
 		if (index == -1) {
-			String msg = NLSUtility.format(FindReplaceMessages.FindReplace_Status_noMatchWithValue_label, findString);
-			statusLineMessage(false, msg);
 			return new FindStatus(FindStatus.StatusCode.NO_MATCH);
-		}
-
-		if (isActive(SearchOptions.FORWARD) && index >= findReplacePosition
-				|| !isActive(SearchOptions.FORWARD) && index <= findReplacePosition) {
-			statusLineMessage(""); //$NON-NLS-1$
 		}
 
 		return result;
@@ -662,28 +603,6 @@ public class FindReplaceLogic implements IFindReplaceLogic {
 	private boolean isEditable() {
 		boolean isEditable = (target == null ? false : target.isEditable());
 		return isTargetEditable && isEditable;
-	}
-
-	/**
-	 * Sets the given status message in the status line.
-	 *
-	 * @param error         <code>true</code> if it is an error
-	 * @param editorMessage the message to display in the editor's status line
-	 */
-	private void statusLineMessage(boolean error, String editorMessage) {
-		IEditorStatusLine statusLine = getStatusLineManager();
-		if (statusLine != null) {
-			statusLine.setMessage(error, editorMessage, null);
-		}
-	}
-
-	/**
-	 * Sets the given message in the status line.
-	 *
-	 * @param message the message
-	 */
-	private void statusLineMessage(String message) {
-		statusLineMessage(false, message);
 	}
 
 	@Override

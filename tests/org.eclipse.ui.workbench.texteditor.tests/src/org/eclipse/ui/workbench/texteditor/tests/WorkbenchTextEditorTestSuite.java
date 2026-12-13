@@ -16,6 +16,7 @@ package org.eclipse.ui.workbench.texteditor.tests;
 import org.junit.platform.suite.api.SelectClasses;
 import org.junit.platform.suite.api.Suite;
 
+import org.eclipse.ui.internal.findandreplace.EditorStatusLineReporterTest;
 import org.eclipse.ui.internal.findandreplace.FindReplaceLogicTest;
 import org.eclipse.ui.internal.findandreplace.HistoryStoreTest;
 import org.eclipse.ui.internal.findandreplace.overlay.FindReplaceOverlayInEditorTest;
@@ -52,6 +53,7 @@ import org.eclipse.ui.workbench.texteditor.tests.rulers.RulerTestSuite;
 		FindReplaceOverlayInEditorTest.class,
 		FindReplaceDialogTest.class,
 		HistoryStoreTest.class,
+		EditorStatusLineReporterTest.class,
 		BlockEndCodeMiningTest.class,
 })
 public class WorkbenchTextEditorTestSuite {
