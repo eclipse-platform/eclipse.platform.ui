@@ -28,6 +28,20 @@ import org.eclipse.ui.IEditorInput;
 public interface IComparedWithProvider {
 
 	/**
+	 * Returns and consumes compare-context information for the given input.
+	 * Subsequent calls for the same input should return <code>null</code>.
+	 *
+	 * @param input the editor input to inspect
+	 * @param editorKey a stable key for the requesting editor instance
+	 * @return the compare-context data, or <code>null</code>
+	 * @since 3.25
+	 */
+	default ICompareDiff consumeCompareDiff(IEditorInput input, Object editorKey) {
+		String label = getComparedWithLabel(input, editorKey);
+		return label == null ? null : () -> label;
+	}
+
+	/**
 	 * Returns the display label of the opposite compare side for the given input,
 	 * or <code>null</code> if the input is not associated with an active compare
 	 * context for the given editor key.
@@ -38,14 +52,4 @@ public interface IComparedWithProvider {
 	 * @since 3.25
 	 */
 	String getComparedWithLabel(IEditorInput input, Object editorKey);
-
-	/**
-	 * Clears compare context association for the given input if the given editor
-	 * key currently owns it.
-	 *
-	 * @param input the editor input
-	 * @param editorKey a stable key for the editor instance being disposed
-	 * @since 3.25
-	 */
-	void clearComparedWithLabel(IEditorInput input, Object editorKey);
 }
