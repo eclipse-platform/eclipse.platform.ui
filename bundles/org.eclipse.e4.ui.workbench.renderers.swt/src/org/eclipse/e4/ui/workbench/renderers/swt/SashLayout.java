@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013, 2018 IBM Corporation and others.
+ * Copyright (c) 2013, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -49,6 +49,8 @@ public class SashLayout extends Layout {
 		MGenericTile<?> container;
 		MUIElement left;
 		MUIElement right;
+		// where the mouse grabbed the sash, so that dragging keeps that point under the cursor
+		int grabOffset;
 
 		public SashRect(Rectangle rect, MGenericTile<?> container,
 				MUIElement left, MUIElement right) {
@@ -98,6 +100,9 @@ public class SashLayout extends Layout {
 				}
 
 				sashesToDrag = getSashRects(e.x, e.y);
+				for (SashRect sr : sashesToDrag) {
+					sr.grabOffset = sr.container.isHorizontal() ? e.x - sr.rect.x : e.y - sr.rect.y;
+				}
 				if (sashesToDrag.size() > 0) {
 					draggingSashes = true;
 					host.setCapture(true);
@@ -196,7 +201,7 @@ public class SashLayout extends Layout {
 			if (sr.container.isHorizontal()) {
 				double left = leftRect.x;
 				double right = rightRect.x + rightRect.width;
-				double pct = (curX - left) / (right - left);
+				double pct = (curX - sr.grabOffset - left) / (right - left - sashWidth);
 				leftWeight = (int) ((totalWeight * pct) + 0.5);
 				if (leftWeight < minSashValue) {
 					leftWeight = minSashValue;
@@ -208,7 +213,7 @@ public class SashLayout extends Layout {
 			} else {
 				double top = leftRect.y;
 				double bottom = rightRect.y + rightRect.height;
-				double pct = (curY - top) / (bottom - top);
+				double pct = (curY - sr.grabOffset - top) / (bottom - top - sashWidth);
 				leftWeight = (int) ((totalWeight * pct) + 0.5);
 				if (leftWeight < minSashValue) {
 					leftWeight = minSashValue;
