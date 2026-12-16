@@ -133,6 +133,19 @@ class InlinedAnnotationDrawingStrategy implements IDrawingStrategy {
 		return cached.font;
 	}
 
+	/**
+	 * Returns the font {@link StyledText} draws the given style with: the style's font if set,
+	 * otherwise the widget font with the style's font style (bold, italic) applied.
+	 */
+	static Font getStyledFont(StyleRange style, StyledText textWidget) {
+		if (style.font != null) {
+			return style.font;
+		}
+		InlinedAnnotationSupport support= InlinedAnnotationSupport.getSupport(textWidget);
+		Font font= support != null ? support.getFont(style.fontStyle) : null;
+		return font != null ? font : textWidget.getFont();
+	}
+
 	private Font createInlineAnnotationFont(Font initialFont) {
 		FontData[] fontData = initialFont.getFontData();
 		for (FontData data : fontData) {
@@ -536,9 +549,7 @@ class InlinedAnnotationDrawingStrategy implements IDrawingStrategy {
 						if (style.foreground != null) {
 							gc.setForeground(style.foreground);
 						}
-						if (style.font != null) {
-							gc.setFont(style.font);
-						}
+						gc.setFont(getStyledFont(style, textWidget));
 					}
 					if (textWidget.getSelection().x <= widgetOffset && textWidget.getSelection().y > widgetOffset) {
 						gc.setForeground(textWidget.getSelectionForeground());
@@ -635,9 +646,7 @@ class InlinedAnnotationDrawingStrategy implements IDrawingStrategy {
 					if (style.foreground != null) {
 						gc.setForeground(style.foreground);
 					}
-					if (style.font != null) {
-						gc.setFont(style.font);
-					}
+					gc.setFont(getStyledFont(style, textWidget));
 				}
 				int toRedrawCharOffset= widgetOffset - 1;
 				if (textWidget.getSelection().x <= toRedrawCharOffset && textWidget.getSelection().y > toRedrawCharOffset) {
