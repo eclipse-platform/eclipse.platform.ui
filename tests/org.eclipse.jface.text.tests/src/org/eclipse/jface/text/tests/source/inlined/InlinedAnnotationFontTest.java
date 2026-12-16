@@ -10,6 +10,7 @@
  *******************************************************************************/
 package org.eclipse.jface.text.tests.source.inlined;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -23,13 +24,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.StyleRange;
 import org.eclipse.swt.custom.StyledText;
 import org.eclipse.swt.graphics.Font;
 import org.eclipse.swt.graphics.FontData;
 import org.eclipse.swt.widgets.Shell;
 
+import org.eclipse.jface.text.Document;
 import org.eclipse.jface.text.ITextViewer;
+import org.eclipse.jface.text.source.AnnotationPainter;
 import org.eclipse.jface.text.source.SourceViewer;
+import org.eclipse.jface.text.source.inlined.InlinedAnnotationSupport;
 
 public class InlinedAnnotationFontTest {
 
@@ -82,5 +87,35 @@ public class InlinedAnnotationFontTest {
 
 		textWidget.dispose();
 		assertTrue(annotationFont2.isDisposed());
+	}
+
+	/**
+	 * A character redrawn next to a line content annotation uses the font StyledText would use:
+	 * the style's font, otherwise the widget font with the style's font style applied.
+	 */
+	@Test
+	public void testStyledFontAppliesFontStyle() throws Exception {
+		SourceViewer viewer= new SourceViewer(fParent, null, SWT.NONE);
+		StyledText textWidget= viewer.getTextWidget();
+		textWidget.setFont(fFont1);
+		viewer.setDocument(new Document("class A {}"));
+		new InlinedAnnotationSupport().install(viewer, new AnnotationPainter(viewer, null));
+		Class<?> strategyClass= Class.forName("org.eclipse.jface.text.source.inlined.InlinedAnnotationDrawingStrategy");
+		Method getStyledFont= strategyClass.getDeclaredMethod("getStyledFont", StyleRange.class, StyledText.class);
+		getStyledFont.setAccessible(true);
+
+		StyleRange style= new StyleRange();
+		assertSame(fFont1, getStyledFont.invoke(null, style, textWidget));
+
+		for (int fontStyle : new int[] { SWT.BOLD, SWT.ITALIC, SWT.BOLD | SWT.ITALIC }) {
+			style.fontStyle= fontStyle;
+			Font font= (Font) getStyledFont.invoke(null, style, textWidget);
+			for (FontData data : font.getFontData()) {
+				assertEquals(fontStyle, data.getStyle() & (SWT.BOLD | SWT.ITALIC));
+			}
+		}
+
+		style.font= fFont2;
+		assertSame(fFont2, getStyledFont.invoke(null, style, textWidget));
 	}
 }
