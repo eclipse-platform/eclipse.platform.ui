@@ -15,7 +15,6 @@
 package org.eclipse.e4.ui.workbench.renderers.swt;
 
 import jakarta.inject.Inject;
-import org.eclipse.core.runtime.Platform;
 import org.eclipse.e4.core.di.annotations.Optional;
 import org.eclipse.e4.ui.di.UIEventTopic;
 import org.eclipse.e4.ui.model.application.ui.MElementContainer;
@@ -26,7 +25,6 @@ import org.eclipse.e4.ui.workbench.UIEvents;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Layout;
 import org.osgi.service.event.Event;
 
 /**
@@ -74,20 +72,7 @@ public class SashRenderer extends SWTPartRenderer {
 
 		Composite s = (Composite) pscModel.getWidget();
 
-		// FIXME SWT Win requires a synchronous layout call to update the UI
-		// see https://bugs.eclipse.org/bugs/show_bug.cgi?id=558392
-		// once this is fixed, the requestLayout call should be sufficient
-		if (Platform.getOS().equals(Platform.OS_WIN32)) {
-			Layout layout = s.getLayout();
-			if (layout instanceof SashLayout) {
-				if (((SashLayout) layout).layoutUpdateInProgress) {
-					return;
-				}
-			}
-			s.layout(true, true);
-		} else {
-			s.requestLayout();
-		}
+		s.requestLayout();
 	}
 
 	@Override
