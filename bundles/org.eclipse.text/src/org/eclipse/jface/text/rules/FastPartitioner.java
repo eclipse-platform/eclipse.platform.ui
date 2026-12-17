@@ -334,15 +334,22 @@ public class FastPartitioner implements IDocumentPartitioner, IDocumentPartition
 			}
 
 			fPositionUpdater.update(e);
+			// the updater only shifts positions, but it removes the ones that were deleted
+			// by the change; only then the cached copy of the positions is out of date
+			boolean positionsDeleted= false;
 			for (int i= first; i < category.length; i++) {
 				Position p= category[i];
 				if (p.isDeleted) {
 					rememberDeletedOffset(e.getOffset());
+					positionsDeleted= true;
 					break;
 				}
 			}
-			clearPositionCache();
-			category= getPositions();
+			if (positionsDeleted) {
+				clearPositionCache();
+				category= getPositions();
+			}
+			boolean positionsModified= false;
 
 			fScanner.setPartialRange(fDocument, reparseStart, fDocument.getLength() - reparseStart, contentType, partitionStart);
 
@@ -374,6 +381,7 @@ public class FastPartitioner implements IDocumentPartitioner, IDocumentPartition
 
 						rememberRegion(p.offset, p.length);
 						fDocument.removePosition(fPositionCategory, p);
+						positionsModified= true;
 						++ first;
 
 					} else {
@@ -392,6 +400,7 @@ public class FastPartitioner implements IDocumentPartitioner, IDocumentPartition
 					// insert the new type position
 					try {
 						fDocument.addPosition(fPositionCategory, new TypedPosition(start, length, contentType));
+						positionsModified= true;
 						rememberRegion(start, length);
 					} catch (BadPositionCategoryException x) {
 					} catch (BadLocationException x) {
@@ -403,8 +412,10 @@ public class FastPartitioner implements IDocumentPartitioner, IDocumentPartition
 
 			first= fDocument.computeIndexInCategory(fPositionCategory, behindLastScannedPosition);
 
-			clearPositionCache();
-			category= getPositions();
+			if (positionsModified) {
+				clearPositionCache();
+				category= getPositions();
+			}
 			TypedPosition p;
 			while (first < category.length) {
 				p= (TypedPosition) category[first++];
