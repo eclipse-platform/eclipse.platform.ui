@@ -14,15 +14,20 @@
 package org.eclipse.jface.text.tests.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Random;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import org.eclipse.jface.text.BadLocationException;
+import org.eclipse.jface.text.BadPositionCategoryException;
 import org.eclipse.jface.text.Document;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.IDocumentPartitioner;
 import org.eclipse.jface.text.ITypedRegion;
+import org.eclipse.jface.text.Position;
 import org.eclipse.jface.text.rules.FastPartitioner;
 import org.eclipse.jface.text.rules.IPartitionTokenScanner;
 import org.eclipse.jface.text.rules.IPredicateRule;
@@ -319,6 +324,85 @@ public class FastPartitionerTest {
 		fDoc.set("<!-- blah");
 		assertEqualPartition(0, 9, COMMENT);
 
+	}
+
+	@Test
+	public void testIncrementalUpdatesMatchFullPartitioning() throws Exception {
+		String[] fragments= { "/*", "*/", "/", "*", "a", " ", "\n", "/* x */" };
+		Random random= new Random(4711);
+		StringBuilder initial= new StringBuilder();
+		for (int i= 0; i < 50; i++) {
+			initial.append("code /* comment ").append(i).append(" */\n");
+		}
+		fDoc.set(initial.toString());
+
+		for (int i= 0; i < 2000; i++) {
+			int length= fDoc.getLength();
+			int offset= random.nextInt(length + 1);
+			int deleteLength= random.nextInt(3) == 0 ? Math.min(random.nextInt(6), length - offset) : 0;
+			String text= random.nextInt(4) == 0 ? "" : fragments[random.nextInt(fragments.length)];
+			fDoc.replace(offset, deleteLength, text);
+
+			IDocument reference= new Document(fDoc.get());
+			IDocumentPartitioner referencePartitioner= createPartitioner(createCommentScanner());
+			reference.setDocumentPartitioner(referencePartitioner);
+			referencePartitioner.connect(reference);
+
+			ITypedRegion[] expected= referencePartitioner.computePartitioning(0, reference.getLength());
+			ITypedRegion[] actual= fPartitioner.computePartitioning(0, fDoc.getLength());
+			assertEquals(toString(expected), toString(actual), "partitioning differs after edit " + i + " (offset " + offset + ", deleted " + deleteLength + ", inserted '" + text + "')");
+			referencePartitioner.disconnect();
+		}
+	}
+
+	@Test
+	public void testTypingInsidePartitionDoesNotRecopyPositions() throws Exception {
+		fPartitioner.disconnect();
+		int[] getPositionsCalls= new int[1];
+		FastPartitioner partitioner= new FastPartitioner(createCommentScanner(), new String[] { DEFAULT, COMMENT });
+		String partitionCategory= partitioner.getManagingPositionCategories()[0];
+		fDoc= new Document() {
+			@Override
+			public Position[] getPositions(String category) throws BadPositionCategoryException {
+				if (partitionCategory.equals(category)) {
+					getPositionsCalls[0]++;
+				}
+				return super.getPositions(category);
+			}
+		};
+		fPartitioner= partitioner;
+		fDoc.setDocumentPartitioner(fPartitioner);
+		fPartitioner.connect(fDoc);
+		StringBuilder content= new StringBuilder();
+		for (int i= 0; i < 100; i++) {
+			content.append("/* comment */ code\n");
+		}
+		fDoc.set(content.toString());
+
+		int offset= 5; // inside the first comment
+		getPositionsCalls[0]= 0;
+		fDoc.replace(offset, 0, "x");
+
+		// one copy for the partitioner and one for its position updater
+		assertTrue(getPositionsCalls[0] <= 2, "positions were copied " + getPositionsCalls[0] + " times");
+		assertEqualPartition(0, 14, COMMENT);
+	}
+
+	private static IPartitionTokenScanner createCommentScanner() {
+		return new RuleBasedPartitionScanner() {
+			{
+				IToken comment= new Token(COMMENT);
+				setPredicateRules(new IPredicateRule[] { new MultiLineRule("/*", "*/", comment) });
+			}
+		};
+	}
+
+	private static String toString(ITypedRegion[] regions) {
+		StringBuilder builder= new StringBuilder();
+		for (ITypedRegion region : regions) {
+			builder.append(region.getOffset()).append('+').append(region.getLength()).append(':').append(region.getType()).append('\n');
+		}
+		return builder.toString();
 	}
 
 	private void assertComputePartitioning_InterleavingPartitions(int[] offsets) {
