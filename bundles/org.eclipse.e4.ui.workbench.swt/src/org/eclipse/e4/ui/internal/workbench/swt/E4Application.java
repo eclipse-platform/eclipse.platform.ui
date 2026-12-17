@@ -136,6 +136,13 @@ public class E4Application implements IApplication {
 
 	public static final String THEME_ID = "cssTheme";
 
+	/**
+	 * Context key set to {@link Boolean#TRUE} when {@link #THEME_ID} holds only
+	 * the built-in default theme id because neither a theme, a CSS URI nor a
+	 * product theme preference was given.
+	 */
+	public static final String THEME_ID_IS_BUILTIN_DEFAULT = "cssThemeIsBuiltinDefault"; //$NON-NLS-1$
+
 	private Object lcManager;
 
 	public Display getApplicationDisplay() {
@@ -329,6 +336,7 @@ public class E4Application implements IApplication {
 				context.set(E4Application.THEME_ID, defaultThemeId);
 			} else {
 				context.set(E4Application.THEME_ID, DEFAULT_THEME_ID);
+				context.set(THEME_ID_IS_BUILTIN_DEFAULT, Boolean.TRUE);
 			}
 		} else {
 			// Do not let a product/workspace default override the OS high-contrast theme
