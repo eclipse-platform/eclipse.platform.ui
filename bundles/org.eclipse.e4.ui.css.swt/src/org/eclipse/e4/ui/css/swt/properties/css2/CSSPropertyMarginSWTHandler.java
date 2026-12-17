@@ -38,6 +38,53 @@ AbstractCSSPropertyMarginHandler {
 	private static final int BOTTOM = 2;
 	private static final int LEFT = 3;
 
+	private static final String DEFAULT_MARGINS = "org.eclipse.e4.ui.css.swt.defaultMargins"; //$NON-NLS-1$
+
+	/**
+	 * Restores the margins CSS styled on the layout of the control's margin
+	 * wrapper to the values they had before.
+	 */
+	public static void restoreDefaultMargins(Control control) {
+		Composite parent = control.getParent();
+		if (parent == null || !(parent.getData(DEFAULT_MARGINS) instanceof Integer[] margins)) {
+			return;
+		}
+		parent.setData(DEFAULT_MARGINS, null);
+		if (parent.getLayout() instanceof GridLayout layout) {
+			for (int side = TOP; side <= LEFT; side++) {
+				if (margins[side] != null) {
+					setMargin(layout, side, margins[side].intValue());
+				}
+			}
+		}
+	}
+
+	private static void storeDefaultMargin(Composite parent, GridLayout layout, int side) {
+		Integer[] margins = parent.getData(DEFAULT_MARGINS) instanceof Integer[] stored ? stored : new Integer[4];
+		if (margins[side] == null) {
+			margins[side] = Integer.valueOf(getMargin(layout, side));
+			parent.setData(DEFAULT_MARGINS, margins);
+		}
+	}
+
+	private static int getMargin(GridLayout layout, int side) {
+		return switch (side) {
+		case TOP -> layout.marginTop;
+		case RIGHT -> layout.marginRight;
+		case BOTTOM -> layout.marginBottom;
+		default -> layout.marginLeft;
+		};
+	}
+
+	private static void setMargin(GridLayout layout, int side, int pixelValue) {
+		switch (side) {
+		case TOP -> layout.marginTop = pixelValue;
+		case RIGHT -> layout.marginRight = pixelValue;
+		case BOTTOM -> layout.marginBottom = pixelValue;
+		default -> layout.marginLeft = pixelValue;
+		}
+	}
+
 	@Override
 	public boolean applyCSSProperty(Object element, String property,
 			CSSValue value, String pseudo, CSSEngine engine) throws Exception {
@@ -186,19 +233,7 @@ AbstractCSSPropertyMarginHandler {
 		if(layout == null) {
 			return;
 		}
-		switch (side) {
-		case TOP:
-			layout.marginTop = pixelValue;
-			break;
-		case RIGHT:
-			layout.marginRight = pixelValue;
-			break;
-		case BOTTOM:
-			layout.marginBottom = pixelValue;
-			break;
-		case LEFT:
-			layout.marginLeft = pixelValue;
-			break;
-		}
+		storeDefaultMargin(((Control) widget).getParent(), layout, side);
+		setMargin(layout, side, pixelValue);
 	}
 }

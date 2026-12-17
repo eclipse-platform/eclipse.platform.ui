@@ -28,63 +28,61 @@ import org.w3c.dom.css.CSSValue;
  */
 public class CSSPropertyAlignmentSWTHandler extends AbstractCSSPropertySWTHandler{
 
+	private static final String DEFAULT_ALIGNMENT = "org.eclipse.e4.ui.css.swt.defaultAlignment"; //$NON-NLS-1$
+
+	/**
+	 * Restores the alignment the button or label had before CSS styled it.
+	 */
+	public static void restoreDefaultAlignment(Control control) {
+		if (control.getData(DEFAULT_ALIGNMENT) instanceof Integer alignment) {
+			control.setData(DEFAULT_ALIGNMENT, null);
+			if (control instanceof Button button) {
+				button.setAlignment(alignment);
+			} else if (control instanceof Label label) {
+				label.setAlignment(alignment);
+			}
+		}
+	}
+
+	private static void storeDefaultAlignment(Control control, int alignment) {
+		if (control.getData(DEFAULT_ALIGNMENT) == null) {
+			control.setData(DEFAULT_ALIGNMENT, Integer.valueOf(alignment));
+		}
+	}
+
 	@Override
 	public void applyCSSProperty(Control control, String property,
 			CSSValue value, String pseudo, CSSEngine engine) throws Exception {
 		if (control instanceof Button button) {
-			switch (value.getCssText().toLowerCase()) {
-			case "left":
-				button.setAlignment(SWT.LEFT);
-				break;
-			case "lead":
-				button.setAlignment(SWT.LEAD);
-				break;
-			case "right":
-				button.setAlignment(SWT.RIGHT);
-				break;
-			case "trail":
-				button.setAlignment(SWT.TRAIL);
-				break;
-			case "center":
-				button.setAlignment(SWT.CENTER);
-				break;
-			case "up":
-				button.setAlignment(SWT.UP);
-				break;
-			case "down":
-				button.setAlignment(SWT.DOWN);
-				break;
-			case "inherit":
-				// todo
-				break;
-			default:
-				break;
+			int alignment = toAlignment(value.getCssText(), true);
+			if (alignment != SWT.NONE) {
+				storeDefaultAlignment(button, button.getAlignment());
+				button.setAlignment(alignment);
+			}
+		} else if (control instanceof Label label) {
+			int alignment = toAlignment(value.getCssText(), false);
+			if (alignment != SWT.NONE) {
+				storeDefaultAlignment(label, label.getAlignment());
+				label.setAlignment(alignment);
 			}
 		}
-		else if (control instanceof Label label) {
-			switch (value.getCssText().toLowerCase()) {
-			case "left":
-				label.setAlignment(SWT.LEFT);
-				break;
-			case "lead":
-				label.setAlignment(SWT.LEAD);
-				break;
-			case "right":
-				label.setAlignment(SWT.RIGHT);
-				break;
-			case "trail":
-				label.setAlignment(SWT.TRAIL);
-				break;
-			case "center":
-				label.setAlignment(SWT.CENTER);
-				break;
-			case "inherit":
-				// todo
-				break;
-			default:
-				break;
-			}
-		}
+	}
+
+	/**
+	 * Returns the SWT alignment for the CSS value, or {@link SWT#NONE} for values
+	 * that are not supported, such as {@code inherit}.
+	 */
+	private static int toAlignment(String cssText, boolean button) {
+		return switch (cssText.toLowerCase()) {
+		case "left" -> SWT.LEFT;
+		case "lead" -> SWT.LEAD;
+		case "right" -> SWT.RIGHT;
+		case "trail" -> SWT.TRAIL;
+		case "center" -> SWT.CENTER;
+		case "up" -> button ? SWT.UP : SWT.NONE;
+		case "down" -> button ? SWT.DOWN : SWT.NONE;
+		default -> SWT.NONE;
+		};
 	}
 
 	@Override

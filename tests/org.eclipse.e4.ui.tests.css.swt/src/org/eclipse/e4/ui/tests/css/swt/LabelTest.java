@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 
 import org.eclipse.e4.ui.css.core.engine.CSSEngine;
@@ -291,5 +293,38 @@ public class LabelTest {
 
 		labelToTest = css.createTestLabel("Label { swt-alignment: lead; }");
 		assertEquals(SWT.LEAD, labelToTest.getAlignment());
+	}
+
+	@Test
+	void testAlignmentReset() {
+		Label labelToTest = css.createTestLabel("Label { swt-alignment: right }");
+		assertEquals(SWT.RIGHT, labelToTest.getAlignment());
+
+		css.getEngine().reset();
+
+		assertEquals(SWT.LEFT, labelToTest.getAlignment());
+	}
+
+	@Test
+	void testTextAlignResetKeepsProgrammaticValue() throws IOException {
+		Label labelToTest = css.createTestLabel("");
+		labelToTest.setAlignment(SWT.CENTER);
+		css.getEngine().parseStyleSheet(new StringReader("Label { text-align: right }"));
+		css.getEngine().applyStyles(labelToTest, false);
+		assertEquals(SWT.RIGHT, labelToTest.getAlignment());
+
+		css.getEngine().reset();
+
+		assertEquals(SWT.CENTER, labelToTest.getAlignment());
+	}
+
+	@Test
+	void testUnsupportedAlignmentIsNotRestored() {
+		Label labelToTest = css.createTestLabel("Label { text-align: justify }");
+		labelToTest.setAlignment(SWT.CENTER);
+
+		css.getEngine().reset();
+
+		assertEquals(SWT.CENTER, labelToTest.getAlignment());
 	}
 }

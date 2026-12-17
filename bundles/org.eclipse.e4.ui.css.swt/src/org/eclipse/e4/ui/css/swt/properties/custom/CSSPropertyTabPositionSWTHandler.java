@@ -26,6 +26,24 @@ import org.w3c.dom.css.CSSValue;
 public class CSSPropertyTabPositionSWTHandler extends
 AbstractCSSPropertySWTHandler {
 
+	private static final String DEFAULT_TAB_POSITION = "org.eclipse.e4.ui.css.swt.defaultTabPosition"; //$NON-NLS-1$
+
+	/**
+	 * Restores the tab position the folder had before CSS styled it.
+	 */
+	public static void restoreDefaultTabPosition(CTabFolder folder) {
+		if (folder.getData(DEFAULT_TAB_POSITION) instanceof Integer position) {
+			folder.setData(DEFAULT_TAB_POSITION, null);
+			folder.setTabPosition(position);
+		}
+	}
+
+	private static void storeDefaultTabPosition(CTabFolder folder) {
+		if (folder.getData(DEFAULT_TAB_POSITION) == null) {
+			folder.setData(DEFAULT_TAB_POSITION, Integer.valueOf(folder.getTabPosition()));
+		}
+	}
+
 	@Override
 	protected void applyCSSProperty(Control control, String property,
 			CSSValue value, String pseudo, CSSEngine engine) throws Exception {
@@ -37,9 +55,11 @@ AbstractCSSPropertySWTHandler {
 		String position = text.value();
 		switch (position.toLowerCase()) {
 		case "bottom":
+			storeDefaultTabPosition(tabFolder);
 			tabFolder.setTabPosition(SWT.BOTTOM);
 			break;
 		case "top":
+			storeDefaultTabPosition(tabFolder);
 			tabFolder.setTabPosition(SWT.TOP);
 			break;
 		}
