@@ -5,12 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.UUID;
 
-import org.eclipse.core.runtime.Platform;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
+@EnabledOnOs(value = OS.WINDOWS, disabledReason = "Accesses the Windows registry")
 public class TestUnitWinRegistry {
 
 	private WinRegistry winRegistry;
@@ -19,8 +20,6 @@ public class TestUnitWinRegistry {
 
 	@BeforeEach
 	public void setUp() {
-		Assumptions.assumeTrue(Platform.OS_WIN32.equals(Platform.getOS()), "Requires Windows OS");
-
 		winRegistry = new WinRegistry();
 		randomKeyMain = UUID.randomUUID().toString();
 		key = randomKeyMain + "\\" + UUID.randomUUID().toString();
@@ -28,9 +27,6 @@ public class TestUnitWinRegistry {
 
 	@AfterEach
 	public void tearDown() {
-		if (winRegistry == null) {
-			return;
-		}
 		// the tests delete the keys themselves, this only cleans up after a failure
 		try {
 			winRegistry.deleteKey(key);
