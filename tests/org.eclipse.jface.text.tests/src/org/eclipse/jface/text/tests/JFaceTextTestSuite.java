@@ -21,6 +21,7 @@ import org.eclipse.jface.text.tests.codemining.CodeMiningFilterTest;
 import org.eclipse.jface.text.tests.codemining.CodeMiningLineHeaderAnnotationTest;
 import org.eclipse.jface.text.tests.codemining.CodeMiningProjectionViewerTest;
 import org.eclipse.jface.text.tests.codemining.CodeMiningTest;
+import org.eclipse.jface.text.tests.codemining.VisibleLinesTest;
 import org.eclipse.jface.text.tests.contentassist.AsyncContentAssistTest;
 import org.eclipse.jface.text.tests.contentassist.ContextInformationPresenterTest;
 import org.eclipse.jface.text.tests.contentassist.ContextInformationTest;
@@ -92,6 +93,7 @@ import org.eclipse.jface.text.tests.templates.persistence.TemplatePersistenceDat
 		CodeMiningProjectionViewerTest.class,
 		CodeMiningAnnotationReattachTest.class,
 		CodeMiningFilterTest.class,
+		VisibleLinesTest.class,
 
 		TabsToSpacesConverterTest.class,
 		DefaultTextDoubleClickStrategyTest.class,

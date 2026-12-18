@@ -51,6 +51,7 @@ import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.IDocumentListener;
 import org.eclipse.jface.text.IRegion;
 import org.eclipse.jface.text.ISynchronizable;
+import org.eclipse.jface.text.ITextInputListener;
 import org.eclipse.jface.text.ITextListener;
 import org.eclipse.jface.text.ITextPresentationListener;
 import org.eclipse.jface.text.ITextViewerExtension4;
@@ -140,7 +141,7 @@ public class InlinedAnnotationSupport {
 	/**
 	 * Class to track start/end offset of visible lines.
 	 */
-	private class VisibleLines implements IViewportListener, IDocumentListener, ControlListener, ITextListener {
+	private class VisibleLines implements IViewportListener, IDocumentListener, ControlListener, ITextListener, ITextInputListener {
 
 		/** The document offsets of the first and the last visible line. */
 		private record Range(int start, int end) {}
@@ -153,6 +154,22 @@ public class InlinedAnnotationSupport {
 			fViewer.getTextWidget().getDisplay().asyncExec(() -> {
 				compute();
 			});
+		}
+
+		@Override
+		public void inputDocumentAboutToBeChanged(IDocument oldInput, IDocument newInput) {
+			range= null;
+			if (oldInput != null) {
+				oldInput.removeDocumentListener(this);
+			}
+		}
+
+		@Override
+		public void inputDocumentChanged(IDocument oldInput, IDocument newInput) {
+			range= null;
+			if (newInput != null) {
+				newInput.addDocumentListener(this);
+			}
 		}
 
 		@Override
@@ -190,6 +207,11 @@ public class InlinedAnnotationSupport {
 		}
 
 		private void compute() {
+			if (fViewer == null || fViewer.getDocument() == null || fViewer.getTextWidget() == null
+					|| fViewer.getTextWidget().isDisposed()) {
+				range= null;
+				return;
+			}
 			range= new Range(getInclusiveTopIndexStartOffset(), getExclusiveBottomIndexEndOffset());
 		}
 
@@ -262,9 +284,8 @@ public class InlinedAnnotationSupport {
 			if (fViewer != null) {
 				fViewer.removeViewportListener(this);
 				fViewer.removeTextListener(this);
-				if (fViewer.getDocument() != null) {
-					fViewer.getDocument().removeDocumentListener(this);
-				}
+				fViewer.removeTextInputListener(this);
+				inputDocumentAboutToBeChanged(fViewer.getDocument(), null);
 				if (fViewer.getTextWidget() != null) {
 					fViewer.getTextWidget().removeControlListener(this);
 				}
@@ -274,7 +295,8 @@ public class InlinedAnnotationSupport {
 		void install() {
 			fViewer.addViewportListener(this);
 			fViewer.addTextListener(this);
-			fViewer.getDocument().addDocumentListener(this);
+			fViewer.addTextInputListener(this);
+			inputDocumentChanged(null, fViewer.getDocument());
 			fViewer.getTextWidget().addControlListener(this);
 		}
 	}
