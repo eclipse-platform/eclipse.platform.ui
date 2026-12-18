@@ -14,11 +14,11 @@
 
 package org.eclipse.ui.tests.internal;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.eclipse.osgi.util.TextProcessor;
 import org.eclipse.ui.internal.ReopenEditorMenu;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.4
@@ -65,7 +65,7 @@ public class ReopenMenuTest {
 					TextProcessor.getDefaultDelimiters() + "[]");
 			String val = ReopenEditorMenu.calcText(info.index, info.filename,
 					info.path, false);
-			assertEquals("testing item " + i, expected, val);
+			assertEquals(expected, val, "testing item " + i);
 		}
 	}
 
@@ -77,7 +77,7 @@ public class ReopenMenuTest {
 					TextProcessor.getDefaultDelimiters() + "[]");
 			String val = ReopenEditorMenu.calcText(info.index, info.filename,
 					info.path, true);
-			assertEquals("testing item " + i, expected, val);
+			assertEquals(expected, val, "testing item " + i);
 		}
 	}
 }

@@ -16,9 +16,9 @@ package org.eclipse.ui.tests.menus;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.MenuManager;
@@ -92,7 +92,7 @@ public class Bug264804Test {
 	private void find(String id, IContributionItem[] items) throws Exception {
 		for (IContributionItem item : items) {
 			if (id.equals(item.getId())) {
-				assertTrue("Should be visible", item.isVisible());
+				assertTrue(item.isVisible(), "Should be visible");
 				return;
 			}
 		}

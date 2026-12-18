@@ -15,7 +15,7 @@ package org.eclipse.ui.tests.internal;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
@@ -29,9 +29,9 @@ import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.part.ViewPart;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for bug 540297. Call {@link IWorkbenchPage#findView(String)} while the
@@ -73,7 +73,7 @@ public class Bug540297WorkbenchPageFindViewTest {
 	private IPerspectiveDescriptor activePerspective;
 	private IPerspectiveDescriptor inactivePerspective;
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		firstWindow = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
 		secondWindow = openTestWindow();
@@ -106,7 +106,7 @@ public class Bug540297WorkbenchPageFindViewTest {
 		}
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		secondWindow.close();
 		firstWindowActivePage.setPerspective(originalPerspective);
@@ -248,7 +248,7 @@ public class Bug540297WorkbenchPageFindViewTest {
 	private static void assertFindViewResult(IWorkbenchPage page, boolean expectedFound) throws Exception {
 		IViewPart viewPart = page.findView(MyViewPart.ID);
 		boolean actualFound = viewPart != null;
-		assertEquals("unexpected result from IWorkbenchPage.findView(String): " + viewPart, expectedFound, actualFound);
+		assertEquals(expectedFound, actualFound, "unexpected result from IWorkbenchPage.findView(String): " + viewPart);
 	}
 
 }

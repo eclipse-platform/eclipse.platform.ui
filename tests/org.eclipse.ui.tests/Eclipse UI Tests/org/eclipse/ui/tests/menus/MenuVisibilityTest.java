@@ -15,10 +15,10 @@
 package org.eclipse.ui.tests.menus;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collections;
 
@@ -114,19 +114,19 @@ public class MenuVisibilityTest {
 		e.widget = menuBar;
 		menuBar.notifyListeners(SWT.Show, e);
 
-		assertFalse("starting state", item.isVisible());
+		assertFalse(item.isVisible(), "starting state");
 
 		activeContext = contextService
 				.activateContext(MenuContributionHarness.CONTEXT_TEST1_ID);
 		menuBar.notifyListeners(SWT.Show, e);
 
-		assertTrue("active context", item.isVisible());
+		assertTrue(item.isVisible(), "active context");
 
 		contextService.deactivateContext(activeContext);
 		activeContext = null;
 		menuBar.notifyListeners(SWT.Show, e);
 
-		assertFalse("after deactivation", item.isVisible());
+		assertFalse(item.isVisible(), "after deactivation");
 
 		menuService.releaseContributions(manager);
 		menuService.removeContributionFactory(factory);
@@ -164,7 +164,7 @@ public class MenuVisibilityTest {
 				}
 			}
 		}
-		assertNotNull("Failed to find expression", activeContextExpr[0]);
+		assertNotNull(activeContextExpr[0], "Failed to find expression");
 		AbstractContributionFactory factory = new AbstractContributionFactory(
 				LOCATION, TestPlugin.PLUGIN_ID) {
 			@Override
@@ -177,13 +177,13 @@ public class MenuVisibilityTest {
 		menuService.addContributionFactory(factory);
 		menuService.populateContributionManager(manager, LOCATION);
 
-		assertFalse("starting state", aci.isVisible());
+		assertFalse(aci.isVisible(), "starting state");
 
 		activeContext = contextService
 				.activateContext(MenuContributionHarness.CONTEXT_TEST1_ID);
 		final Menu menu = manager.createContextMenu(window.getShell());
 		menu.notifyListeners(SWT.Show, new Event());
-		assertTrue("active context", aci.isVisible());
+		assertTrue(aci.isVisible(), "active context");
 		menu.notifyListeners(SWT.Hide, new Event());
 
 
@@ -191,7 +191,7 @@ public class MenuVisibilityTest {
 		activeContext = null;
 
 		menu.notifyListeners(SWT.Show, new Event());
-		assertFalse("after deactivation", aci.isVisible());
+		assertFalse(aci.isVisible(), "after deactivation");
 		menu.notifyListeners(SWT.Hide, new Event());
 
 		menuService.releaseContributions(manager);
@@ -234,7 +234,7 @@ public class MenuVisibilityTest {
 		menuService.populateContributionManager(manager, LOCATION);
 
 		assertFalse(item.isEnabled());
-		assertFalse("starting state", item.isVisible());
+		assertFalse(item.isVisible(), "starting state");
 
 		IHandlerService handlers = window
 				.getService(IHandlerService.class);
@@ -244,19 +244,19 @@ public class MenuVisibilityTest {
 
 		assertTrue(handler.isEnabled());
 		assertTrue(item.isEnabled());
-		assertTrue("activated handler", item.isVisible());
+		assertTrue(item.isVisible(), "activated handler");
 
 		handler.setEnabled(false);
 
-		assertFalse("set enabled == false", item.isVisible());
+		assertFalse(item.isVisible(), "set enabled == false");
 
 		handler.setEnabled(true);
 
-		assertTrue("set enabled == true", item.isVisible());
+		assertTrue(item.isVisible(), "set enabled == true");
 
 		handlers.deactivateHandler(activateHandler);
 
-		assertFalse("deactivate handler", item.isVisible());
+		assertFalse(item.isVisible(), "deactivate handler");
 
 		menuService.releaseContributions(manager);
 		menuService.removeContributionFactory(factory);

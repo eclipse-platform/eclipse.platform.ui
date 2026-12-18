@@ -14,7 +14,7 @@
 package org.eclipse.ui.tests.internal;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.waitForJobs;
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.io.ByteArrayInputStream;
 
@@ -36,11 +36,10 @@ import org.eclipse.jface.viewers.TreeSelection;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.actions.CloseResourceAction;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TestName;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 
 /**
  * Bug 549139 - DeleteResourceAction should check with registered ModelProviders
@@ -49,9 +48,6 @@ import org.junit.rules.TestName;
 public class Bug549139Test extends ResourceActionTest {
 
 	private static final String TEST_MANAGER_ID = "org.eclipse.ui.tests.org.eclipse.ui.tests.internal.Bug549139Test.TestModelProvider";
-
-	@Rule
-	public TestName name = new TestName();
 
 	public static class TestModelProvider extends ModelProvider {
 
@@ -69,14 +65,17 @@ public class Bug549139Test extends ResourceActionTest {
 		}
 	}
 
+	private String testName;
+
 	private IProject testProject;
 
-	@Before
-	public void setUp2() throws Exception {
+	@BeforeEach
+	public void setUp2(TestInfo testInfo) throws Exception {
+		testName = testInfo.getTestMethod().orElseThrow().getName();
 		testProject = createTestProject(getName());
 	}
 
-	@After
+	@AfterEach
 	public void tearDown2() throws Exception {
 		if (testProject.exists()) {
 			boolean force = true;
@@ -96,13 +95,13 @@ public class Bug549139Test extends ResourceActionTest {
 		TestModelProvider testModelProvider = getTestModelManager();
 
 		String lastValidatedResourceName = testModelProvider.getLastValidatedResourceName();
-		assertNotEquals("expected test ModelProvider to not be called yet", testProjectName, lastValidatedResourceName);
+		assertNotEquals(testProjectName, lastValidatedResourceName, "expected test ModelProvider to not be called yet");
 
 		runCloseActionOnproject();
 
 		lastValidatedResourceName = testModelProvider.getLastValidatedResourceName();
-		assertNotEquals("expected test ModelProvider to be called after close action", testProjectName,
-				lastValidatedResourceName);
+		assertNotEquals(testProjectName, lastValidatedResourceName,
+				"expected test ModelProvider to be called after close action");
 	}
 
 	private void runCloseActionOnproject() {
@@ -127,17 +126,17 @@ public class Bug549139Test extends ResourceActionTest {
 		TestModelProvider testModelProvider = getTestModelManager();
 
 		String lastValidatedResourceName = testModelProvider.getLastValidatedResourceName();
-		assertNotEquals("expected test ModelProvider to not be called yet", testProjectName, lastValidatedResourceName);
+		assertNotEquals(testProjectName, lastValidatedResourceName, "expected test ModelProvider to not be called yet");
 
 		runDeleteActionOnproject();
 
 		lastValidatedResourceName = testModelProvider.getLastValidatedResourceName();
-		assertNotEquals("expected test ModelProvider to be called after delete action", testProjectName,
-				lastValidatedResourceName);
+		assertNotEquals(testProjectName, lastValidatedResourceName,
+				"expected test ModelProvider to be called after delete action");
 	}
 
 	private String getName() {
-		return name.getMethodName();
+		return testName;
 	}
 
 	private void runDeleteActionOnproject() {
