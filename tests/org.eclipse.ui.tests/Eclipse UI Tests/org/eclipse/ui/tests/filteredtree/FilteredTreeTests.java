@@ -15,9 +15,9 @@
 
 package org.eclipse.ui.tests.filteredtree;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,8 +46,8 @@ import org.eclipse.swt.widgets.Text;
 import org.eclipse.ui.dialogs.FilteredTree;
 import org.eclipse.ui.dialogs.PatternFilter;
 import org.eclipse.ui.tests.harness.util.DisplayHelper;
-import org.junit.After;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 public class FilteredTreeTests {
 	private FilteredTree fTreeViewer;
@@ -164,9 +164,8 @@ public class FilteredTreeTests {
 		filterAndClear(viewer, leaf.toString(), new StructuredSelection(leaf));
 
 		assertEquals(leaf, viewer.getStructuredSelection().getFirstElement());
-		assertTrue("Parent of the selection is collapsed", viewer.getExpandedState(leaf.getContainer()));
-		assertTrue("Grandparent of the selection is collapsed",
-				viewer.getExpandedState(leaf.getContainer().getContainer()));
+		assertTrue(viewer.getExpandedState(leaf.getContainer()), "Parent of the selection is collapsed");
+		assertTrue(viewer.getExpandedState(leaf.getContainer().getContainer()), "Grandparent of the selection is collapsed");
 	}
 
 	@Test
@@ -179,7 +178,7 @@ public class FilteredTreeTests {
 		filterAndClear(viewer, leaf.toString(), new StructuredSelection(leaf));
 
 		assertEquals(leaf, viewer.getStructuredSelection().getFirstElement());
-		assertTrue("Parent of the selection is collapsed", viewer.getExpandedState(leaf.getContainer()));
+		assertTrue(viewer.getExpandedState(leaf.getContainer()), "Parent of the selection is collapsed");
 	}
 
 	@Test
@@ -191,8 +190,8 @@ public class FilteredTreeTests {
 		filterAndClear(viewer, "leaf", new TreeSelection(selected));
 
 		assertEquals(new TreeSelection(selected), viewer.getStructuredSelection());
-		assertTrue("Selected path is collapsed", viewer.getExpandedState(selected.getParentPath()));
-		assertFalse("Other occurrence was expanded", viewer.getExpandedState(new TreePath(new Object[] { "a" })));
+		assertTrue(viewer.getExpandedState(selected.getParentPath()), "Selected path is collapsed");
+		assertFalse(viewer.getExpandedState(new TreePath(new Object[] { "a" })), "Other occurrence was expanded");
 	}
 
 	@Test
@@ -218,7 +217,7 @@ public class FilteredTreeTests {
 		filterRemoveSelectedAndClear(viewer, contentProvider,
 				new TreeSelection(new TreePath(new Object[] { "b", "b1", "leaf" })));
 
-		assertTrue("Other occurrence was selected", viewer.getStructuredSelection().isEmpty());
+		assertTrue(viewer.getStructuredSelection().isEmpty(), "Other occurrence was selected");
 	}
 
 	@Test
@@ -228,8 +227,8 @@ public class FilteredTreeTests {
 
 		filterAndClear(viewer, "leaf", TreeSelection.EMPTY);
 
-		assertFalse("Tree stayed expanded", viewer.getExpandedState(new TreePath(new Object[] { "a" })));
-		assertFalse("Tree stayed expanded", viewer.getExpandedState(new TreePath(new Object[] { "b" })));
+		assertFalse(viewer.getExpandedState(new TreePath(new Object[] { "a" })), "Tree stayed expanded");
+		assertFalse(viewer.getExpandedState(new TreePath(new Object[] { "b" })), "Tree stayed expanded");
 	}
 
 	@Test
@@ -264,7 +263,7 @@ public class FilteredTreeTests {
 		filterAndWiden(tree.getFilterControl(), viewer, "leafB", new TreeSelection(selected), "");
 
 		assertEquals(new TreeSelection(selected), viewer.getStructuredSelection());
-		assertTrue("Selected path is collapsed", viewer.getExpandedState(selected.getParentPath()));
+		assertTrue(viewer.getExpandedState(selected.getParentPath()), "Selected path is collapsed");
 	}
 
 	@Test
@@ -277,8 +276,8 @@ public class FilteredTreeTests {
 		filterAndClear(viewer, "leaf", new TreeSelection(new TreePath[] { first, second }));
 
 		assertEquals(2, viewer.getStructuredSelection().size());
-		assertTrue("First selected path is collapsed", viewer.getExpandedState(first.getParentPath()));
-		assertTrue("Second selected path is collapsed", viewer.getExpandedState(second.getParentPath()));
+		assertTrue(viewer.getExpandedState(first.getParentPath()), "First selected path is collapsed");
+		assertTrue(viewer.getExpandedState(second.getParentPath()), "Second selected path is collapsed");
 	}
 
 	@Test
@@ -303,8 +302,8 @@ public class FilteredTreeTests {
 
 		filterAndClear(viewer, "leaf", new TreeSelection(selected));
 
-		assertTrue("Selected path is collapsed", viewer.getExpandedState(selected.getParentPath()));
-		assertFalse("Sibling branch stayed expanded", viewer.getExpandedState(new TreePath(new Object[] { "b", "b2" })));
+		assertTrue(viewer.getExpandedState(selected.getParentPath()), "Selected path is collapsed");
+		assertFalse(viewer.getExpandedState(new TreePath(new Object[] { "b", "b2" })), "Sibling branch stayed expanded");
 	}
 
 	@Test
@@ -360,15 +359,15 @@ public class FilteredTreeTests {
 			IStructuredSelection selection, String widerFilter, Runnable beforeWidening) {
 		int unfilteredCount = viewer.getTree().getItemCount();
 		filterControl.setText(filter);
-		assertTrue("Filter was not applied", DisplayHelper.waitForCondition(viewer.getControl().getDisplay(), 5000,
-				() -> viewer.getTree().getItemCount() < unfilteredCount));
+		assertTrue(DisplayHelper.waitForCondition(viewer.getControl().getDisplay(), 5000,
+				() -> viewer.getTree().getItemCount() < unfilteredCount), "Filter was not applied");
 		viewer.setSelection(selection, true);
 		int filteredCount = viewer.getTree().getItemCount();
 		beforeWidening.run();
 
 		filterControl.setText(widerFilter);
-		assertTrue("Filter was not widened", DisplayHelper.waitForCondition(viewer.getControl().getDisplay(), 5000,
-				() -> viewer.getTree().getItemCount() > filteredCount));
+		assertTrue(DisplayHelper.waitForCondition(viewer.getControl().getDisplay(), 5000,
+				() -> viewer.getTree().getItemCount() > filteredCount), "Filter was not widened");
 	}
 
 	private Dialog createStringTreeDialog(int selectionStyle) {
@@ -495,7 +494,7 @@ public class FilteredTreeTests {
 		fTreeViewer.getViewer().setInput(fRootElement);
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		if (fTreeViewer != null && !fTreeViewer.isDisposed()) {
 			fTreeViewer.getShell().dispose();

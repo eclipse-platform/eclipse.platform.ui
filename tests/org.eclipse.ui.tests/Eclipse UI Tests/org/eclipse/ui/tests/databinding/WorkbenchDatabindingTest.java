@@ -13,9 +13,9 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.databinding;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -45,9 +45,9 @@ import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchPartReference;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.databinding.typed.WorkbenchProperties;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for {@link WorkbenchProperties}.
@@ -55,7 +55,7 @@ import org.junit.Test;
 public class WorkbenchDatabindingTest {
 	private static TestRealm realm;
 
-	@BeforeClass
+	@BeforeAll
 	public static void setup() {
 		realm = new TestRealm();
 	}
@@ -308,7 +308,7 @@ public class WorkbenchDatabindingTest {
 		assertEquals(IEditorInput.class, WorkbenchProperties.editorInput().getValueType());
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void teardown() {
 		realm.restore();
 	}

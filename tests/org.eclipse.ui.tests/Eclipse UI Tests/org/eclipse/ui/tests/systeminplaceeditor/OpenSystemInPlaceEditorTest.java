@@ -13,8 +13,8 @@
  ******************************************************************************/
 package org.eclipse.ui.tests.systeminplaceeditor;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -31,7 +31,7 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.WorkbenchException;
 import org.eclipse.ui.ide.IDE;
-import org.junit.Ignore;
+import org.junit.jupiter.api.Disabled;
 
 
 /**
@@ -45,7 +45,7 @@ import org.junit.Ignore;
  *
  * @since 3.4
  */
-@Ignore
+@Disabled
 public class OpenSystemInPlaceEditorTest {
 
 	public void testWorkspaceFile() throws Exception {
@@ -84,7 +84,7 @@ public class OpenSystemInPlaceEditorTest {
 		IEditorPart editor = IDE.openEditorOnFileStore(page, EFS.getStore(file.toURI()));
 
 		assertEquals(IEditorRegistry.SYSTEM_INPLACE_EDITOR_ID, editor.getEditorSite().getId());
-		assertFalse("is not error editor", "org.eclipse.ui.internal.ErrorEditorPart".equals(editor.getClass().getName()));
+		assertFalse("org.eclipse.ui.internal.ErrorEditorPart".equals(editor.getClass().getName()), "is not error editor");
 
 		// Custom tear down
 		page.closeEditor(editor, false);

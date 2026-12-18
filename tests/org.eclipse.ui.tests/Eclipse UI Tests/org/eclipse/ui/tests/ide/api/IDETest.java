@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.ide.api;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 
@@ -24,9 +24,9 @@ import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.ide.IEditorAssociationOverride;
 import org.eclipse.ui.internal.registry.EditorDescriptor;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests the <code>IDE</code> API and behaviour.
@@ -53,7 +53,7 @@ public class IDETest {
 
 	void assertNoNullEntries(Object[] arr) {
 		for (Object object : arr) {
-			assertNotNull("Null entry found in the array: " + Arrays.toString(arr), object);
+			assertNotNull(object, "Null entry found in the array: " + Arrays.toString(arr));
 		}
 	}
 
@@ -66,16 +66,16 @@ public class IDETest {
 					break;
 				}
 			}
-			assertTrue("Entry " + entry + " is missing in the array: " + Arrays.toString(arr), found);
+			assertTrue(found, "Entry " + entry + " is missing in the array: " + Arrays.toString(arr));
 		}
 	}
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		TestOverride.returnNullEntries = true;
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		TestOverride.returnNullEntries = false;
 	}

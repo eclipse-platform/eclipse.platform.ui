@@ -15,13 +15,13 @@
 package org.eclipse.ui.tests.largefile;
 
 import static org.eclipse.ui.PlatformUI.getWorkbench;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
@@ -58,9 +58,9 @@ import org.eclipse.ui.internal.LargeFileLimitsPreferenceHandler.LargeFileEditorS
 import org.eclipse.ui.internal.LargeFileLimitsPreferenceHandler.PromptForEditor;
 import org.eclipse.ui.part.FileEditorInput;
 import org.eclipse.ui.tests.harness.util.UITestUtil;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for the large file associations preference added for bug 577289.
@@ -89,7 +89,7 @@ public class LargeFileLimitsPreferenceHandlerTest {
 		monitor = new NullProgressMonitor();
 	}
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		createTestFile();
 		testPromptForEditor = new TestPromptForEditor();
@@ -112,7 +112,7 @@ public class LargeFileLimitsPreferenceHandlerTest {
 		temporaryFile.create(new ByteArrayInputStream(content.getBytes()), force, monitor);
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		Platform.removeLogListener(logListener);
 		setDefaultPreferences();
@@ -163,8 +163,8 @@ public class LargeFileLimitsPreferenceHandlerTest {
 			closedDialog = true;
 			IEditorDescriptor selectedEditor = dialog.getSelectedEditor();
 			boolean rememberSelection = dialog.shouldRememberSelectedEditor();
-			assertNull("Expected no default selection in dialog", selectedEditor);
-			assertFalse("Expected default to not remember editor selection", rememberSelection);
+			assertNull(selectedEditor, "Expected no default selection in dialog");
+			assertFalse(rememberSelection, "Expected default to not remember editor selection");
 			waitForJobs();
 		} finally {
 			if (!closedDialog) {
@@ -191,7 +191,7 @@ public class LargeFileLimitsPreferenceHandlerTest {
 			boolean activate = true;
 			int flags = IWorkbenchPage.MATCH_NONE | IWorkbenchPage.MATCH_IGNORE_SIZE;
 			editor = page.openEditor(editorInput, editorIdForOpen, activate, flags);
-			assertEquals("Wrong editor opened", expectedEditorClass, editor.getClass());
+			assertEquals(expectedEditorClass, editor.getClass(), "Wrong editor opened");
 		} finally {
 			if (editor != null) {
 				editor.dispose();
@@ -208,7 +208,7 @@ public class LargeFileLimitsPreferenceHandlerTest {
 
 		IEditorRegistry editorRegistry = getWorkbench().getEditorRegistry();
 		IEditorDescriptor testEditor = editorRegistry.findEditor(testEditorId);
-		assertNotNull("Expected to find editor with ID: " + testEditorId, testEditor);
+		assertNotNull(testEditor, "Expected to find editor with ID: " + testEditorId);
 
 		testPromptForEditor.selectedEditor = testEditor;
 		testPromptForEditor.rememberSelection = false;
@@ -232,7 +232,7 @@ public class LargeFileLimitsPreferenceHandlerTest {
 		IEditorPart editor = null;
 		try {
 			editor = page.openEditor(editorInput, editorIdForOpen);
-			assertEquals("Wrong editor opened", expectedEditorClass, editor.getClass());
+			assertEquals(expectedEditorClass, editor.getClass(), "Wrong editor opened");
 		} finally {
 			if (editor != null) {
 				editor.dispose();
@@ -246,12 +246,12 @@ public class LargeFileLimitsPreferenceHandlerTest {
 		IWorkspaceRoot root = workspace.getRoot();
 		String projectName = LargeFileLimitsPreferenceHandlerTest.class.getSimpleName() + "TestProject";
 		IProject project = root.getProject(projectName);
-		assertFalse("Expected project to not exist yet: " + projectName, project.exists());
+		assertFalse(project.exists(), "Expected project to not exist yet: " + projectName);
 		NullProgressMonitor monitor = new NullProgressMonitor();
 		project.create(monitor);
 		project.open(monitor);
-		assertTrue("Expected project to be accessible: " + projectName, project.isAccessible());
-		assertTrue("Expected project to exist: " + projectName, project.exists());
+		assertTrue(project.isAccessible(), "Expected project to be accessible: " + projectName);
+		assertTrue(project.exists(), "Expected project to exist: " + projectName);
 
 		IFile testFile = project.getFile("test_file.txt");
 		ByteArrayInputStream input = new ByteArrayInputStream("test contents".getBytes());
@@ -273,7 +273,7 @@ public class LargeFileLimitsPreferenceHandlerTest {
 		IEditorPart editor = null;
 		try {
 			editor = page.openEditor(editorInput, editorIdForOpen);
-			assertEquals("Wrong editor opened", expectedEditorClass, editor.getClass());
+			assertEquals(expectedEditorClass, editor.getClass(), "Wrong editor opened");
 		} finally {
 			if (editor != null) {
 				editor.dispose();
@@ -309,7 +309,7 @@ public class LargeFileLimitsPreferenceHandlerTest {
 		String[] extensions = { TXT_EXTENSION, XML_EXTENSION };
 		LargeFileLimitsPreferenceHandler.setConfiguredExtensionTypes(extensions);
 		String[] configuredExtensions = LargeFileLimitsPreferenceHandler.getConfiguredExtensionTypes();
-		assertArrayEquals("Wrong configured extensions", extensions, configuredExtensions);
+		assertArrayEquals(extensions, configuredExtensions, "Wrong configured extensions");
 	}
 
 	@Test
@@ -317,7 +317,7 @@ public class LargeFileLimitsPreferenceHandlerTest {
 		String[] extensions = { TXT_EXTENSION, XML_EXTENSION };
 		LargeFileLimitsPreferenceHandler.setDisabledExtensionTypes(extensions);
 		String[] configuredExtensions = LargeFileLimitsPreferenceHandler.getDisabledExtensionTypes();
-		assertArrayEquals("Wrong disabled extensions", extensions, configuredExtensions);
+		assertArrayEquals(extensions, configuredExtensions, "Wrong disabled extensions");
 	}
 
 	@Test
@@ -328,18 +328,17 @@ public class LargeFileLimitsPreferenceHandlerTest {
 
 		IEditorRegistry editorRegistry = getWorkbench().getEditorRegistry();
 		IEditorDescriptor testEditor = editorRegistry.findEditor(testEditorId);
-		assertNotNull("Expected to find editor with ID: " + testEditorId, testEditor);
+		assertNotNull(testEditor, "Expected to find editor with ID: " + testEditorId);
 
 		testPromptForEditor.selectedEditor = testEditor;
 		testPromptForEditor.rememberSelection = false;
 		assertEditorIsChosen(testEditorId);
 
 		List<FileLimit> limits = LargeFileLimitsPreferenceHandler.getLargeFilePreferenceValues(TXT_EXTENSION);
-		assertEquals("Expected exactly 1 file limit to be set, but got: " + limits, 1, limits.size());
+		assertEquals(1, limits.size(), "Expected exactly 1 file limit to be set, but got: " + limits);
 		FileLimit limit = limits.get(0);
-		assertEquals("Wrong limit editor ID",
-				LargeFileLimitsPreferenceHandler.PROMPT_EDITOR_PREFERENCE_VALUE, limit.editorId);
-		assertEquals("Wrong limit file size", fileSize, limit.fileSize);
+		assertEquals(LargeFileLimitsPreferenceHandler.PROMPT_EDITOR_PREFERENCE_VALUE, limit.editorId, "Wrong limit editor ID");
+		assertEquals(fileSize, limit.fileSize, "Wrong limit file size");
 	}
 
 	@Test
@@ -350,17 +349,17 @@ public class LargeFileLimitsPreferenceHandlerTest {
 
 		IEditorRegistry editorRegistry = getWorkbench().getEditorRegistry();
 		IEditorDescriptor testEditor = editorRegistry.findEditor(testEditorId);
-		assertNotNull("Expected to find editor with ID: " + testEditorId, testEditor);
+		assertNotNull(testEditor, "Expected to find editor with ID: " + testEditorId);
 
 		testPromptForEditor.selectedEditor = testEditor;
 		testPromptForEditor.rememberSelection = true;
 		assertEditorIsChosen(testEditorId);
 
 		List<FileLimit> limits = LargeFileLimitsPreferenceHandler.getLargeFilePreferenceValues(TXT_EXTENSION);
-		assertEquals("Expected exactly 1 file limit to be set: " + limits, 1, limits.size());
+		assertEquals(1, limits.size(), "Expected exactly 1 file limit to be set: " + limits);
 		FileLimit limit = limits.get(0);
-		assertEquals("Wrong limit editor ID remembered", testEditorId, limit.editorId);
-		assertEquals("Wrong limit file size remembered", fileSize, limit.fileSize);
+		assertEquals(testEditorId, limit.editorId, "Wrong limit editor ID remembered");
+		assertEquals(fileSize, limit.fileSize, "Wrong limit file size remembered");
 	}
 
 	@Test
@@ -374,12 +373,11 @@ public class LargeFileLimitsPreferenceHandlerTest {
 		LargeFileLimitsPreferenceHandler.setDefaultLimit(fileSize);
 
 		List<FileLimit> limits = LargeFileLimitsPreferenceHandler.getLargeFilePreferenceValues(TXT_EXTENSION);
-		assertEquals("Expected only default file limit, but got: " + limits, 1, limits.size());
+		assertEquals(1, limits.size(), "Expected only default file limit, but got: " + limits);
 
 		FileLimit defaultLimit = limits.get(0);
-		assertEquals("Wrong editor ID",
-				LargeFileLimitsPreferenceHandler.PROMPT_EDITOR_PREFERENCE_VALUE, defaultLimit.editorId);
-		assertEquals("Wrong file size limit", fileSize, defaultLimit.fileSize);
+		assertEquals(LargeFileLimitsPreferenceHandler.PROMPT_EDITOR_PREFERENCE_VALUE, defaultLimit.editorId, "Wrong editor ID");
+		assertEquals(fileSize, defaultLimit.fileSize, "Wrong file size limit");
 	}
 
 	@Test
@@ -437,18 +435,17 @@ public class LargeFileLimitsPreferenceHandlerTest {
 
 		String extension = TXT_EXTENSION;
 		List<FileLimit> limits = LargeFileLimitsPreferenceHandler.getFileLimitsForExtension(extension);
-		assertEquals("Expected no limit to be configured per default for file of type: " + extension,
-				Collections.EMPTY_LIST, limits);
+		assertEquals(Collections.EMPTY_LIST, limits, "Expected no limit to be configured per default for file of type: " + extension);
 
 		boolean defaultLimitEnabled = LargeFileLimitsPreferenceHandler.isDefaultLimitEnabled();
-		assertFalse("Expected default large file limit to be disabled", defaultLimitEnabled);
+		assertFalse(defaultLimitEnabled, "Expected default large file limit to be disabled");
 		long defaultLimit = LargeFileLimitsPreferenceHandler.getDefaultLimit();
-		assertEquals("Wrong default large file limit value", DEFALT_LIMIT_VALUE, defaultLimit);
+		assertEquals(DEFALT_LIMIT_VALUE, defaultLimit, "Wrong default large file limit value");
 	}
 
 	private void assertNoEditorIsChosen() {
 		Optional<String> editorForInput = preferenceHandler.getEditorForInput(testEditorInput);
-		assertNotNull("Expected non-null result for large file of type: " + TXT_EXTENSION, editorForInput);
+		assertNotNull(editorForInput, "Expected non-null result for large file of type: " + TXT_EXTENSION);
 		if (editorForInput.isPresent()) {
 			fail("Expected no editor for large file of type: " + TXT_EXTENSION + ", but got: " + editorForInput.get());
 		}
@@ -456,8 +453,8 @@ public class LargeFileLimitsPreferenceHandlerTest {
 
 	private void assertEditorIsChosen(String testEditorId) {
 		Optional<String> editorForInput = preferenceHandler.getEditorForInput(testEditorInput);
-		assertTrue("Expected editor for large file of type: " + TXT_EXTENSION, editorForInput.isPresent());
-		assertEquals("Wrong editor for large file", testEditorId, editorForInput.get());
+		assertTrue(editorForInput.isPresent(), "Expected editor for large file of type: " + TXT_EXTENSION);
+		assertEquals(testEditorId, editorForInput.get(), "Wrong editor for large file");
 	}
 
 	private static void waitForJobs() {
@@ -478,7 +475,7 @@ public class LargeFileLimitsPreferenceHandlerTest {
 	}
 
 	private static void assertEmptyArray(String failMessage, String[] configuredExtensionTypes) {
-		assertEquals(failMessage, Collections.EMPTY_LIST, Arrays.asList(configuredExtensionTypes));
+		assertEquals(Collections.EMPTY_LIST, Arrays.asList(configuredExtensionTypes), failMessage);
 	}
 
 	private static void closeAllEditors(boolean save) {

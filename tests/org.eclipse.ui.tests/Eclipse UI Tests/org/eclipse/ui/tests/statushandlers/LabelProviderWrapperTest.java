@@ -14,9 +14,9 @@
 
 package org.eclipse.ui.tests.statushandlers;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -34,9 +34,9 @@ import org.eclipse.ui.internal.statushandlers.IStatusDialogConstants;
 import org.eclipse.ui.internal.statushandlers.LabelProviderWrapper;
 import org.eclipse.ui.statushandlers.IStatusAdapterConstants;
 import org.eclipse.ui.statushandlers.StatusAdapter;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.5
@@ -47,7 +47,7 @@ public class LabelProviderWrapperTest {
 	private Map<Object, Object> dialogState = new HashMap<>();
 
 	@SuppressWarnings("unchecked")
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		dialogState = new HashMap<>();
 		dialogState.put(IStatusDialogConstants.STATUS_ADAPTERS, new HashSet<>());
@@ -55,7 +55,7 @@ public class LabelProviderWrapperTest {
 		wrapper = new LabelProviderWrapper(dialogState);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		wrapper = null;
 	}
@@ -90,12 +90,11 @@ public class LabelProviderWrapperTest {
 		dialogState.put(IStatusDialogConstants.CUSTOM_LABEL_PROVIDER, provider);
 		dialogState.put(IStatusDialogConstants.MODALITY_SWITCH, Boolean.TRUE);
 		wrapper.dispose();
-		assertFalse("Provider should not be disposed during modality switch",
-				disposed[0]);
+		assertFalse(disposed[0], "Provider should not be disposed during modality switch");
 
 		dialogState.put(IStatusDialogConstants.MODALITY_SWITCH, Boolean.FALSE);
 		wrapper.dispose();
-		assertTrue("Provider should be disposed", disposed[0]);
+		assertTrue(disposed[0], "Provider should be disposed");
 	}
 
 	@Test

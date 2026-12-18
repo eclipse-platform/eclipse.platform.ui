@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.releng;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,9 +24,9 @@ import org.eclipse.core.runtime.Platform;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
 
@@ -171,7 +171,7 @@ public class PluginActivationTests {
 			"org.hamcrest.core"
 	);
 
-	@Before
+	@BeforeEach
 	public void setUpTest() {
 		/*
 		 * Since https://bugs.eclipse.org/484795 in EGit 4.2,
@@ -248,7 +248,7 @@ public class PluginActivationTests {
 	 */
 
 	@Test
-	@Ignore("See Bug 516743")
+	@Disabled("See Bug 516743")
 	public void pluginsWithoutOSGiServiceOrActivatorShouldNotActive() {
 		StringBuilder buf = new StringBuilder();
 		for (String element : NOT_ACTIVE_BUNDLES) {
@@ -268,7 +268,7 @@ public class PluginActivationTests {
 		if (buf.length() > 0) {
 			printPluginStatus(true);
 		}
-		assertEquals("Unexpected bundles in status active:\n" + buf, 0, buf.length());
+		assertEquals(0, buf.length(), "Unexpected bundles in status active:\n" + buf);
 	}
 
 	/**
@@ -287,7 +287,7 @@ public class PluginActivationTests {
 	 */
 
 	@Test
-	@Ignore("See Bug 516743")
+	@Disabled("See Bug 516743")
 	public void activePluginsShouldNotIncrease() {
 		printPluginStatus(true);
 		StringBuilder buf = new StringBuilder();
@@ -308,6 +308,6 @@ public class PluginActivationTests {
 		if (buf.length() > 0) {
 			printPluginStatus(true);
 		}
-		assertEquals("Bundles not active which used to be active:\n" + buf, 0, buf.length());
+		assertEquals(0, buf.length(), "Bundles not active which used to be active:\n" + buf);
 	}
 }

@@ -15,7 +15,7 @@
 
 package org.eclipse.ui.tests;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.eclipse.jface.text.contentassist.BoldStylerProvider;
 import org.eclipse.jface.viewers.StyledString;
@@ -24,9 +24,9 @@ import org.eclipse.swt.custom.StyleRange;
 import org.eclipse.swt.graphics.Font;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.dialogs.StyledStringHighlighter;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class StyledStringHighlighterTest {
 
@@ -34,14 +34,14 @@ public class StyledStringHighlighterTest {
 	private static Font font;
 	private static BoldStylerProvider boldStyler;
 
-	@Before
+	@BeforeEach
 	public void doSetUp() {
 		font = new Font(Display.getDefault(), "Arial", 14, SWT.BOLD);
 		boldStyler = new BoldStylerProvider(font);
 		cut = new StyledStringHighlighter();
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() {
 		if (boldStyler != null) {
 			boldStyler.dispose();
@@ -167,16 +167,16 @@ public class StyledStringHighlighterTest {
 		StyledString styledString = cut.highlight(text, filterPattern, boldStyler.getBoldStyler());
 
 		StyleRange[] actRanges = styledString.getStyleRanges();
-		assertEquals("Number of ranges differs.", expRanges.length / 2, actRanges.length);
+		assertEquals(expRanges.length / 2, actRanges.length, "Number of ranges differs.");
 
 		int expIndex = 0;
 		for (StyleRange styleRange : actRanges) {
 			int actStart = styleRange.start;
-			assertEquals("Start positions differ.", expRanges[expIndex], actStart);
+			assertEquals(expRanges[expIndex], actStart, "Start positions differ.");
 			expIndex++;
 
 			int actEnd = actStart + styleRange.length;
-			assertEquals("End positions differ.", expRanges[expIndex], actEnd);
+			assertEquals(expRanges[expIndex], actEnd, "End positions differ.");
 			expIndex++;
 		}
 	}

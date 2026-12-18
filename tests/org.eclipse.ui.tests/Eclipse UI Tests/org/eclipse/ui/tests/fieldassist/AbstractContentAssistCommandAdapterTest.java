@@ -20,7 +20,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.ui.IWorkbenchCommandConstants;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.handlers.IHandlerService;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public abstract class AbstractContentAssistCommandAdapterTest extends
 		AbstractFieldAssistTestCase {

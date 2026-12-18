@@ -14,8 +14,8 @@
  ******************************************************************************/
 package org.eclipse.ui.tests.filteredtree;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.runtime.Assert;
 import org.eclipse.jface.viewers.ArrayContentProvider;
@@ -23,8 +23,8 @@ import org.eclipse.jface.viewers.ContentViewer;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.ui.dialogs.PatternFilter;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class PatternFilterTest {
 
@@ -74,7 +74,7 @@ public class PatternFilterTest {
 
 	private ContentViewer viewer;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		viewer = new MockViewer();
 		viewer.setContentProvider(ArrayContentProvider.getInstance());
