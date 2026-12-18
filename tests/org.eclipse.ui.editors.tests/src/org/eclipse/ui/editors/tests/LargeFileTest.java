@@ -16,12 +16,11 @@ import java.io.BufferedWriter;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import org.eclipse.swt.widgets.Display;
 
 import org.eclipse.core.filesystem.EFS;
 import org.eclipse.core.filesystem.IFileStore;
@@ -87,27 +86,20 @@ public class LargeFileTest {
 		TestUtil.cleanUp();
 	}
 
+	private static final int RUNS = 5;
+
+	// The freeze this test guards against took about 15 seconds
+	private static final long ALLOWED_EXTRA_NANOS = TimeUnit.SECONDS.toNanos(2);
+
 	@Test
 	void openLargeFileWithAnnotation() throws Exception {
 		IWorkbench workbench= PlatformUI.getWorkbench();
-		Display display = workbench.getDisplay();
 		IWorkbenchPage page= workbench.getActiveWorkbenchWindow().getActivePage();
 		// Set word-wrap (makes the StyledText have variable line height)
 		preferenceStore.setValue(AbstractTextEditor.PREFERENCE_WORD_WRAP_ENABLED, true);
-		// Let's get an idea how long it takes to open the file at all. Open the
-		// file twice; the first time takes longer.
-		long[] baseline = new long[1];
-		for (int i = 0; i < 2; i++) {
-			baseline[0] = System.nanoTime();
-			IEditorPart part = IDE.openEditor(page, fLargeFile);
-			display.asyncExec(() -> {
-				baseline[0] = System.nanoTime() - baseline[0];
-			});
-			TestUtil.runEventLoop();
-			assertTrue(part instanceof ITextEditor, "Expected a text editor");
-			page.closeEditor(part, false);
-			TestUtil.runEventLoop();
-		}
+		// The first opening is slower, so it is not measured
+		openAndClose(workbench, page);
+		long baseline = fastestOpenAndClose(workbench, page);
 		// Create a marker on the file
 		Map<String, Object> attributes = Map.of(IMarker.LOCATION, "line 1", //
 				IMarker.MESSAGE, "Just a test marker", //
@@ -120,19 +112,31 @@ public class LargeFileTest {
 		fLargeFile.createMarker(IMarker.BOOKMARK, attributes);
 		TestUtil.runEventLoop();
 		// Open it again
-		long[] withMarker = { System.nanoTime() };
+		long withMarker = fastestOpenAndClose(workbench, page);
+		assertTrue(withMarker <= Math.max(2 * baseline, baseline + ALLOWED_EXTRA_NANOS),
+				"Opening large file took too long: " + (withMarker / 1000000.0f) + "ms with marker vs. "
+						+ (baseline / 1000000.0f) + "ms without");
+	}
+
+	private long fastestOpenAndClose(IWorkbench workbench, IWorkbenchPage page) throws Exception {
+		// The fastest run filters out pauses of the test machine
+		long fastest = Long.MAX_VALUE;
+		for (int i = 0; i < RUNS; i++) {
+			fastest = Math.min(fastest, openAndClose(workbench, page));
+		}
+		return fastest;
+	}
+
+	private long openAndClose(IWorkbench workbench, IWorkbenchPage page) throws Exception {
+		long[] duration = { System.nanoTime() };
 		IEditorPart part = IDE.openEditor(page, fLargeFile);
-		display.asyncExec(() -> {
-			withMarker[0] = System.nanoTime() - withMarker[0];
+		workbench.getDisplay().asyncExec(() -> {
+			duration[0] = System.nanoTime() - duration[0];
 		});
 		TestUtil.runEventLoop();
 		assertTrue(part instanceof ITextEditor, "Expected a text editor");
 		page.closeEditor(part, false);
 		TestUtil.runEventLoop();
-		// Be generous here; all this timing is approximate. Fail if the attempt
-		// with the marker takes more than twice as long. If the OverviewRuler
-		// is badly implemented, opening with the marker will take much longer.
-		assertTrue(withMarker[0] / 2 <= baseline[0], "Opening large file took too long: " + (withMarker[0] / 1000000.0f) + "ms with marker vs. "
-				+ (baseline[0] / 1000000.0f) + "ms without");
+		return duration[0];
 	}
 }
