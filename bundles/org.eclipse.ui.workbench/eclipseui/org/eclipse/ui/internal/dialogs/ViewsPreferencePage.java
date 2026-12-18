@@ -86,6 +86,7 @@ import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferenceConstants;
 import org.eclipse.ui.IWorkbenchPreferencePage;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.internal.IPreferenceConstants;
 import org.eclipse.ui.internal.IWorkbenchHelpContextIds;
 import org.eclipse.ui.internal.WorkbenchMessages;
 import org.eclipse.ui.internal.WorkbenchPlugin;
@@ -619,9 +620,15 @@ public class ViewsPreferencePage extends PreferencePage implements IWorkbenchPre
 			}
 
 			if (appearanceChanged || colorsAndFontsThemeChanged) {
-				showRestartDialog = true;
-				restartDialogTitle = WorkbenchMessages.ThemeChangeWarningTitle;
-				restartDialogMessage = WorkbenchMessages.ThemeChangeWarningText;
+				if (PrefUtil.getInternalPreferenceStore()
+						.getBoolean(IPreferenceConstants.PROMPT_RESTART_ON_THEME_CHANGE)) {
+					showRestartDialog = true;
+					restartDialogTitle = WorkbenchMessages.ThemeChangeWarningTitle;
+					restartDialogMessage = WorkbenchMessages.ThemeChangeWarningText;
+				} else if (changedTheme != null) {
+					// Without the dialog its "use as default" checkbox keeps its preset
+					DefaultThemePreference.set(changedTheme);
+				}
 			}
 		}
 		if (applyThemeSettings) {
