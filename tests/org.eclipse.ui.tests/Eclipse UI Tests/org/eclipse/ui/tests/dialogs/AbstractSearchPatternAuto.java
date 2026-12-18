@@ -15,10 +15,10 @@
 
 package org.eclipse.ui.tests.dialogs;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import org.eclipse.ui.dialogs.SearchPattern;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Common ancestor for tests of the SearchPattern's match functionality.
@@ -103,8 +103,8 @@ public abstract class AbstractSearchPatternAuto {
 	public void testIsSubPattern_BasicCases() {
 		SearchPattern prevPattern = createSearchPattern("a");
 		SearchPattern nextPattern = createSearchPattern("ab");
-		assertTrue("[ab] has to be a sub-pattern of [a]", prevPattern.isSubPattern(nextPattern));
-		assertFalse("[a] must not be a sub-pattern of [ab]", nextPattern.isSubPattern(prevPattern));
+		assertTrue(prevPattern.isSubPattern(nextPattern), "[ab] has to be a sub-pattern of [a]");
+		assertFalse(nextPattern.isSubPattern(prevPattern), "[a] must not be a sub-pattern of [ab]");
 	}
 
 	/**
@@ -131,15 +131,15 @@ public abstract class AbstractSearchPatternAuto {
 	protected void assertMatches(String patternText, int expectedMatchRule, Pattern... matchingPatterns) {
 		SearchPattern patternMatcher = createSearchPattern();
 		patternMatcher.setPattern(patternText);
-		assertEquals("Inferred match rule must match", expectedMatchRule, patternMatcher.getMatchRule());
+		assertEquals(expectedMatchRule, patternMatcher.getMatchRule(), "Inferred match rule must match");
 		boolean someMatch = false;
 		for (String res : resources) {
 			boolean anyMatches = anyMatches(res, matchingPatterns);
 			boolean patternMatches = patternMatcher.matches(res);
 			if (patternMatches) {
-				assertTrue("Pattern '" + patternText + "' matches '" + res + "', but it shouldn't.", anyMatches);
+				assertTrue(anyMatches, "Pattern '" + patternText + "' matches '" + res + "', but it shouldn't.");
 			} else {
-				assertFalse("Pattern '" + patternText + "' doesn't match '" + res + "', but it should.", anyMatches);
+				assertFalse(anyMatches, "Pattern '" + patternText + "' doesn't match '" + res + "', but it should.");
 			}
 			if (anyMatches) {
 				someMatch = true;

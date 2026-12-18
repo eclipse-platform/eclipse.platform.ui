@@ -14,8 +14,8 @@
 package org.eclipse.ui.tests.dialogs;
 
 import static java.util.Collections.singleton;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.text.MessageFormat;
 import java.util.Arrays;
@@ -30,16 +30,16 @@ import org.eclipse.jface.viewers.TreeNodeContentProvider;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.dialogs.ContainerCheckedTreeViewer;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class ContainerCheckedTreeViewerTest {
 
 	private ContainerCheckedTreeViewer fViewer;
 	private TreeNode fRoot;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		Shell shell = new Shell();
 		shell.setLayout(new FillLayout());
@@ -71,7 +71,7 @@ public class ContainerCheckedTreeViewerTest {
 		parent.setChildren(children);
 	}
 
-	@After
+	@AfterEach
 	public void teardown() {
 		Shell shell = fViewer.getControl().getShell();
 
