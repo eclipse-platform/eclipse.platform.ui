@@ -14,9 +14,9 @@
 package org.eclipse.ui.tests.dynamicplugins;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
@@ -31,15 +31,15 @@ import org.eclipse.ui.internal.intro.IntroDescriptor;
 import org.eclipse.ui.internal.registry.IWorkbenchRegistryConstants;
 import org.eclipse.ui.intro.IIntroPart;
 import org.eclipse.ui.tests.leaks.LeakTests;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.1
  */
-@Ignore("Bug 405296")
+@Disabled("Bug 405296")
 public class IntroTests extends DynamicTestCase {
 
 	private static final String PRODUCT_ID = "org.eclipse.ui.tests.someProduct";
@@ -109,13 +109,13 @@ public class IntroTests extends DynamicTestCase {
 		return "data/org.eclipse.newIntro1";
 	}
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		oldDesc = Workbench.getInstance().getIntroDescriptor();
 		window = openTestWindow();
 	}
 
-	@After
+	@AfterEach
 	public final void restoreIntroDescriptor() throws Exception {
 		Workbench.getInstance().setIntroDescriptor(oldDesc);
 	}

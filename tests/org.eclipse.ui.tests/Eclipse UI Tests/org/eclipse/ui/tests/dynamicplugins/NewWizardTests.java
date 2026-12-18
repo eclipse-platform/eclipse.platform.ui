@@ -13,25 +13,34 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dynamicplugins;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.eclipse.core.runtime.InvalidRegistryObjectException;
 import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.registry.IWorkbenchRegistryConstants;
 import org.eclipse.ui.wizards.IWizardDescriptor;
 import org.eclipse.ui.wizards.IWizardRegistry;
-import org.junit.Test;
+import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 
 /**
  * @since 3.1
  */
+@TestMethodOrder(OrderAnnotation.class)
 public class NewWizardTests extends DynamicTestCase {
 
 	private static final String WIZARD_ID = "org.eclipse.newNewWizard1.newNewWizard1";
 
+	/**
+	 * Has to run before {@link #testClass()}: the wizard registry keeps a stale
+	 * entry once the bundle has been removed, and this test expects none.
+	 */
 	@Test
+	@Order(1)
 	public void testNewWizardProperties() {
 		IWizardRegistry registry = WorkbenchPlugin.getDefault().getNewWizardRegistry();
 		assertNull(registry.findWizard(WIZARD_ID));

@@ -13,14 +13,14 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dynamicplugins;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.ui.internal.ide.IDEWorkbenchPlugin;
 import org.eclipse.ui.views.markers.internal.MarkerGroup;
 import org.eclipse.ui.views.markers.internal.MarkerSupportRegistry;
 import org.eclipse.ui.views.markers.internal.ProblemFilter;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test the loading and unloading of the marker support components.

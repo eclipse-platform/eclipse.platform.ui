@@ -13,9 +13,9 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dynamicplugins;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
@@ -25,9 +25,9 @@ import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.dynamichelpers.ExtensionTracker;
 import org.eclipse.core.runtime.dynamichelpers.IExtensionTracker;
 import org.eclipse.ui.tests.leaks.LeakTests;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.1
@@ -38,7 +38,7 @@ public class DynamicSupportTests {
 	private IExtension e1, e2;
 	private Object o1, o2;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		tracker = new ExtensionTracker();
 		IExtension [] elements = Platform.getExtensionRegistry().getExtensionPoint("org.eclipse.ui.views").getExtensions();
@@ -51,7 +51,7 @@ public class DynamicSupportTests {
 		o2 = new WeakReference<>(o1);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		((ExtensionTracker)tracker).close();
 	}
