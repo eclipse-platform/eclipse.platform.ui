@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dynamicplugins;
 
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.eclipse.core.commands.Command;
 import org.eclipse.core.commands.ExecutionEvent;
@@ -21,8 +21,8 @@ import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.commands.NotHandledException;
 import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.internal.registry.IWorkbenchRegistryConstants;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests whether the "org.eclipse.ui.handlers" extension point can be added and
@@ -30,7 +30,7 @@ import org.junit.Test;
  *
  * @since 3.1.1
  */
-@Ignore("Bug 405296")
+@Disabled("Bug 405296")
 public final class HandlersExtensionDynamicTest extends DynamicTestCase {
 
 

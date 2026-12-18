@@ -13,13 +13,13 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dynamicplugins;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.eclipse.ui.internal.registry.IWorkbenchRegistryConstants;
 import org.eclipse.ui.internal.registry.KeywordRegistry;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.1

@@ -14,11 +14,11 @@
 package org.eclipse.ui.tests.dynamicplugins;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
 import java.lang.ref.ReferenceQueue;
@@ -38,10 +38,10 @@ import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.registry.IWorkbenchRegistryConstants;
 import org.eclipse.ui.tests.leaks.LeakTests;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TestName;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 
 /**
  * @since 3.1
@@ -50,8 +50,12 @@ public class EditorTests extends DynamicTestCase {
 
 	private static final String EDITOR_ID = "org.eclipse.newEditor1.newEditor1";
 
-	@Rule
-	public final TestName testName = new TestName();
+	private String testName;
+
+	@BeforeEach
+	public void storeTestName(TestInfo testInfo) {
+		testName = testInfo.getTestMethod().orElseThrow().getName();
+	}
 
 	@Override
 	protected String getExtensionId() {
@@ -69,7 +73,7 @@ public class EditorTests extends DynamicTestCase {
 	}
 
 	@Test
-	@Ignore("Bug 405296")
+	@Disabled("Bug 405296")
 	public void testEditorClosure() throws CoreException, IllegalArgumentException, InterruptedException {
 		IWorkbenchWindow window = openTestWindow(IDE.RESOURCE_PERSPECTIVE_ID);
 		IFile file = getFile();
@@ -122,7 +126,7 @@ public class EditorTests extends DynamicTestCase {
 
 	private IFile getFile(String fileName) throws CoreException {
 		IWorkspace workspace = ResourcesPlugin.getWorkspace();
-		IProject testProject = workspace.getRoot().getProject(testName.getMethodName());
+		IProject testProject = workspace.getRoot().getProject(testName);
 		testProject.create(null);
 		testProject.open(null);
 

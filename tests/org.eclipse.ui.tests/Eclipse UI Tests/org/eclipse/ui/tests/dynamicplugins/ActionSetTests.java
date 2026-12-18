@@ -14,11 +14,11 @@
 package org.eclipse.ui.tests.dynamicplugins;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
@@ -37,13 +37,13 @@ import org.eclipse.ui.internal.WorkbenchWindow;
 import org.eclipse.ui.internal.registry.ActionSetRegistry;
 import org.eclipse.ui.internal.registry.IWorkbenchRegistryConstants;
 import org.eclipse.ui.tests.leaks.LeakTests;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests to ensure the addition of new action sets with dynamic plug-ins.
  */
-@Ignore("Bug 405296")
+@Disabled("Bug 405296")
 public class ActionSetTests extends DynamicTestCase {
 
 	private static final String ACTION_SET_ID = "org.eclipse.newActionSet1.newActionSet1";
@@ -58,8 +58,8 @@ public class ActionSetTests extends DynamicTestCase {
 		assertNull(window.getActionBars().getMenuManager().findUsingPath("menu1"));
 		assertNull(getActionSetRegistry().findActionSet(ACTION_SET_ID));
 		findInPresentation(window, action, found);
-		assertFalse("Action set found", found[0]);
-		assertNull("Action found", action[0]);
+		assertFalse(found[0], "Action set found");
+		assertNull(action[0], "Action found");
 
 		action[0] = null;
 		found[0] = false;
@@ -68,8 +68,8 @@ public class ActionSetTests extends DynamicTestCase {
 		assertNotNull(window.getActionBars().getMenuManager().findUsingPath("menu1"));
 		assertNotNull(getActionSetRegistry().findActionSet(ACTION_SET_ID));
 		findInPresentation(window, action, found);
-		assertTrue("Action set not found", found[0]);
-		assertNotNull("Action not found", action[0]);
+		assertTrue(found[0], "Action set not found");
+		assertNotNull(action[0], "Action not found");
 
 		ReferenceQueue<WWinPluginAction> queue = new ReferenceQueue<>();
 		WeakReference<WWinPluginAction> ref = new WeakReference<>(action[0], queue);
@@ -82,8 +82,8 @@ public class ActionSetTests extends DynamicTestCase {
 		assertNull(getActionSetRegistry().findActionSet(ACTION_SET_ID));
 		LeakTests.checkRef(queue, ref);
 		findInPresentation(window, action, found);
-		assertFalse("Action set found", found[0]);
-		assertNull("Action found", action[0]);
+		assertFalse(found[0], "Action set found");
+		assertNull(action[0], "Action found");
 
 	}
 

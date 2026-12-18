@@ -13,9 +13,9 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dynamicplugins;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.swt.graphics.Image;
@@ -23,8 +23,8 @@ import org.eclipse.ui.activities.IActivity;
 import org.eclipse.ui.activities.ICategory;
 import org.eclipse.ui.internal.registry.IWorkbenchRegistryConstants;
 import org.eclipse.ui.tests.harness.util.ImageTests;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 public class ActivitySupportTests extends DynamicTestCase {
 
@@ -44,7 +44,7 @@ public class ActivitySupportTests extends DynamicTestCase {
 	}
 
 	@Test
-	@Ignore("Bug 405296")
+	@Disabled("Bug 405296")
 	public void testActivityImages() {
 		IActivity baselineActivity = getWorkbench().getActivitySupport()
 				.getActivityManager().getActivity("someBogusActivityId");
