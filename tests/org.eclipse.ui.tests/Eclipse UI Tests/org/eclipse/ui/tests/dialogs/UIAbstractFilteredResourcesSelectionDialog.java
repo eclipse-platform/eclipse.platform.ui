@@ -28,8 +28,8 @@ import org.eclipse.ui.IMemento;
 import org.eclipse.ui.XMLMemento;
 import org.eclipse.ui.internal.ide.IDEWorkbenchPlugin;
 import org.eclipse.ui.internal.ide.model.ResourceFactory;
-import org.junit.After;
-import org.junit.Before;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 
 /**
  * @since 3.3
@@ -106,7 +106,7 @@ public class UIAbstractFilteredResourcesSelectionDialog {
 		return NONHISTORY_FILES;
 	}
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		initializeProject();
 
@@ -141,7 +141,7 @@ public class UIAbstractFilteredResourcesSelectionDialog {
 		settings.put(HISTORY_SETTINGS, writer.getBuffer().toString());
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		finalizeProject();
 	}

@@ -22,7 +22,7 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.internal.WorkbenchMessages;
 import org.eclipse.ui.tests.harness.util.DialogCheck;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class TextMessageDialogsAuto {
 

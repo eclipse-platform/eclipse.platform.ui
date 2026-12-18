@@ -18,7 +18,7 @@ package org.eclipse.ui.tests.dialogs;
 import java.util.regex.Pattern;
 
 import org.eclipse.ui.dialogs.SearchPattern;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests of the SearchPattern's match functionality.

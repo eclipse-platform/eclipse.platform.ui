@@ -25,7 +25,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.internal.WorkbenchMessages;
 import org.eclipse.ui.internal.views.navigator.ResourceNavigatorMessages;
 import org.eclipse.ui.tests.harness.util.DialogCheck;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class UIMessageDialogsAuto {
 	private static final String DUMMY_RESOURCE = "Dummy.resource";
