@@ -14,7 +14,7 @@
 
 package org.eclipse.ui.tests.decorators;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.2

@@ -14,8 +14,8 @@
 
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,9 +25,9 @@ import org.eclipse.core.resources.IWorkspaceRoot;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.ui.internal.ide.registry.MarkerHelpRegistry;
 import org.eclipse.ui.internal.ide.registry.MarkerHelpRegistryReader;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * The test class for {@link MarkerHelpRegistry}.
@@ -43,7 +43,7 @@ public class MarkerHelpRegistryTest {
 	private IMarker markerNoHelp;
 	private IMarker markerWhichMayHaveHelp;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		IWorkspaceRoot wsRoot = ResourcesPlugin.getWorkspace().getRoot();
 
@@ -63,7 +63,7 @@ public class MarkerHelpRegistryTest {
 		TestMarkerHelpContextProvider.init();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		markerWithHelp.delete();
 		markerNoHelp.delete();
@@ -83,20 +83,20 @@ public class MarkerHelpRegistryTest {
 		List<IMarker> expectedParamsHasHc = new ArrayList<>();
 		List<IMarker> expectedParamsGetHc = new ArrayList<>();
 
-		assertEquals("Expected to get help", HELP_CONTEXT_STRING, markerHelpRegistry.getHelp(markerWithHelp));
+		assertEquals(HELP_CONTEXT_STRING, markerHelpRegistry.getHelp(markerWithHelp), "Expected to get help");
 		expectedParamsHasHc.add(markerWithHelp);
 		expectedParamsGetHc.add(markerWithHelp);
 
-		assertNull("Expected to get no help", markerHelpRegistry.getHelp(markerNoHelp));
+		assertNull(markerHelpRegistry.getHelp(markerNoHelp), "Expected to get no help");
 		expectedParamsHasHc.add(markerNoHelp);
 
-		assertNull("Expected to get no help", markerHelpRegistry.getHelp(markerWhichMayHaveHelp));
+		assertNull(markerHelpRegistry.getHelp(markerWhichMayHaveHelp), "Expected to get no help");
 		expectedParamsHasHc.add(markerWhichMayHaveHelp);
 		expectedParamsGetHc.add(markerWhichMayHaveHelp);
 
-		assertEquals("Unexpected params for hasHelpContextForMarker", expectedParamsHasHc,
-				TestMarkerHelpContextProvider.getParamsHasHc());
-		assertEquals("Unexpected params for getHelpContextForMarker", expectedParamsGetHc,
-				TestMarkerHelpContextProvider.getParamsGetHc());
+		assertEquals(expectedParamsHasHc, TestMarkerHelpContextProvider.getParamsHasHc(),
+				"Unexpected params for hasHelpContextForMarker");
+		assertEquals(expectedParamsGetHc, TestMarkerHelpContextProvider.getParamsGetHc(),
+				"Unexpected params for getHelpContextForMarker");
 	}
 }

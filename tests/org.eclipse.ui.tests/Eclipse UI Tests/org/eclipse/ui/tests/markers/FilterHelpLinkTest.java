@@ -12,8 +12,8 @@
 
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -30,13 +30,13 @@ import org.eclipse.ui.internal.views.markers.FiltersConfigurationDialog;
 import org.eclipse.ui.internal.views.markers.MarkerContentGenerator;
 import org.eclipse.ui.tests.FilterHelpTestView;
 import org.eclipse.ui.views.markers.MarkerSupportView;
-import org.junit.After;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 public class FilterHelpLinkTest {
 	FiltersConfigurationDialog dialog;
 
-	@After
+	@AfterEach
 	public void cleanup() {
 		if (dialog != null) {
 			dialog.close();
@@ -49,8 +49,8 @@ public class FilterHelpLinkTest {
 				.getActivePage().showView(FilterHelpTestView.ID);
 
 		openFiltersDialog(view);
-		assertFalse(JFaceResources.getString("helpToolTip"),
-				isHelpAvailable(view.getButtonBar(), JFaceResources.getString("helpToolTip")));
+		assertFalse(isHelpAvailable(view.getButtonBar(), JFaceResources.getString("helpToolTip")),
+				JFaceResources.getString("helpToolTip"));
 	}
 
 	@Test
@@ -61,8 +61,8 @@ public class FilterHelpLinkTest {
 
 		openFiltersDialog(view);
 
-		assertTrue(JFaceResources.getString("helpToolTip"),
-				isHelpAvailable(view.getButtonBar(), JFaceResources.getString("helpToolTip")));
+		assertTrue(isHelpAvailable(view.getButtonBar(), JFaceResources.getString("helpToolTip")),
+				JFaceResources.getString("helpToolTip"));
 		FilterHelpTestView.setShowHelp(false);
 	}
 

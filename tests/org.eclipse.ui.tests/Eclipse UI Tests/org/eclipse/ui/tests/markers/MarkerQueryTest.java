@@ -14,16 +14,16 @@
 
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IWorkspaceRoot;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.ui.internal.ide.registry.MarkerQuery;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * The test class for {@link MarkerQuery}.
@@ -33,7 +33,7 @@ public class MarkerQueryTest {
 	private IMarker marker;
 	private IMarker child_marker;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		IWorkspaceRoot wsRoot = ResourcesPlugin.getWorkspace().getRoot();
 
@@ -41,7 +41,7 @@ public class MarkerQueryTest {
 		child_marker = wsRoot.createMarker("org.eclipse.ui.tests.testmarker_child");
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		marker.delete();
 		child_marker.delete();
@@ -56,15 +56,15 @@ public class MarkerQueryTest {
 		MarkerQuery queryWithMatchChildren = new MarkerQuery("org.eclipse.ui.tests.testmarker", new String[0], true);
 		MarkerQuery queryNoMatchChildren = new MarkerQuery("org.eclipse.ui.tests.testmarker", new String[0], false);
 
-		assertNotNull("Query with match children was not successfull for equal type.",
-				queryWithMatchChildren.performQuery(marker));
-		assertNotNull("Query with match children was not successfull for child type.",
-				queryWithMatchChildren.performQuery(child_marker));
+		assertNotNull(queryWithMatchChildren.performQuery(marker),
+				"Query with match children was not successfull for equal type.");
+		assertNotNull(queryWithMatchChildren.performQuery(child_marker),
+				"Query with match children was not successfull for child type.");
 
-		assertNotNull("Query without match children was not successfull for equal type.",
-				queryNoMatchChildren.performQuery(marker));
-		assertNull("Query without match children was falsly successfull for child type.",
-				queryNoMatchChildren.performQuery(child_marker));
+		assertNotNull(queryNoMatchChildren.performQuery(marker),
+				"Query without match children was not successfull for equal type.");
+		assertNull(queryNoMatchChildren.performQuery(child_marker),
+				"Query without match children was falsly successfull for child type.");
 	}
 
 }

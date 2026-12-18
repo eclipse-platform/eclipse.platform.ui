@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.decorators;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.jface.viewers.ILabelProviderListener;
 import org.eclipse.jface.viewers.LabelProviderChangedEvent;
@@ -21,9 +21,9 @@ import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.decorators.DecoratorDefinition;
 import org.eclipse.ui.internal.decorators.DecoratorManager;
 import org.eclipse.ui.tests.navigator.AbstractNavigatorTest;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @version 1.0
@@ -35,7 +35,7 @@ public class DecoratorTestCase extends AbstractNavigatorTest implements
 
 	private boolean updated = false;
 
-	@Before
+	@BeforeEach
 	public final void setUpHierarchy() throws Exception {
 		createTestFile();
 		showNav();
@@ -59,7 +59,7 @@ public class DecoratorTestCase extends AbstractNavigatorTest implements
 	/**
 	 * Remove the listener.
 	 */
-	@After
+	@AfterEach
 	public void removeListener() throws Exception {
 		getDecoratorManager().removeListener(this);
 	}
@@ -96,7 +96,7 @@ public class DecoratorTestCase extends AbstractNavigatorTest implements
 		definition.setEnabled(true);
 		getDecoratorManager().updateForEnablementChange();
 
-		assertTrue("Got an update", updated);
+		assertTrue(updated, "Got an update");
 		updated = false;
 
 	}

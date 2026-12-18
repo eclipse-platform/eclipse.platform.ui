@@ -14,23 +14,23 @@
 
 package org.eclipse.ui.tests.propertyPages;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
 
 import org.eclipse.ui.internal.dialogs.PropertyPageContributorManager;
 import org.eclipse.ui.internal.dialogs.RegistryPageContributor;
 import org.eclipse.ui.tests.navigator.AbstractNavigatorTest;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.2
  */
 public class PropertyPageEnablementTest extends AbstractNavigatorTest {
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		createTestFile();
 	}
@@ -43,9 +43,9 @@ public class PropertyPageEnablementTest extends AbstractNavigatorTest {
 
 		Collection<RegistryPageContributor> contributors = PropertyPageContributorManager.getManager()
 				.getApplicableContributors(testFile);
-		assertFalse("Has no file pages", contributors.isEmpty());
-		assertTrue("And property page for file not found",
-				contributors.stream().anyMatch(element -> element.getPageId().equals("org.eclipse.ui.tests.and")));
+		assertFalse(contributors.isEmpty(), "Has no file pages");
+		assertTrue(contributors.stream().anyMatch(element -> element.getPageId().equals("org.eclipse.ui.tests.and")),
+				"And property page for file not found");
 	}
 
 	/**
@@ -58,27 +58,27 @@ public class PropertyPageEnablementTest extends AbstractNavigatorTest {
 		boolean found = false;
 		Collection<RegistryPageContributor> contributors = PropertyPageContributorManager.getManager()
 				.getApplicableContributors(testFile);
-		assertFalse("Has no file pages", contributors.isEmpty());
+		assertFalse(contributors.isEmpty(), "Has no file pages");
 		for (RegistryPageContributor element : contributors) {
 			if (element.getPageId().equals("org.eclipse.ui.tests.or")) {
 				found = true;
 			}
 		}
-		assertTrue("OR property page for file not found", found);
+		assertTrue(found, "OR property page for file not found");
 
 		found = false;
 		contributors = PropertyPageContributorManager.getManager().getApplicableContributors(testFolder);
-		assertFalse("Has no folder pages", contributors.isEmpty());
+		assertFalse(contributors.isEmpty(), "Has no folder pages");
 		for (RegistryPageContributor element : contributors) {
 			if (element.getPageId().equals("org.eclipse.ui.tests.or")) {
 				found = true;
 			}
 		}
-		assertTrue("OR property page for file not found", found);
+		assertTrue(found, "OR property page for file not found");
 
 		contributors = PropertyPageContributorManager.getManager().getApplicableContributors(testProject);
 		for (RegistryPageContributor element : contributors) {
-			assertFalse("Matching project for OR", element.getPageId().equals("org.eclipse.ui.tests.or"));
+			assertFalse(element.getPageId().equals("org.eclipse.ui.tests.or"), "Matching project for OR");
 		}
 
 	}
@@ -93,25 +93,25 @@ public class PropertyPageEnablementTest extends AbstractNavigatorTest {
 				.getApplicableContributors(testFile);
 		for (RegistryPageContributor registryPageContributor : contributors) {
 			RegistryPageContributor element = registryPageContributor;
-			assertFalse("Matching file for instanceof", element.getPageId().equals("org.eclipse.ui.tests.instanceof"));
+			assertFalse(element.getPageId().equals("org.eclipse.ui.tests.instanceof"), "Matching file for instanceof");
 		}
 
 		contributors = PropertyPageContributorManager.getManager().getApplicableContributors(testFolder);
 		for (RegistryPageContributor element : contributors) {
-			assertFalse("Matching folder for instanceof",
-					element.getPageId().equals("org.eclipse.ui.tests.instanceof"));
+			assertFalse(element.getPageId().equals("org.eclipse.ui.tests.instanceof"),
+					"Matching folder for instanceof");
 
 		}
 
 		boolean found = false;
 		contributors = PropertyPageContributorManager.getManager().getApplicableContributors(testProject);
-		assertFalse("Has no project pages", contributors.isEmpty());
+		assertFalse(contributors.isEmpty(), "Has no project pages");
 		for (RegistryPageContributor element : contributors) {
 			if (element.getPageId().equals("org.eclipse.ui.tests.instanceof")) {
 				found = true;
 			}
 		}
-		assertTrue("instanceof property page for project not found", found);
+		assertTrue(found, "instanceof property page for project not found");
 
 	}
 

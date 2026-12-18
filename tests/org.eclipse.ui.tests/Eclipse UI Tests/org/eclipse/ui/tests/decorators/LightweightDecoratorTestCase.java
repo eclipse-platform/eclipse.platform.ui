@@ -14,9 +14,9 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.decorators;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * @version 1.0
@@ -38,7 +38,7 @@ public class LightweightDecoratorTestCase extends DecoratorEnablementTestCase {
 		definition.setEnabled(true);
 		getDecoratorManager().updateForEnablementChange();
 
-		assertTrue("Got an update", updated);
+		assertTrue(updated, "Got an update");
 		updated = false;
 
 	}

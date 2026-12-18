@@ -12,9 +12,9 @@
 
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -38,7 +38,7 @@ import org.eclipse.ui.views.markers.internal.MarkerGroup;
 import org.eclipse.ui.views.markers.internal.MarkerMessages;
 import org.eclipse.ui.views.markers.internal.MarkerSupportRegistry;
 import org.eclipse.ui.views.markers.internal.MarkerType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class MarkerSupportViewTest {
 
@@ -145,43 +145,42 @@ public class MarkerSupportViewTest {
 		String fieldName1 = "Problem Key";
 		String fieldName2 = "Problem Key V2";
 
-		assertTrue(
+		assertTrue(allFieldNames.contains(fieldName1),
 				"Expected loading marker field '" + fieldName1
-						+ "' from marker content generator extensions, but got only " + allFieldNames,
-				allFieldNames.contains(fieldName1));
-		assertTrue(
+						+ "' from marker content generator extensions, but got only " + allFieldNames);
+		assertTrue(allFieldNames.contains(fieldName2),
 				"Expected recursively loading marker field '" + fieldName2
-						+ "' from marker content generator extensions, but got only " + allFieldNames,
-				allFieldNames.contains(fieldName2));
+						+ "' from marker content generator extensions, but got only " + allFieldNames);
 
 		MarkerField[] initiallyVisibleFields = descriptor.getInitialVisible();
 		List<String> initiallyVisibleFieldNames = mapToNames(initiallyVisibleFields);
 
-		assertTrue("Expected marker field '" + fieldName1
+		assertTrue(initiallyVisibleFieldNames.contains(fieldName1),
+				"Expected marker field '" + fieldName1
 				+ "' from marker content generator extension being visible according to 'visible' attribute in the extension,"
-				+ " but only the following marker fields are visible " + initiallyVisibleFieldNames,
-				initiallyVisibleFieldNames.contains(fieldName1));
-		assertFalse("Expected marker field '" + fieldName2
+				+ " but only the following marker fields are visible " + initiallyVisibleFieldNames);
+		assertFalse(initiallyVisibleFieldNames.contains(fieldName2),
+				"Expected marker field '" + fieldName2
 				+ "' from marker content generator extension being not visible according to 'visible' attribute in the extension,"
-				+ " but the following marker fields are visible " + initiallyVisibleFieldNames,
-				initiallyVisibleFieldNames.contains(fieldName2));
+				+ " but the following marker fields are visible " + initiallyVisibleFieldNames);
 
 		String markerTypeId = "org.eclipse.ui.tests.markers.artificial.problem";
 		MarkerType markerTypeFromExtension = descriptor.getType(markerTypeId);
 		List<String> markerTypeIds = descriptor.getMarkerTypes().stream().map(MarkerType::getId).toList();
 
-		assertNotNull("Marker type with id '" + markerTypeId + "' not loaded from marker content generator extension.",
-				markerTypeFromExtension);
-		assertTrue("Expected marker type id '" + markerTypeId + "' being in marker types list, but we have only "
-				+ markerTypeIds, markerTypeIds.contains(markerTypeId));
+		assertNotNull(markerTypeFromExtension,
+				"Marker type with id '" + markerTypeId + "' not loaded from marker content generator extension.");
+		assertTrue(markerTypeIds.contains(markerTypeId),
+				"Expected marker type id '" + markerTypeId + "' being in marker types list, but we have only "
+				+ markerTypeIds);
 
 		Collection<MarkerGroup> groups = descriptor.getMarkerGroups();
 		List<String> groupIds = groups.stream().map(MarkerGroup::getId).toList();
 		String groupId = "org.eclipse.ui.tests.test.extended";
 
-		assertTrue("Expected loading group id '" + groupId
-				+ "' from marker content generator extension, but got only the following group ids: " + groupIds,
-				groupIds.contains(groupId));
+		assertTrue(groupIds.contains(groupId),
+				"Expected loading group id '" + groupId
+				+ "' from marker content generator extension, but got only the following group ids: " + groupIds);
 	}
 
 	private List<String> mapToNames(MarkerField[] markerFields) {

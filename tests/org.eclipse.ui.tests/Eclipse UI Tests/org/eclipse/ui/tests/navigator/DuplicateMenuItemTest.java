@@ -22,9 +22,9 @@ import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.ui.internal.WorkbenchWindow;
 import org.eclipse.ui.part.ISetSelectionTarget;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * The DuplicateMenuItemTest is a class for testing the popups
@@ -51,8 +51,8 @@ public class DuplicateMenuItemTest extends AbstractNavigatorTest {
 		for (MenuItem item : items) {
 			String label = item.getText();
 			System.out.println(label);
-			Assert.assertTrue("Duplicate menu entry in: " + menuName + " "
-					+ label, !labels.contains(label));
+			Assertions.assertTrue(!labels.contains(label), "Duplicate menu entry in: " + menuName + " "
+					+ label);
 			if (item.getMenu() != null) {
 				checkMenu(item.getMenu(), label);
 			}
@@ -73,7 +73,7 @@ public class DuplicateMenuItemTest extends AbstractNavigatorTest {
 		checkWorkbenchMenu();
 	}
 
-	@Before
+	@BeforeEach
 	public final void setUpHierarchy() throws Exception {
 		createTestFile();
 		showNav();

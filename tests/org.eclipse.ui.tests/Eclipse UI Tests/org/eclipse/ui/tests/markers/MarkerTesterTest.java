@@ -14,7 +14,7 @@
 
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,16 +27,16 @@ import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class MarkerTesterTest {
 
 	private static final String MARKER_NAMESPACE = "org.eclipse.ui.ide.marker";
 	private IProject project;
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		project = ResourcesPlugin.getWorkspace().getRoot().getProject("tests");
 		if (!project.exists()) {
@@ -48,7 +48,7 @@ public class MarkerTesterTest {
 		}
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		if (project.exists()) {
 			project.delete(true, null);

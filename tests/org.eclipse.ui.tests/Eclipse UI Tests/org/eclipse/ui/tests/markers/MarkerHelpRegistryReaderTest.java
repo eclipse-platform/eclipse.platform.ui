@@ -22,7 +22,7 @@ import static org.mockito.Mockito.verify;
 import org.eclipse.ui.internal.ide.registry.MarkerHelpRegistry;
 import org.eclipse.ui.internal.ide.registry.MarkerHelpRegistryReader;
 import org.eclipse.ui.internal.ide.registry.MarkerQuery;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * The test class for {@link MarkerHelpRegistryReader}.

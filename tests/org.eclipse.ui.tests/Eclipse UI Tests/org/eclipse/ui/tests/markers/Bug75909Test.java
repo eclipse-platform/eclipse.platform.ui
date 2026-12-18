@@ -14,9 +14,9 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -32,8 +32,8 @@ import org.eclipse.ui.IMemento;
 import org.eclipse.ui.tests.internal.TestMemento;
 import org.eclipse.ui.views.markers.internal.MarkerType;
 import org.eclipse.ui.views.markers.internal.ProblemFilter;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * Testing for https://bugs.eclipse.org/bugs/show_bug.cgi?id=75909 .
@@ -46,7 +46,7 @@ import org.junit.Test;
  *
  * @since 3.1
  */
-@Ignore
+@Disabled
 public class Bug75909Test {
 
 	private static final int OLD_SETTINGS_SELECTED = 4;
@@ -74,8 +74,7 @@ public class Bug75909Test {
 		int num_types = allTypes.size();
 
 		// there are more than 4 marker types in the default env.
-		assertTrue("There should be more than 4 types in the system",
-				num_types > 4);
+		assertTrue(num_types > 4, "There should be more than 4 types in the system");
 
 		// after a reset, the number of selected types should
 		// equal the total number of types.

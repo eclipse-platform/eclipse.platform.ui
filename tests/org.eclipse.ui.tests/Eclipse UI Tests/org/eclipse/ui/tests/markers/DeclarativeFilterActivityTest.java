@@ -13,9 +13,9 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -23,7 +23,7 @@ import java.util.Set;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.activities.IActivity;
 import org.eclipse.ui.views.markers.internal.ProblemFilter;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * The DeclarativeProblemTest is a test of the declarative filters.
@@ -56,10 +56,10 @@ public class DeclarativeFilterActivityTest extends DeclarativeFilterTest {
 		for (String allFilterName : allFilterNames) {
 			ProblemFilter filter = getFilter(allFilterName);
 			if(filteredOut) {
-				assertNull("Should filter out " + allFilterName ,filter);
+				assertNull(filter, "Should filter out " + allFilterName);
 			} else{
-			assertNotNull("No filter for " + allFilterName ,filter);
-			assertTrue(allFilterName + failureMessage, filter.isFilteredOutByActivity() == filteredOut);
+			assertNotNull(filter, "No filter for " + allFilterName);
+			assertTrue(filter.isFilteredOutByActivity() == filteredOut, allFilterName + failureMessage);
 			}
 		}
 
