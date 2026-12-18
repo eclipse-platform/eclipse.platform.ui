@@ -13,13 +13,13 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.encoding;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.Charset;
 import java.util.List;
 
 import org.eclipse.ui.WorkbenchEncoding;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * The EncodingTestCase is the suite that tests the 3.1
@@ -36,7 +36,7 @@ public class EncodingTestCase {
 		List<String> encodings = WorkbenchEncoding.getDefinedEncodings();
 
 		for (String encoding : encodings) {
-			assertTrue("Unsupported charset " + encoding, Charset.isSupported(encoding));
+			assertTrue(Charset.isSupported(encoding), "Unsupported charset " + encoding);
 		}
 	}
 }

@@ -16,13 +16,13 @@
 package org.eclipse.ui.tests.statushandlers;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicReference;
@@ -70,9 +70,9 @@ import org.eclipse.ui.statushandlers.StatusManager.INotificationListener;
 import org.eclipse.ui.statushandlers.WorkbenchErrorHandler;
 import org.eclipse.ui.statushandlers.WorkbenchStatusDialogManager;
 import org.eclipse.ui.tests.concurrency.FreezeMonitor;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class StatusDialogManagerTest {
 
@@ -90,7 +90,7 @@ public class StatusDialogManagerTest {
 	private boolean automatedMode;
 	WorkbenchStatusDialogManager wsdm;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		automatedMode = ErrorDialog.AUTOMATED_MODE;
 		wsdm = new WorkbenchStatusDialogManager(null);
@@ -268,13 +268,10 @@ public class StatusDialogManagerTest {
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2), true);
 
-		assertFalse(
-				"Label provider should not be disposed during modality switch.",
-				disposed[0]);
+		assertFalse(disposed[0], "Label provider should not be disposed during modality switch.");
 
 		selectWidget(StatusDialogUtil.getOkButton());
-		assertTrue("Label should be disposed when the dialog is closed.",
-				disposed[0]);
+		assertTrue(disposed[0], "Label should be disposed when the dialog is closed.");
 	}
 
 	/**
@@ -622,7 +619,7 @@ public class StatusDialogManagerTest {
 			processEvents();
 			count++;
 		}
-		assertNotNull("Status shell was not shown!", StatusDialogUtil.getStatusShell());
+		assertNotNull(StatusDialogUtil.getStatusShell(), "Status shell was not shown!");
 	}
 
 	/**
@@ -707,23 +704,18 @@ public class StatusDialogManagerTest {
 			}
 		});
 		wsdm.addStatusAdapter(bomb, false);
-		assertTrue("Dialog should not display on failure",
-				StatusDialogUtil.getStatusShell() == null);
+		assertTrue(StatusDialogUtil.getStatusShell() == null, "Dialog should not display on failure");
 		wsdm.addStatusAdapter(createStatusAdapter("normal one"), false);
-		assertTrue("Dialog could not be initialized after failure",
-				StatusDialogUtil.getStatusShell() != null);
+		assertTrue(StatusDialogUtil.getStatusShell() != null, "Dialog could not be initialized after failure");
 	}
 
 	// checking if the statuses are correctly ignored.
 	@Test
 	public void testOKStatus1() {
 		wsdm.addStatusAdapter(new StatusAdapter(Status.OK_STATUS), false);
-		assertNull("Shell should not be created.", StatusDialogUtil
-				.getStatusShell());
+		assertNull(StatusDialogUtil.getStatusShell(), "Shell should not be created.");
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
-		assertEquals(
-				"Only one status should be visible (OK should be ignored)", 1,
-				wsdm.getStatusAdapters().size());
+		assertEquals(1, wsdm.getStatusAdapters().size(), "Only one status should be visible (OK should be ignored)");
 	}
 
 	@Test
@@ -778,12 +770,12 @@ public class StatusDialogManagerTest {
 		Point expected = getInitialLocation(shell);
 		Point actual = shell.getLocation();
 		int tolerance = 1;
-		assertTrue("Dialog is not centered correctly" //
+		assertTrue(Math.abs(expected.x - actual.x) <= tolerance && Math.abs(expected.y - actual.y) <= tolerance,
+				"Dialog is not centered correctly" //
 				+ " (expected location: " + expected + " ± " + tolerance //
 				+ ", actual location: " + actual //
 				+ ", dialog bounds: " + shell.getBounds() //
-				+ ", parent bounds: " + shell.getParent().getBounds() + ")",
-				Math.abs(expected.x - actual.x) <= tolerance && Math.abs(expected.y - actual.y) <= tolerance);
+				+ ", parent bounds: " + shell.getParent().getBounds() + ")");
 	}
 
 	//error link present
@@ -811,13 +803,10 @@ public class StatusDialogManagerTest {
 			// The getErrorLogLink() can't find the link widget...
 			return;
 		}
-		assertNotNull("Link to error log should be present", errorLogLink);
-		assertFalse("Link to error log should not be disposed",
-				errorLogLink.isDisposed());
-		assertTrue("Link to error log should be enabled",
-				errorLogLink.isEnabled());
-		assertTrue("Link to error log should be visible",
-				errorLogLink.isVisible());
+		assertNotNull(errorLogLink, "Link to error log should be present");
+		assertFalse(errorLogLink.isDisposed(), "Link to error log should not be disposed");
+		assertTrue(errorLogLink.isEnabled(), "Link to error log should be enabled");
+		assertTrue(errorLogLink.isVisible(), "Link to error log should be visible");
 	}
 
 	//error link hidden
@@ -839,7 +828,7 @@ public class StatusDialogManagerTest {
 		boolean status = StatusDialogUtil.getErrorLogLink() == null
 				|| StatusDialogUtil.getErrorLogLink().isDisposed()
 				|| !StatusDialogUtil.getErrorLogLink().isVisible();
-		assertTrue("Error log link should be null, disposed or invisible", status);
+		assertTrue(status, "Error log link should be null, disposed or invisible");
 	}
 
 	//two statuses, present
@@ -866,13 +855,10 @@ public class StatusDialogManagerTest {
 			// The getErrorLogLink() can't find the link widget...
 			return;
 		}
-		assertNotNull("Link to error log should be present", errorLogLink);
-		assertFalse("Link to error log should not be disposed",
-				errorLogLink.isDisposed());
-		assertTrue("Link to error log should be enabled",
-				errorLogLink.isEnabled());
-		assertTrue("Link to error log should be visible",
-				errorLogLink.isVisible());
+		assertNotNull(errorLogLink, "Link to error log should be present");
+		assertFalse(errorLogLink.isDisposed(), "Link to error log should not be disposed");
+		assertTrue(errorLogLink.isEnabled(), "Link to error log should be enabled");
+		assertTrue(errorLogLink.isVisible(), "Link to error log should be visible");
 	}
 
 	// two statuses, details, resize
@@ -880,10 +866,10 @@ public class StatusDialogManagerTest {
 	public void testBug288770_1(){
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2), false);
-		assertTrue("Details should be closed initially", StatusDialogUtil
+		assertTrue(StatusDialogUtil
 				.getDetailsButton().getText().equals(
-						IDialogConstants.SHOW_DETAILS_LABEL));
-		assertTrue("The list should be visible", StatusDialogUtil.getTable() != null);
+						IDialogConstants.SHOW_DETAILS_LABEL), "Details should be closed initially");
+		assertTrue(StatusDialogUtil.getTable() != null, "The list should be visible");
 		selectWidget(StatusDialogUtil.getDetailsButton());
 		int height = StatusDialogUtil.getTable().getSize().y;
 		// resize the dialog
@@ -892,20 +878,19 @@ public class StatusDialogManagerTest {
 		statusShell.setSize(shellSize.x, shellSize.y + 100);
 		statusShell.layout(true);
 		int newHeight = StatusDialogUtil.getTable().getSize().y;
-		assertEquals("All height should be consumed by details", height,
-				newHeight);
+		assertEquals(height, newHeight, "All height should be consumed by details");
 	}
 
 	// status, details, status, resize
 	@Test
 	public void testBug288770_2(){
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
-		assertTrue("Details should be closed initially", StatusDialogUtil
+		assertTrue(StatusDialogUtil
 				.getDetailsButton().getText().equals(
-						IDialogConstants.SHOW_DETAILS_LABEL));
+						IDialogConstants.SHOW_DETAILS_LABEL), "Details should be closed initially");
 		selectWidget(StatusDialogUtil.getDetailsButton());
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2), false);
-		assertTrue("The list should be visible", StatusDialogUtil.getTable() != null);
+		assertTrue(StatusDialogUtil.getTable() != null, "The list should be visible");
 		int height = StatusDialogUtil.getTable().getSize().y;
 		// resize the dialog
 		Shell statusShell = StatusDialogUtil.getStatusShell();
@@ -913,18 +898,17 @@ public class StatusDialogManagerTest {
 		statusShell.setSize(shellSize.x, shellSize.y + 100);
 		statusShell.layout(true);
 		int newHeight = StatusDialogUtil.getTable().getSize().y;
-		assertEquals("All height should be consumed by details", height,
-				newHeight);
+		assertEquals(height, newHeight, "All height should be consumed by details");
 	}
 
 	@Test
 	public void testBug288770_3(){
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
-		assertTrue("Details should be closed initially", StatusDialogUtil
+		assertTrue(StatusDialogUtil
 				.getDetailsButton().getText().equals(
-						IDialogConstants.SHOW_DETAILS_LABEL));
+						IDialogConstants.SHOW_DETAILS_LABEL), "Details should be closed initially");
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2), false);
-		assertTrue("The list should be visible", StatusDialogUtil.getTable() != null);
+		assertTrue(StatusDialogUtil.getTable() != null, "The list should be visible");
 		int height = StatusDialogUtil.getTable().getSize().y;
 		// resize the dialog
 		Shell statusShell = StatusDialogUtil.getStatusShell();
@@ -932,22 +916,22 @@ public class StatusDialogManagerTest {
 		statusShell.setSize(shellSize.x, shellSize.y + 100);
 		statusShell.layout(true);
 		int newHeight = StatusDialogUtil.getTable().getSize().y;
-		assertTrue("List should resize when details are closed", height < newHeight);
+		assertTrue(height < newHeight, "List should resize when details are closed");
 	}
 
 	@Test
 	public void testBug288770_4(){
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
-		assertTrue("Details should be closed initially", StatusDialogUtil
+		assertTrue(StatusDialogUtil
 				.getDetailsButton().getText().equals(
-						IDialogConstants.SHOW_DETAILS_LABEL));
+						IDialogConstants.SHOW_DETAILS_LABEL), "Details should be closed initially");
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2), false);
 		selectWidget(StatusDialogUtil.getDetailsButton());
 		selectWidget(StatusDialogUtil.getDetailsButton());
-		assertTrue("Details should be closed", StatusDialogUtil
+		assertTrue(StatusDialogUtil
 				.getDetailsButton().getText().equals(
-						IDialogConstants.SHOW_DETAILS_LABEL));
-		assertTrue("The list should be visible", StatusDialogUtil.getTable() != null);
+						IDialogConstants.SHOW_DETAILS_LABEL), "Details should be closed");
+		assertTrue(StatusDialogUtil.getTable() != null, "The list should be visible");
 		int height = StatusDialogUtil.getTable().getSize().y;
 		// resize the dialog
 		Shell statusShell = StatusDialogUtil.getStatusShell();
@@ -955,7 +939,7 @@ public class StatusDialogManagerTest {
 		statusShell.setSize(shellSize.x, shellSize.y + 100);
 		statusShell.layout(true);
 		int newHeight = StatusDialogUtil.getTable().getSize().y;
-		assertTrue("List should resize when details are closed", height < newHeight);
+		assertTrue(height < newHeight, "List should resize when details are closed");
 	}
 
 	@Test
@@ -994,7 +978,7 @@ public class StatusDialogManagerTest {
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
 		WorkbenchStatusDialogManagerImpl manager = (WorkbenchStatusDialogManagerImpl) wsdm
 				.getProperty(IStatusDialogConstants.MANAGER_IMPL);
-		assertNull("Tray should not be opened", manager.getDialog().getTray());
+		assertNull(manager.getDialog().getTray(), "Tray should not be opened");
 
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2,
 				new NullPointerException()), false);
@@ -1002,11 +986,11 @@ public class StatusDialogManagerTest {
 		Table table = StatusDialogUtil.getTable();
 		selectTable(table, 1);
 		processRemainingUiEvents();
-		assertNotNull("Tray should be opened", manager.getDialog().getTray());
+		assertNotNull(manager.getDialog().getTray(), "Tray should be opened");
 
 		selectTable(table, 0);
 		processRemainingUiEvents();
-		assertNull("Tray should not be opened", manager.getDialog().getTray());
+		assertNull(manager.getDialog().getTray(), "Tray should not be opened");
 	}
 
 	@Test
@@ -1016,7 +1000,7 @@ public class StatusDialogManagerTest {
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1, new NullPointerException()), false);
 		WorkbenchStatusDialogManagerImpl manager = (WorkbenchStatusDialogManagerImpl) wsdm
 				.getProperty(IStatusDialogConstants.MANAGER_IMPL);
-		assertNotNull("Tray should be opened", manager.getDialog().getTray());
+		assertNotNull(manager.getDialog().getTray(), "Tray should be opened");
 	}
 
 	/**
@@ -1037,15 +1021,15 @@ public class StatusDialogManagerTest {
 		selectWidget(StatusDialogUtil.getSupportLink());
 		WorkbenchStatusDialogManagerImpl manager = (WorkbenchStatusDialogManagerImpl) wsdm
 				.getProperty(IStatusDialogConstants.MANAGER_IMPL);
-		assertNotNull("Tray should be opened", manager.getDialog().getTray());
+		assertNotNull(manager.getDialog().getTray(), "Tray should be opened");
 
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2), true);
-		assertNotNull("Tray should be opened", manager.getDialog().getTray());
+		assertNotNull(manager.getDialog().getTray(), "Tray should be opened");
 
 		Table table = StatusDialogUtil.getTable();
 		selectTable(table, 1);
 		processRemainingUiEvents();
-		assertNull("Tray should not be opened", manager.getDialog().getTray());
+		assertNull(manager.getDialog().getTray(), "Tray should not be opened");
 		assertNull(StatusDialogUtil.getSupportLink());
 	}
 
@@ -1100,12 +1084,12 @@ public class StatusDialogManagerTest {
 		wsdm.setSupportAreaProvider(customProvider);
 		StatusAdapter sa = createStatusAdapter(MESSAGE_1);
 		wsdm.addStatusAdapter(sa, false);
-		assertTrue("Custom support area provider should be consulted", consulted[0]);
+		assertTrue(consulted[0], "Custom support area provider should be consulted");
 	}
 
 	@Test
 	public void testDeadlockFromBug501681() throws Exception {
-		assertNotNull("Test must run in UI thread", Display.getCurrent());
+		assertNotNull(Display.getCurrent(), "Test must run in UI thread");
 
 		final StatusAdapter statusAdapter = createStatusAdapter("Oops");
 		AtomicReference<StatusAdapter[]> reported = new AtomicReference<>();
@@ -1182,8 +1166,8 @@ public class StatusDialogManagerTest {
 			processEvents();
 			StatusManager.getManager().removeListener(listener);
 		}
-		assertFalse("Job should successfully finish", semaphore.hasQueuedThreads());
-		assertNotNull("Status adapter was not logged", reported.get());
+		assertFalse(semaphore.hasQueuedThreads(), "Job should successfully finish");
+		assertNotNull(reported.get(), "Status adapter was not logged");
 		assertSame(statusAdapter2, reported.get()[0]);
 	}
 
@@ -1382,7 +1366,7 @@ public class StatusDialogManagerTest {
 		return sa;
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		Shell shell = StatusDialogUtil.getStatusShell();
 		FreezeMonitor.done();

@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.ide.api;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.util.HashSet;
@@ -25,8 +25,8 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.tests.harness.FileSystemHelper;
 import org.eclipse.ui.IEditorDescriptor;
 import org.eclipse.ui.ide.IDE;
-import org.junit.After;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * More tests for the <code>IDE</code> API and behaviour.
@@ -34,7 +34,7 @@ import org.junit.Test;
 public class IDETest2 {
 	private final Set<IFileStore> storesToDelete = new HashSet<>();
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		storesToDelete.forEach(file -> {
 			try {

@@ -23,7 +23,7 @@ import org.eclipse.ui.internal.IWorkbenchHelpContextIds;
 import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.tests.dialogs.PreferenceDialogWrapper;
 import org.eclipse.ui.tests.harness.util.DialogCheck;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class UIComparePreferencesAuto {
 

@@ -15,7 +15,7 @@
  ******************************************************************************/
 package org.eclipse.ui.tests.fieldassist;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.eclipse.core.commands.AbstractHandler;
 import org.eclipse.core.commands.ExecutionEvent;
@@ -29,10 +29,10 @@ import org.eclipse.ui.IWorkbenchCommandConstants;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.handlers.IHandlerActivation;
 import org.eclipse.ui.handlers.IHandlerService;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
-@Ignore("bug 275393")
+@Disabled("bug 275393")
 public class TextContentAssistCommandAdapterTest extends
 		AbstractContentAssistCommandAdapterTest {
 
@@ -74,7 +74,7 @@ public class TextContentAssistCommandAdapterTest extends
 			executeContentAssistHandler();
 			assertTwoShellsUp();
 			// The handler registered by the command adapter should win over the test handler.
-			assertFalse("test handler should not have been activated", handlerInvocationIndicator[0]);
+			assertFalse(handlerInvocationIndicator[0], "test handler should not have been activated");
 		} finally {
 			service.deactivateHandler(handlerActivation);
 		}

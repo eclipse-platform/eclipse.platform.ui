@@ -15,12 +15,12 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.fieldassist;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.jface.fieldassist.FieldDecorationRegistry;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.ui.internal.ide.IDEInternalWorkbenchImages;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests the Operations Framework API.

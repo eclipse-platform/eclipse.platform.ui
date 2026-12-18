@@ -12,11 +12,11 @@
 
 package org.eclipse.ui.tests.e4;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Collections;
 import java.util.List;
@@ -50,8 +50,8 @@ import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.internal.CloseAllHandler;
 import org.eclipse.ui.internal.Workbench;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceReference;
@@ -71,7 +71,7 @@ public class CloseAllHandlerTest {
 	private static final String CLOSE_ALL_EDITORS_COMMAND_ID = "org.eclipse.ui.file.closeAll"; //$NON-NLS-1$
 	private static final String DUMMY_E4_PART_ID = "e4_dummy_part_editor"; //$NON-NLS-1$
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		application = getApplicationModel();
 		applicationContext = application.getContext();
@@ -118,7 +118,7 @@ public class CloseAllHandlerTest {
 
 		// scenario 1: open a compatibility layer editor
 		IWorkbenchWindow window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
-		assertNotNull("Active workbench window not found.", window);
+		assertNotNull(window, "Active workbench window not found.");
 
 		IFileEditorInput input = new DummyFileEditorInput();
 		window.getActivePage().openEditor(input, TEST_COMPATIBILITY_LAYER_EDITOR_ID);

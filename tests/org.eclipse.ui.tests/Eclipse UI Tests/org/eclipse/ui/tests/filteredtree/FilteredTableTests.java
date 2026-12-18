@@ -13,8 +13,8 @@
  ******************************************************************************/
 package org.eclipse.ui.tests.filteredtree;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.eclipse.core.runtime.jobs.IJobChangeEvent;
 import org.eclipse.core.runtime.jobs.Job;
@@ -31,15 +31,15 @@ import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class FilteredTableTests {
 	private final static int NUM_ITEMS = 8000;
 	private TestFilteredTable tableViewer;
 	private TestElement rootElement;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		rootElement = TestElement.createModel(1, NUM_ITEMS);
 	}

@@ -14,9 +14,9 @@
 
 package org.eclipse.ui.tests.statushandlers;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.runtime.Status;
 import org.eclipse.jface.resource.JFaceResources;
@@ -24,9 +24,9 @@ import org.eclipse.ui.internal.statushandlers.IStatusDialogConstants;
 import org.eclipse.ui.internal.statushandlers.WorkbenchStatusDialogManagerImpl;
 import org.eclipse.ui.progress.IProgressConstants;
 import org.eclipse.ui.statushandlers.StatusAdapter;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.5
@@ -35,12 +35,12 @@ public class WorkbenchStatusDialogManagerImplTest {
 
 	WorkbenchStatusDialogManagerImpl mgr;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		mgr = new WorkbenchStatusDialogManagerImpl(0xFFFFFF, null);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		if(mgr != null && mgr.getShell() != null){
 			mgr.getShell().dispose();

@@ -14,14 +14,14 @@
  ******************************************************************************/
 package org.eclipse.ui.tests.fieldassist;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.eclipse.jface.tests.fieldassist.AbstractFieldAssistWindow;
 import org.eclipse.swt.widgets.Combo;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
-@Ignore("bug 275393")
+@Disabled("bug 275393")
 public class ComboContentAssistCommandAdapterTest extends
 		AbstractContentAssistCommandAdapterTest {
 
