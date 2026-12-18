@@ -270,11 +270,13 @@ public class ProgressAnimationItem extends AnimationItem implements FinishedJobs
 	}
 
 	private void initButton(Image im, final String tt) {
-		boolean isLayoutRequired = isImageSizeChanged(im, toolButton.getImage());
+		boolean isLayoutRequired = !toolbar.getVisible() || isImageSizeChanged(im, toolButton.getImage());
 		toolButton.setImage(im);
 		toolButton.setToolTipText(tt);
 		toolbar.setVisible(true);
-		toolbar.getParent().layout(isLayoutRequired);
+		if (isLayoutRequired) {
+			toolbar.requestLayout();
+		}
 
 		if (currentAccessibleListener != null) {
 			toolbar.getAccessible().removeAccessibleListener(currentAccessibleListener);
