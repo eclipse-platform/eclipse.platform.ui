@@ -16,7 +16,7 @@ package org.eclipse.ui.tests.decorators;
 
 import org.eclipse.jface.viewers.IDecoration;
 import org.eclipse.ui.tests.menus.ObjectContributionClasses;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 
 /**
  * Decorator for testing adaptability. This class is used to test
@@ -46,7 +46,7 @@ public class TestAdaptableDecoratorContributor extends TestLightweightDecoratorC
 
 	@Override
 	public void decorate(Object element, IDecoration decoration) {
-		Assert.assertTrue(clazz.isInstance(element));
+		Assertions.assertTrue(clazz.isInstance(element));
 		decoration.addSuffix(suffix);
 	}
 }

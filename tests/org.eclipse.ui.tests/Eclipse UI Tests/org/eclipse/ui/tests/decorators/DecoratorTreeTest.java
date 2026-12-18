@@ -13,19 +13,19 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.decorators;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PartInitException;
-import org.junit.Ignore;
+import org.junit.jupiter.api.Disabled;
 
 /**
  * The DecoratorTreeTest tests the font and color support on
  * tree viewers.
  */
-@Ignore("Disabled due to timing issues")
+@Disabled("Disabled due to timing issues")
 public class DecoratorTreeTest extends DecoratorViewerTest {
 
 	@Override

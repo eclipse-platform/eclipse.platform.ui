@@ -14,7 +14,7 @@
 
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -22,7 +22,7 @@ import java.util.Comparator;
 import org.eclipse.ui.internal.views.markers.MarkerSortUtil;
 import org.eclipse.ui.internal.views.markers.MockMarkerEntry;
 import org.eclipse.ui.views.markers.MarkerItem;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class MarkerSortUtilTest {
 

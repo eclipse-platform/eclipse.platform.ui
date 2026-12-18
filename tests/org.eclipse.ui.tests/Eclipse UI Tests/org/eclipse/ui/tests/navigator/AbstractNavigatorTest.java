@@ -28,12 +28,11 @@ import org.eclipse.ui.IPageLayout;
 import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.FileUtil;
-import org.junit.Rule;
-import org.junit.rules.RuleChain;
-import org.junit.rules.TestRule;
-import org.junit.runners.model.Statement;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 /**
  * The AbstractNavigatorTest is the abstract superclass
@@ -43,33 +42,17 @@ public abstract class AbstractNavigatorTest {
 
 	private static final AtomicInteger PROJECT_COUNTER = new AtomicInteger();
 
-	public final CloseTestWindowsRule closeTestWindowsRule = new CloseTestWindowsRule();
+	/**
+	 * Cleans up after {@link #closeTestWindows}: the after callbacks of extensions
+	 * run in reverse order.
+	 */
+	@RegisterExtension
+	@Order(1)
+	public final AfterEachCallback cleanupWorkspace = _ -> cleanupWorkspace();
 
-	private final TestRule cleanupWorkspaceRule = (base, _) -> new Statement() {
-		@Override
-		public void evaluate() throws Throwable {
-			Throwable testFailure = null;
-			try {
-				base.evaluate();
-			} catch (Throwable t) {
-				testFailure = t;
-				throw t;
-			} finally {
-				try {
-					cleanupWorkspace();
-				} catch (Throwable cleanupFailure) {
-					if (testFailure != null) {
-						testFailure.addSuppressed(cleanupFailure);
-					} else {
-						throw cleanupFailure;
-					}
-				}
-			}
-		}
-	};
-
-	@Rule
-	public final TestRule rules = RuleChain.outerRule(cleanupWorkspaceRule).around(closeTestWindowsRule);
+	@RegisterExtension
+	@Order(2)
+	public final CloseTestWindowsExtension closeTestWindows = new CloseTestWindowsExtension();
 
 	protected IProject testProject;
 

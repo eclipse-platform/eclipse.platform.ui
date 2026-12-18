@@ -20,9 +20,9 @@ import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.decorators.DecoratorDefinition;
 import org.eclipse.ui.internal.decorators.DecoratorManager;
 import org.eclipse.ui.tests.navigator.AbstractNavigatorTest;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @version 	1.0
@@ -36,7 +36,7 @@ public abstract class DecoratorEnablementTestCase extends AbstractNavigatorTest
 
 	protected abstract String getTestDecoratorId();
 
-	@Before
+	@BeforeEach
 	public final void setUpHierarchy() throws CoreException {
 		createTestFile();
 		showNav();
@@ -55,7 +55,7 @@ public abstract class DecoratorEnablementTestCase extends AbstractNavigatorTest
 		return WorkbenchPlugin.getDefault().getDecoratorManager();
 	}
 
-	@After
+	@AfterEach
 	public final void removeListener() throws Exception {
 		getDecoratorManager().removeListener(this);
 		if (definition != null) {

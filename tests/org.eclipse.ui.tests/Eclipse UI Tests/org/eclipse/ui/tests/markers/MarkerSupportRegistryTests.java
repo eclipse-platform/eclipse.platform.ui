@@ -14,11 +14,11 @@
 
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.eclipse.ui.views.markers.internal.MarkerSupportRegistry;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * MarkerSupportTests are tests for the markerSupport extension
@@ -43,8 +43,8 @@ public class MarkerSupportRegistryTests {
 	private void doTestCategory(String string) {
 		String category = MarkerSupportRegistry.getInstance().getCategory(
 				string);
-		assertNotNull("No Category for" + string, category);
-		assertEquals("Wrong Category for" + string, "Test Markers", category);
+		assertNotNull(category, "No Category for" + string);
+		assertEquals("Test Markers", category, "Wrong Category for" + string);
 
 	}
 

@@ -25,16 +25,16 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.decorators.DecoratorManager;
 import org.eclipse.ui.tests.navigator.AbstractNavigatorTest;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * DecoratorViewerTest is the abstract class of the tests for the viewers.
  */
 public abstract class DecoratorViewerTest extends AbstractNavigatorTest {
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		createTestFile();
 		ForegroundColorDecorator.setUpColor();
@@ -157,7 +157,7 @@ public abstract class DecoratorViewerTest extends AbstractNavigatorTest {
 	 */
 	protected abstract void fontCheck(IViewPart view);
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		IDecoratorManager manager = WorkbenchPlugin.getDefault()
 				.getDecoratorManager();
