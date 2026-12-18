@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.internal;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.MenuManager;
@@ -53,7 +53,6 @@ public class ActionSetExpressionTest extends ActionExpressionTest {
 	@Override
 	protected void testAction(MenuManager mgr, String action, boolean expected)
 			throws Throwable {
-		assertEquals(action, expected, ActionUtil.getActionWithLabel(mgr,
-				action).isEnabled());
+		assertEquals(expected, ActionUtil.getActionWithLabel(mgr, action).isEnabled(), action);
 	}
 }

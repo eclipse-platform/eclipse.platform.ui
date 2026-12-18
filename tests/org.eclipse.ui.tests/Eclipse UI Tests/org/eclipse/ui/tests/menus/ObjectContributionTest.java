@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.menus;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
@@ -49,10 +49,10 @@ import org.eclipse.ui.internal.PartSite;
 import org.eclipse.ui.internal.PopupMenuExtender;
 import org.eclipse.ui.internal.WorkbenchWindow;
 import org.eclipse.ui.tests.api.workbenchpart.EmptyView;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.menus.ObjectContributionClasses.ICommon;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Tests that object contributions are enabled and shown correctly in pop-up
@@ -63,10 +63,8 @@ import org.junit.Test;
  *
  * @since 3.0
  */
+@ExtendWith(CloseTestWindowsExtension.class)
 public final class ObjectContributionTest {
-
-	@Rule
-	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
 
 	/**
 	 * Tests whether the content-type object contribution works. This is testing
@@ -380,15 +378,13 @@ public final class ObjectContributionTest {
 				String id = contributionItem.getId();
 				if (existance) {
 					boolean removed = commands.remove(id);
-					assertFalse(name + " item duplicated in the context menu: " + id,
-							seenCommands.contains(id) && !removed);
+					assertFalse(seenCommands.contains(id) && !removed,
+							name + " item duplicated in the context menu: " + id);
 				} else {
-					assertTrue(
-							name + " item should not be in the context menu",
-							!commands.contains(id));
+					assertTrue(!commands.contains(id), name + " item should not be in the context menu");
 				}
 			}
-			assertFalse(name + " Missing " + commands + " from context menu.", existance && !commands.isEmpty());
+			assertFalse(existance && !commands.isEmpty(), name + " Missing " + commands + " from context menu.");
 		} finally {
 			extender.dispose();
 			contextMenu.dispose();

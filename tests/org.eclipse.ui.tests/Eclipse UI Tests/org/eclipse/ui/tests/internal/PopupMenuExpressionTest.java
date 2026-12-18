@@ -13,13 +13,13 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.internal;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.ui.tests.api.ListView;
 import org.eclipse.ui.tests.harness.util.ActionUtil;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * This class contains tests for popup menu visibility
@@ -41,9 +41,9 @@ public class PopupMenuExpressionTest extends ActionExpressionTest {
 	protected void testAction(MenuManager mgr, String action, boolean expected)
 			throws Throwable {
 		if (expected) {
-			assertNotNull(action, ActionUtil.getActionWithLabel(mgr, action));
+			assertNotNull(ActionUtil.getActionWithLabel(mgr, action), action);
 		} else {
-			assertNull(action, ActionUtil.getActionWithLabel(mgr, action));
+			assertNull(ActionUtil.getActionWithLabel(mgr, action), action);
 		}
 	}
 
