@@ -27,6 +27,7 @@ import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import org.eclipse.core.resources.IProject;
@@ -63,6 +64,7 @@ import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
 import org.eclipse.ui.tests.harness.util.DialogCheck;
 import org.eclipse.ui.tests.harness.util.EmptyPerspective;
 import org.eclipse.ui.tests.harness.util.FileUtil;
+import org.junit.After;
 import org.junit.Rule;
 import org.junit.Test;
 
@@ -73,6 +75,17 @@ public class ResourcePathCopyTest {
 
 	@Rule
 	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
+
+	private final List<Shell> openedShells = new ArrayList<>();
+
+	@After
+	public void tearDown() throws CoreException {
+		// Disposes the wizard and property dialogs as well, they are child shells
+		openedShells.forEach(Shell::dispose);
+		for (IProject project : ResourcesPlugin.getWorkspace().getRoot().getProjects()) {
+			FileUtil.deleteProject(project);
+		}
+	}
 
 	@Test
 	public void testPathCopy() throws CoreException, IOException, HeadlessException, UnsupportedFlavorException {
@@ -184,7 +197,9 @@ public class ResourcePathCopyTest {
 	}
 
 	private Shell getShell() {
-		return DialogCheck.getShell();
+		Shell shell = DialogCheck.getShell();
+		openedShells.add(shell);
+		return shell;
 	}
 
 }
