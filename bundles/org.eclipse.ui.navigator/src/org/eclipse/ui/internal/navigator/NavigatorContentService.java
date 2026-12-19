@@ -807,21 +807,19 @@ public class NavigatorContentService implements IExtensionActivationListener,
 	@Override
 	public void onExtensionActivation(String aViewerId,
 			String[] aNavigatorExtensionId, boolean toEnable) {
+		List<NavigatorContentExtension> deactivated = new ArrayList<>();
 		synchronized (this) {
 			SafeRunner.run(new NavigatorSafeRunnable() {
 				@Override
 				public void run() throws Exception {
 					NavigatorContentDescriptor key;
-					NavigatorContentExtension extension;
 					for (Iterator<INavigatorContentDescriptor> iter = contentExtensions.keySet().iterator(); iter
 							.hasNext();) {
 						key = (NavigatorContentDescriptor) iter.next();
 						INavigatorActivationService activation = getActivationService();
 						if (!activation.isNavigatorExtensionActive(key.getId())) {
-							extension = contentExtensions
-									.get(key);
+							deactivated.add(contentExtensions.get(key));
 							iter.remove();
-							extension.dispose();
 						}
 					}
 				}
@@ -830,7 +828,15 @@ public class NavigatorContentService implements IExtensionActivationListener,
 		if (structuredViewerManager != null) {
 			structuredViewerManager.resetViewerData();
 		}
-		update();
+		rootContentProviders = null;
+		NavigatorContentDescriptorManager.getInstance().clearCache();
+		if (structuredViewerManager != null) {
+			structuredViewerManager.safeRefresh(true);
+		}
+		// dispose after the refresh, until then the viewer shows images of the old label providers
+		for (NavigatorContentExtension extension : deactivated) {
+			extension.dispose();
+		}
 	}
 
 	@Override
