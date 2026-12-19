@@ -21,9 +21,9 @@ import static org.mockito.Mockito.verify;
 
 import org.eclipse.e4.ui.internal.workbench.Activator;
 import org.eclipse.ui.internal.services.LogThrottle;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatcher;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.log.LogEntry;
@@ -37,7 +37,7 @@ public class LogThrottleTest {
 	private ServiceTracker<LogReaderService, LogReaderService> logReaderTracker;
 	private LogListener logListener;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		BundleContext context = Activator.getDefault().getContext();
 		logReaderTracker = new ServiceTracker<>(context, LogReaderService.class.getName(), null);
@@ -47,7 +47,7 @@ public class LogThrottleTest {
 		logReaderService.addLogListener(logListener);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		logReaderTracker.close();
 	}

@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.themes;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.doReturn;
@@ -36,7 +36,7 @@ import org.eclipse.e4.ui.internal.workbench.swt.PartRenderingEngine.StylingPrefe
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Listener;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.osgi.service.event.Event;
 
 public class StylingPreferencesHandlerTest {

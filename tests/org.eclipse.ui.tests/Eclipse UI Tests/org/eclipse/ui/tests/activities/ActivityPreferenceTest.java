@@ -14,7 +14,7 @@
 
 package org.eclipse.ui.tests.activities;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Collections;
 
@@ -22,7 +22,7 @@ import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.activities.IActivityManager;
 import org.eclipse.ui.internal.WorkbenchPlugin;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ActivityPreferenceTest {
 	/**

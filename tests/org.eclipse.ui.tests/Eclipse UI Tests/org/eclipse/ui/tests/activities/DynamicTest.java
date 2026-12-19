@@ -13,10 +13,10 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.activities;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -42,8 +42,8 @@ import org.eclipse.ui.activities.WorkbenchTriggerPointAdvisor;
 import org.eclipse.ui.internal.activities.MutableActivityManager;
 import org.eclipse.ui.tests.TestPlugin;
 import org.eclipse.ui.tests.harness.util.DisplayHelper;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  *
@@ -81,7 +81,7 @@ public class DynamicTest {
 
 	static final int DEFAULT_ENABLED_CHANGED = 11;
 
-	@Before
+	@BeforeEach
 	public void init() {
 		fixedModelRegistry = new DynamicModelActivityRegistry();
 		activityManager = new MutableActivityManager(new WorkbenchTriggerPointAdvisor(), fixedModelRegistry);
@@ -160,8 +160,7 @@ public class DynamicTest {
 				.getIdentifier("org.eclipse.pattern4"); //$NON-NLS-1$
 		Set<String> identifiedActivities = activitiesIdentifier.getActivityIds(); // $NON-NLS-1$
 		assertEquals(1, identifiedActivities.size());
-		assertTrue(identifiedActivities.toArray(String[]::new)[0]
-				.equals("org.eclipse.activity4")); //$NON-NLS-1$
+		assertTrue(identifiedActivities.toArray(String[]::new)[0].equals("org.eclipse.activity4")); //$NON-NLS-1$
 		assertFalse(activitiesIdentifier.isEnabled());
 		// Disable Enabled activity
 		listenerType = 0;
@@ -446,8 +445,8 @@ public class DynamicTest {
 		DisplayHelper.waitForCondition(PlatformUI.getWorkbench().getDisplay(), 20000,
 				() -> activityChanged.get() && categoryChanged.get());
 
-		assertTrue("Activity Listener not called", activityChanged.get());
-		assertTrue("Category Listener not called", categoryChanged.get());
+		assertTrue(activityChanged.get(), "Activity Listener not called");
+		assertTrue(categoryChanged.get(), "Category Listener not called");
 
 		assertTrue(activity.isDefined());
 		Set<IActivityPatternBinding> patternBindings = activity.getActivityPatternBindings();
