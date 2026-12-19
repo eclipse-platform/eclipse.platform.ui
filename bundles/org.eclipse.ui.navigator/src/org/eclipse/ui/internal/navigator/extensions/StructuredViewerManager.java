@@ -21,8 +21,13 @@ import org.eclipse.jface.viewers.IStructuredContentProvider;
 import org.eclipse.jface.viewers.StructuredViewer;
 import org.eclipse.jface.viewers.StructuredViewerInternals;
 import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Item;
+import org.eclipse.swt.widgets.Table;
+import org.eclipse.swt.widgets.TableItem;
+import org.eclipse.swt.widgets.Tree;
+import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.internal.navigator.NavigatorContentService;
 import org.eclipse.ui.internal.navigator.NavigatorSafeRunnable;
 import org.eclipse.ui.internal.navigator.Policy;
@@ -186,6 +191,15 @@ public class StructuredViewerManager {
 	}
 
 	public void safeRefresh() {
+		safeRefresh(false);
+	}
+
+	/**
+	 * @param relabelImmediately
+	 *            clear the item texts first, so that a pending decoration does
+	 *            not keep the old text and image of an item
+	 */
+	public void safeRefresh(boolean relabelImmediately) {
 
 		final Viewer localViewer = viewer;
 
@@ -204,12 +218,32 @@ public class StructuredViewerManager {
 				@Override
 				public void run() throws Exception {
 					localViewer.getControl().setRedraw(false);
+					if (relabelImmediately) {
+						clearItemTexts(localViewer.getControl());
+					}
 					localViewer.refresh();
 				}
 			});
 			localViewer.getControl().setRedraw(true);
 		});
 
+	}
+
+	private static void clearItemTexts(Control control) {
+		if (control instanceof Tree tree) {
+			clearItemTexts(tree.getItems());
+		} else if (control instanceof Table table) {
+			for (TableItem item : table.getItems()) {
+				item.setText(""); //$NON-NLS-1$
+			}
+		}
+	}
+
+	private static void clearItemTexts(TreeItem[] items) {
+		for (TreeItem item : items) {
+			item.setText(""); //$NON-NLS-1$
+			clearItemTexts(item.getItems());
+		}
 	}
 
 }
