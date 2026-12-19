@@ -13,11 +13,11 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.progress;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.concurrent.Semaphore;
@@ -27,7 +27,7 @@ import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.jface.operation.ProgressMonitorUtil;
 import org.eclipse.swt.widgets.Display;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test the accumulating progress monitor wrapper api, which fires received
@@ -242,7 +242,7 @@ public class AccumulatingProgressMonitorTest {
 		uiSemaphore.acquire();
 		runEventLoopUntilEmpty();
 
-		assertNull("Wrapped monitor not executed in UI thread", death[0]);
+		assertNull(death[0], "Wrapped monitor not executed in UI thread");
 		assertNotNull(mon2[0]);
 		assertTrue(mon2[0].beginTaskCalled);
 		assertTrue(mon2[0].setTaskNameCalled);

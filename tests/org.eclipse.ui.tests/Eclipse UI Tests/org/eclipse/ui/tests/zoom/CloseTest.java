@@ -14,7 +14,7 @@
 package org.eclipse.ui.tests.zoom;
 
 import org.eclipse.ui.IWorkbenchPart;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * This class contains tests that apply to both views and editors. Subclasses

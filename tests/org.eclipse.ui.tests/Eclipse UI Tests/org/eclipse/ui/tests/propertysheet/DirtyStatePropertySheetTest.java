@@ -15,9 +15,9 @@
 package org.eclipse.ui.tests.propertysheet;
 
 import static org.eclipse.ui.internal.SaveableHelper.isDirtyStateSupported;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,9 +29,9 @@ import org.eclipse.ui.ISaveablePart;
 import org.eclipse.ui.ISecondarySaveableSource;
 import org.eclipse.ui.views.properties.PropertySheet;
 import org.eclipse.ui.views.properties.PropertySheetPage;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.5
@@ -66,7 +66,7 @@ public class DirtyStatePropertySheetTest extends AbstractPropertySheetTest {
 		}
 	}
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		PropertySheetPerspectiveFactory.applyPerspective(activePage);
 		dirtyDisallowed = new ISecondarySaveableSource() {
@@ -89,7 +89,7 @@ public class DirtyStatePropertySheetTest extends AbstractPropertySheetTest {
 		assertFalse(propertySheet.isDirtyStateSupported());
 	}
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		Platform.getAdapterManager().unregisterAdapters(adapterFactory);
 		activePage.resetPerspective();

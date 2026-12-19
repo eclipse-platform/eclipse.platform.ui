@@ -18,10 +18,10 @@ package org.eclipse.ui.tests.progress;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEventsUntil;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.waitForJobs;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +45,7 @@ import org.eclipse.ui.internal.progress.ProgressInfoItem;
 import org.eclipse.ui.progress.IProgressConstants;
 import org.eclipse.ui.progress.IProgressConstants2;
 import org.eclipse.ui.tests.TestPlugin;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ProgressContantsTest extends ProgressTestCase {
 
@@ -226,8 +226,8 @@ public class ProgressContantsTest extends ProgressTestCase {
 		// Wait for KEEPONE cleanup to stabilize at exactly 1 item
 		processEventsUntil(() -> countBelongingProgressItems(DummyFamilyJob.class) == 1, 3000);
 
-		assertEquals("Only one finished job should be kept in view", 1,
-				countBelongingProgressItems(DummyFamilyJob.class));
+		assertEquals(1, countBelongingProgressItems(DummyFamilyJob.class),
+				"Only one finished job should be kept in view");
 		for (Job job : jobs) {
 			assertTrue(job.getResult().isOK());
 		}
@@ -259,8 +259,8 @@ public class ProgressContantsTest extends ProgressTestCase {
 		// Wait for KEEPONE cleanup to stabilize at exactly 1 item
 		processEventsUntil(() -> countBelongingProgressItems(DummyFamilyJob.class) == 1, 5000);
 
-		assertEquals("Only one finished job should be kept in view", 1,
-				countBelongingProgressItems(DummyFamilyJob.class));
+		assertEquals(1, countBelongingProgressItems(DummyFamilyJob.class),
+				"Only one finished job should be kept in view");
 		for (Job job : jobs) {
 			assertTrue(job.getResult().isOK());
 		}

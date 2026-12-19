@@ -14,9 +14,9 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.progress;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -49,16 +49,16 @@ import org.eclipse.ui.internal.progress.ProgressAnimationItem;
 import org.eclipse.ui.internal.progress.ProgressManager;
 import org.eclipse.ui.internal.progress.ProgressRegion;
 import org.eclipse.ui.progress.IProgressConstants;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class ProgressAnimationItemTest {
 
 	private Shell shell;
 	private ProgressAnimationItem animationItem;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		Display display = PlatformUI.getWorkbench().getDisplay();
 		shell = new Shell(display);
@@ -69,7 +69,7 @@ public class ProgressAnimationItemTest {
 		animationItem = createProgressAnimationItem(composite);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		FinishedJobs.getInstance().clearAll();
 		shell.dispose();
@@ -159,7 +159,7 @@ public class ProgressAnimationItemTest {
 			job.schedule();
 			job.join();
 			job.join();
-			assertTrue("job did not finish both runs in time", bothRunsDone.await(5, TimeUnit.SECONDS));
+			assertTrue(bothRunsDone.await(5, TimeUnit.SECONDS), "job did not finish both runs in time");
 
 			JobInfo[] jobInfos = ProgressManager.getInstance().getJobInfos(false);
 			assertTrue(contains.get());

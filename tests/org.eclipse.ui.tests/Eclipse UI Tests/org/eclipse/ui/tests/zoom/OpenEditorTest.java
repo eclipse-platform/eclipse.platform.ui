@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.zoom;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 public class OpenEditorTest extends ZoomTestCase {
 
@@ -26,8 +26,8 @@ public class OpenEditorTest extends ZoomTestCase {
 	public void testOpenExistingEditorInZoomedStack() {
 		zoom(editor1);
 		openEditor(file2, false);
-		Assert.assertTrue(isZoomed(editor2));
-		Assert.assertTrue(page.getActivePart() == editor2);
+		Assertions.assertTrue(isZoomed(editor2));
+		Assertions.assertTrue(page.getActivePart() == editor2);
 	}
 
 	/**
@@ -40,8 +40,8 @@ public class OpenEditorTest extends ZoomTestCase {
 
 		zoom(editor1);
 		openEditor(file2, false);
-		Assert.assertTrue(isZoomed(editor2));
-		Assert.assertTrue(page.getActivePart() == editor2);
+		Assertions.assertTrue(isZoomed(editor2));
+		Assertions.assertTrue(page.getActivePart() == editor2);
 	}
 
 	/**

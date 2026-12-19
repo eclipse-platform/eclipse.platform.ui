@@ -14,9 +14,9 @@
 
 package org.eclipse.ui.tests.propertysheet;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.ui.IPageLayout;
@@ -24,8 +24,8 @@ import org.eclipse.ui.part.IShowInTarget;
 import org.eclipse.ui.part.ShowInContext;
 import org.eclipse.ui.views.properties.PropertySheet;
 import org.eclipse.ui.views.properties.PropertyShowInContext;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.4
@@ -34,7 +34,7 @@ public class ShowInPropertySheetTest extends AbstractPropertySheetTest {
 
 	private PropertySheet propertySheet;
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		propertySheet = (PropertySheet) activePage.showView(IPageLayout.ID_PROP_SHEET);
 	}
@@ -45,7 +45,7 @@ public class ShowInPropertySheetTest extends AbstractPropertySheetTest {
 	@Test
 	public void testGetIShowInTargetAdapter() {
 		Object adapter = propertySheet.getAdapter(IShowInTarget.class);
-		assertNotNull("No IShowInTarget adapter returned", adapter);
+		assertNotNull(adapter, "No IShowInTarget adapter returned");
 		assertTrue(adapter instanceof IShowInTarget);
 	}
 

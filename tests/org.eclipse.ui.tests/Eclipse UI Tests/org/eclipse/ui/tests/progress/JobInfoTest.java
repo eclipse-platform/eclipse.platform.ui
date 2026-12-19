@@ -16,8 +16,8 @@
 
 package org.eclipse.ui.tests.progress;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,8 +25,8 @@ import java.util.List;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.ui.internal.progress.JobInfo;
 import org.eclipse.ui.internal.progress.JobSnapshot;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class JobInfoTest {
 
@@ -50,7 +50,7 @@ public class JobInfoTest {
 
 	private final List<JobInfo> jobinfos = new ArrayList<>();
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		int counter = 0;
 		counter = createAndAddJobInfos(false, false, ABOUT_TO_RUN, counter);
@@ -94,8 +94,8 @@ public class JobInfoTest {
 				int xyResult = x.compareTo(y);
 				int yxResult = y.compareTo(x);
 				// sgn(compare(x, y)) == -sgn(compare(y, x)) for all x and y.
-				assertEquals(String.format("sgn(compare(%1$s, %2$s)) != -sgn(compare(%2$s, %1$s))", x, y),
-						Math.round(Math.signum(xyResult)) , Math.round(-Math.signum(yxResult)));
+				assertEquals(Math.round(Math.signum(xyResult)), Math.round(-Math.signum(yxResult)),
+						String.format("sgn(compare(%1$s, %2$s)) != -sgn(compare(%2$s, %1$s))", x, y));
 
 				for(int zi = 0; zi<this.jobinfos.size(); zi++) {
 					JobSnapshot z = new JobSnapshot(jobinfos.get(zi));
@@ -104,26 +104,25 @@ public class JobInfoTest {
 					// ((compare(x, y)>0) && (compare(y, z)>0)) implies compare(x, z)>0.
 					if(xyResult > 0) {
 						if(yzResult > 0) {
-							assertTrue(String.format(
+							assertTrue(xzResult > 0,
+									String.format(
 									"((compare(%1$s, %2$s)>0) && (compare(%2$s, %3$s)>0)) but not compare(%1$s, %3$s)>0",
-									x, y, z),
-									xzResult > 0);
+									x, y, z));
 						}
 					}
 					else if(xyResult == 0) {
 						// compare(x, y)==0 implies that sgn(compare(x, z))==sgn(compare(y, z)) for all z.
-						assertEquals(String.format(
+						assertEquals(Math.round(Math.signum(xzResult)), Math.round(Math.signum(yzResult)),
+								String.format(
 								"compare(%1$s, %2$s)==0 but not that sgn(compare(%1$s, %3$s))==sgn(compare(%2$s, %3$s))",
-								x, y, z),
-								Math.round(Math.signum(xzResult)) , Math.round(Math.signum(yzResult)));
+								x, y, z));
 					}
 				}
 
 				boolean consistentWithEquals = true;
 				// Optionally (compare(x, y)==0) == (x.equals(y))
 				if(consistentWithEquals && xyResult == 0) {
-					assertTrue(String.format("compare(%1$s, %2$s)==0) == (%1$s.equals(%2$s)", x, y),
-							x.equals(y));
+					assertTrue(x.equals(y), String.format("compare(%1$s, %2$s)==0) == (%1$s.equals(%2$s)", x, y));
 				}
 			}
 		}

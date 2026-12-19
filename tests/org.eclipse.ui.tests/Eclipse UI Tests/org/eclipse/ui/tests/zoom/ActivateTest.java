@@ -14,7 +14,7 @@
 package org.eclipse.ui.tests.zoom;
 
 import org.eclipse.ui.IWorkbenchPart;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public abstract class ActivateTest extends ZoomTestCase {
 

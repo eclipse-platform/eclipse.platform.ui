@@ -14,7 +14,7 @@
 package org.eclipse.ui.tests.zoom;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
@@ -36,19 +36,18 @@ import org.eclipse.ui.internal.util.PrefUtil;
 import org.eclipse.ui.internal.util.Util;
 import org.eclipse.ui.part.FileEditorInput;
 import org.eclipse.ui.tests.api.MockEditorPart;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.FileUtil;
-import org.eclipse.ui.tests.harness.util.PreferenceMementoRule;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Rule;
+import org.eclipse.ui.tests.harness.util.PreferenceMementoExtension;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
+@ExtendWith(CloseTestWindowsExtension.class)
 public class ZoomTestCase {
-	@Rule
-	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
-
-	@Rule
-	public final PreferenceMementoRule preferenceMemento = new PreferenceMementoRule();
+	@RegisterExtension
+	public final PreferenceMementoExtension preferenceMemento = new PreferenceMementoExtension();
 
 	protected WorkbenchWindow window;
 
@@ -66,7 +65,7 @@ public class ZoomTestCase {
 
 	private IFile file3;
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		window = (WorkbenchWindow) openTestWindow(ZoomPerspectiveFactory.PERSP_ID);
 		page = (WorkbenchPage) window.getActivePage();
@@ -103,8 +102,8 @@ public class ZoomTestCase {
 		}
 		page.activate(part);
 		page.toggleZoom(page.getReference(part));
-		Assert.assertTrue(page.isPageZoomed());
-		Assert.assertTrue(isZoomed(part));
+		Assertions.assertTrue(page.isPageZoomed());
+		Assertions.assertTrue(isZoomed(part));
 	}
 
 	// open the given file in an editor
@@ -131,7 +130,7 @@ public class ZoomTestCase {
 
 	protected IViewPart findView(String id) {
 		IViewPart view = page.findView(id);
-		assertNotNull("View " + id + " not found", view);
+		assertNotNull(view, "View " + id + " not found");
 		return view;
 	}
 
@@ -173,12 +172,12 @@ public class ZoomTestCase {
 	 */
 	protected void assertZoomed(IWorkbenchPart part) {
 		if (part == null) {
-			Assert.assertFalse("Page should not be zoomed", isZoomed());
+			Assertions.assertFalse(isZoomed(), "Page should not be zoomed");
 		} else {
 			// Assert that the part is zoomed
-			Assert.assertTrue("Expecting " + partName(part) + " to be zoomed", isZoomed(part));
+			Assertions.assertTrue(isZoomed(part), "Expecting " + partName(part) + " to be zoomed");
 			// Assert that the page is zoomed (paranoia check)
-			Assert.assertTrue("Page should be zoomed", isZoomed());
+			Assertions.assertTrue(isZoomed(), "Page should be zoomed");
 		}
 	}
 
@@ -191,8 +190,8 @@ public class ZoomTestCase {
 		IWorkbenchPart activePart = page.getActivePart();
 
 		// Assert that the part is active
-		Assert.assertTrue("Unexpected active part: expected " + partName(part)
-				+ " and found " + partName(activePart), activePart == part);
+		Assertions.assertTrue(activePart == part, "Unexpected active part: expected " + partName(part)
+				+ " and found " + partName(activePart));
 
 		// If the part is an editor, assert that the editor is active
 		if (part instanceof IEditorPart editorPart) {
@@ -211,8 +210,8 @@ public class ZoomTestCase {
 	protected void assertActiveEditor(IEditorPart part) {
 		IWorkbenchPart activeEditor = page.getActiveEditor();
 
-		Assert.assertTrue("Unexpected active editor: expected " + partName(part)
-				+ " and found " + partName(activeEditor), activeEditor == part);
+		Assertions.assertTrue(activeEditor == part, "Unexpected active editor: expected " + partName(part)
+				+ " and found " + partName(activeEditor));
 	}
 
 	// returns true if the page is not zoomed, false otherwise

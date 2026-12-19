@@ -16,8 +16,8 @@ package org.eclipse.ui.tests.zoom;
 
 import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IWorkbenchPage;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 public class ShowViewTest extends ZoomTestCase {
 
@@ -34,8 +34,8 @@ public class ShowViewTest extends ZoomTestCase {
 
 		page.bringToTop(newPart);
 
-		Assert.assertTrue(page.getActivePart() == newPart);
-		Assert.assertTrue(isZoomed(newPart));
+		Assertions.assertTrue(page.getActivePart() == newPart);
+		Assertions.assertTrue(isZoomed(newPart));
 	}
 
 	/**
