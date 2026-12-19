@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dialogs;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -21,7 +21,7 @@ import java.util.List;
 
 import org.eclipse.ui.internal.dialogs.cpd.TreeManager;
 import org.eclipse.ui.internal.dialogs.cpd.TreeManager.TreeItem;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class TreeManagerTest {
 
@@ -47,9 +47,8 @@ public class TreeManagerTest {
 		checkStateField.setAccessible(true);
 		int checkState = checkStateField.getInt(item);
 
-		assertEquals("For TreeItem " + item.getLabel() + ", expected " +
-				getName(expectedState) + " but was " + getName(checkState) + ";",
-				expectedState, checkState);
+		assertEquals(expectedState, checkState, "For TreeItem " + item.getLabel() + ", expected " +
+				getName(expectedState) + " but was " + getName(checkState) + ";");
 	}
 
 	@Test

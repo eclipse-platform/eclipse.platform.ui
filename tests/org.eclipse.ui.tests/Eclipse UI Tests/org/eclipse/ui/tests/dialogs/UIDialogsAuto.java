@@ -49,8 +49,8 @@ import org.eclipse.ui.internal.dialogs.ShowViewDialog;
 import org.eclipse.ui.internal.registry.PerspectiveRegistry;
 import org.eclipse.ui.internal.views.navigator.ResourceNavigatorMessages;
 import org.eclipse.ui.tests.harness.util.DialogCheck;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.osgi.framework.Bundle;
 
 public class UIDialogsAuto {
@@ -136,14 +136,14 @@ public class UIDialogsAuto {
 	 * 1GJWD2E: ITPUI:ALL - Test classes should not be released in public packages.
 	 */
 	@Test
-	@Ignore("1GJWD2E: ITPUI:ALL")
+	@Disabled("1GJWD2E: ITPUI:ALL")
 	public void testFindReplace() {
 //		Dialog dialog = TextEditorTestStub.newFindReplaceDialog(getShell());
 //		DialogCheck.assertDialogTexts(dialog);
 	}
 
 	@Test
-	@Ignore("1GJWD2E: ITPUI:ALL")
+	@Disabled("1GJWD2E: ITPUI:ALL")
 	public void testGotoResource() {
 //		Dialog dialog = NavigatorTestStub.newGotoResourceDialog(getShell(), new IResource[0]);
 //		DialogCheck.assertDialogTexts(dialog);
@@ -222,7 +222,7 @@ public class UIDialogsAuto {
 	 * 1GJWD2E: ITPUI:ALL - Test classes should not be released in public packages.
 	 */
 	@Test
-	@Ignore("1GJWD2E: ITPUI:ALL")
+	@Disabled("1GJWD2E: ITPUI:ALL")
 	public void testTaskFilters() {
 //		Dialog dialog = TaskListTestStub.newFiltersDialog(getShell());
 //		DialogCheck.assertDialogTexts(dialog);

@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dialogs;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.runtime.CoreException;
@@ -42,9 +42,9 @@ import org.eclipse.ui.tests.harness.util.FileUtil;
 import org.eclipse.ui.wizards.newresource.BasicNewFileResourceWizard;
 import org.eclipse.ui.wizards.newresource.BasicNewFolderResourceWizard;
 import org.eclipse.ui.wizards.newresource.BasicNewProjectResourceWizard;
-import org.junit.After;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 public class DeprecatedUIWizardsAuto {
 	private static final int SIZING_WIZARD_WIDTH = 470;
@@ -123,7 +123,7 @@ public class DeprecatedUIWizardsAuto {
 	/**
 	 * @see junit.framework.TestCase#tearDown()
 	 */
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		if (project != null) {
 			project.delete(true, true, null);
@@ -141,14 +141,14 @@ public class DeprecatedUIWizardsAuto {
 	 * 1GJWD2E: ITPUI:ALL - Test classes should not be released in public packages.
 	 */
 	@Test
-	@Ignore("1GJWD2E: ITPUI:ALL")
+	@Disabled("1GJWD2E: ITPUI:ALL")
 	public void testFileSystemExport() {
 //		Dialog dialog = exportWizard(DataTransferTestStub.newFileSystemResourceExportPage1(null));
 //		DialogCheck.assertDialogTexts(dialog);
 	}
 
 	@Test
-	@Ignore("1GJWD2E: ITPUI:ALL")
+	@Disabled("1GJWD2E: ITPUI:ALL")
 	public void testZipFileExport() {
 //		Dialog dialog = exportWizard(DataTransferTestStub.newZipFileResourceExportPage1(null));
 //		DialogCheck.assertDialogTexts(dialog);
@@ -164,7 +164,7 @@ public class DeprecatedUIWizardsAuto {
 	 * 1GJWD2E: ITPUI:ALL - Test classes should not be released in public packages.
 	 */
 	@Test
-	@Ignore("1GJWD2E: ITPUI:ALL")
+	@Disabled("1GJWD2E: ITPUI:ALL")
 	public void testFileSystemImport() {
 //		Dialog dialog = importWizard(DataTransferTestStub.newFileSystemResourceImportPage1(
 //				WorkbenchPlugin.getDefault().getWorkbench(), StructuredSelection.EMPTY));
@@ -172,7 +172,7 @@ public class DeprecatedUIWizardsAuto {
 	}
 
 	@Test
-	@Ignore("1GJWD2E: ITPUI:ALL")
+	@Disabled("1GJWD2E: ITPUI:ALL")
 	public void testZipFileImport() {
 //		Dialog dialog = importWizard(DataTransferTestStub.newZipFileResourceImportPage1(null));
 //		DialogCheck.assertDialogTexts(dialog);
@@ -202,8 +202,7 @@ public class DeprecatedUIWizardsAuto {
 			public void addPages() {
 				super.addPages();
 				IWizardPage page = getPage("newFilePage1");
-				assertTrue("Expected newFilePage1",
-						page instanceof WizardNewFileCreationPage);
+				assertTrue(page instanceof WizardNewFileCreationPage, "Expected newFilePage1");
 				WizardNewFileCreationPage fileCreationPage = (WizardNewFileCreationPage) page;
 
 				try {
