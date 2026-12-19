@@ -27,6 +27,7 @@ import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Group;
@@ -39,6 +40,7 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.internal.IWorkbenchHelpContextIds;
 import org.eclipse.ui.internal.ide.ChooseWorkspaceData;
 import org.eclipse.ui.internal.ide.IDEWorkbenchMessages;
+import org.eclipse.ui.internal.ide.WorkspaceLauncherRegistry;
 
 /**
  * Preference page for editing the list of recent workspaces and whether or not
@@ -56,6 +58,9 @@ public class RecentWorkspacesPreferencePage extends PreferencePage
 	private ChooseWorkspaceData workspacesData;
 
 	private Button promptOption;
+	private Combo launcherCombo;
+	private final java.util.List<String> launcherIds = new ArrayList<>();
+	private String initialLauncherId;
 	private Spinner maxWorkspacesField;
 	private List workspacesList;
 	private Button removeButton;
@@ -79,6 +84,7 @@ public class RecentWorkspacesPreferencePage extends PreferencePage
 		container.setLayout(gridLayout);
 
 		createPromptOption(container);
+		createLauncherField(container);
 		createMaxWorkspacesField(container);
 		createWorkspacesList(container);
 
@@ -100,6 +106,34 @@ public class RecentWorkspacesPreferencePage extends PreferencePage
 					workspacesData.toggleShowDialog();
 				}
 			});
+	}
+
+
+	private void createLauncherField(Composite parent) {
+		Label label = new Label(parent, SWT.NONE);
+		label.setText(IDEWorkbenchMessages.RecentWorkspacesPreferencePage_WorkspaceLauncher_label);
+		launcherCombo = new Combo(parent, SWT.DROP_DOWN | SWT.READ_ONLY);
+
+		launcherIds.add(WorkspaceLauncherRegistry.CLASSIC_ID);
+		launcherCombo.add(IDEWorkbenchMessages.RecentWorkspacesPreferencePage_WorkspaceLauncher_classic);
+		for (WorkspaceLauncherRegistry.Launcher launcher : WorkspaceLauncherRegistry.getLaunchers()) {
+			launcherIds.add(launcher.id());
+			launcherCombo.add(launcher.label());
+		}
+		selectLauncher(WorkspaceLauncherRegistry.getConfiguredLauncherId());
+		initialLauncherId = launcherIds.get(launcherCombo.getSelectionIndex());
+		// the system property wins over the preference, so a choice here would have no effect
+		launcherCombo.setEnabled(!WorkspaceLauncherRegistry.isOverriddenBySystemProperty());
+	}
+
+	private void selectLauncher(String id) {
+		int index = launcherIds.indexOf(id);
+		launcherCombo.select(Math.max(index, 0));
+	}
+
+	private String getDefaultLauncherId() {
+		String productId = WorkspaceLauncherRegistry.resolveLauncherId(WorkspaceLauncherRegistry.getProductLauncherId());
+		return launcherIds.contains(productId) ? productId : WorkspaceLauncherRegistry.CLASSIC_ID;
 	}
 
 
@@ -177,6 +211,7 @@ public class RecentWorkspacesPreferencePage extends PreferencePage
 	@Override
 	protected void performDefaults() {
 		promptOption.setSelection(true);
+		selectLauncher(getDefaultLauncherId());
 		super.performDefaults();
 	}
 
@@ -201,6 +236,13 @@ public class RecentWorkspacesPreferencePage extends PreferencePage
 
 		workspacesData.setRecentWorkspaces(workspaces);
 		workspacesData.writePersistedData();
+
+		String selected = launcherIds.get(launcherCombo.getSelectionIndex());
+		// keep a choice made in another installation of the product unless the user changed it here
+		if (launcherCombo.isEnabled() && !selected.equals(initialLauncherId)) {
+			WorkspaceLauncherRegistry.setPreferenceLauncherId(selected.equals(getDefaultLauncherId()) ? null : selected);
+			initialLauncherId = selected;
+		}
 		return true;
 	}
 
