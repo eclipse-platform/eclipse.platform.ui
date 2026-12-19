@@ -279,8 +279,8 @@ public class FilteredTreeTests {
 		int count = viewer.getTree().getItemCount();
 		fTreeViewer.getFilterControl().setText("Fil");
 		// "Fix" goes away when the refresh job runs
-		assertTrue("Filter was not applied", DisplayHelper.waitForCondition(viewer.getControl().getDisplay(), 5000,
-				() -> viewer.getTree().getItemCount() < count));
+		assertTrue(DisplayHelper.waitForCondition(viewer.getControl().getDisplay(), 5000,
+				() -> viewer.getTree().getItemCount() < count), "Filter was not applied");
 		assertEquals("File", viewer.getStructuredSelection().getFirstElement());
 	}
 
@@ -296,8 +296,8 @@ public class FilteredTreeTests {
 
 		fTreeViewer.getFilterControl().setText("Fil");
 		// "Filter" comes back when the refresh job runs
-		assertTrue("Filter was not applied", DisplayHelper.waitForCondition(viewer.getControl().getDisplay(), 5000,
-				() -> viewer.getTree().getItemCount() > count));
+		assertTrue(DisplayHelper.waitForCondition(viewer.getControl().getDisplay(), 5000,
+				() -> viewer.getTree().getItemCount() > count), "Filter was not applied");
 		assertEquals(both, viewer.getStructuredSelection());
 	}
 
