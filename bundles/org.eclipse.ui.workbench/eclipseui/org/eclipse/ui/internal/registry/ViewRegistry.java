@@ -32,6 +32,7 @@ import org.eclipse.core.runtime.Platform;
 import org.eclipse.e4.core.services.log.Logger;
 import org.eclipse.e4.ui.model.application.MApplication;
 import org.eclipse.e4.ui.model.application.descriptor.basic.MPartDescriptor;
+import org.eclipse.e4.ui.model.application.ui.basic.MPart;
 import org.eclipse.e4.ui.workbench.IPresentationEngine;
 import org.eclipse.e4.ui.workbench.modeling.EModelService;
 import org.eclipse.ui.ISharedImages;
@@ -179,10 +180,12 @@ public class ViewRegistry implements IViewRegistry {
 
 		String iconURI = MenuHelper.getIconURI(element, IWorkbenchRegistryConstants.ATT_ICON);
 		if (iconURI == null) {
-			descriptor.setIconURI(
-					MenuHelper.getImageUrl(workbench.getSharedImages().getImageDescriptor(ISharedImages.IMG_DEF_VIEW)));
-		} else {
-			descriptor.setIconURI(iconURI);
+			iconURI = MenuHelper.getImageUrl(workbench.getSharedImages().getImageDescriptor(ISharedImages.IMG_DEF_VIEW));
+		}
+		String previousIconURI = descriptor.getIconURI();
+		descriptor.setIconURI(iconURI);
+		if (previousIconURI != null && !previousIconURI.equals(iconURI)) {
+			updatePartIcons(id, previousIconURI, iconURI);
 		}
 
 		String categoryId = element.getAttribute(IWorkbenchRegistryConstants.ATT_CATEGORY);
@@ -203,6 +206,23 @@ public class ViewRegistry implements IViewRegistry {
 		descriptors.put(descriptor.getElementId(), viewDescriptor);
 		if (category != null) {
 			category.addDescriptor(viewDescriptor);
+		}
+	}
+
+	/**
+	 * Gives the persisted parts of a view the new icon of its descriptor, unless
+	 * their icon was changed after they were created from the descriptor.
+	 */
+	private void updatePartIcons(String viewId, String previousIconURI, String iconURI) {
+		String secondaryIdPrefix = viewId + ':';
+		List<MPart> parts = modelService.findElements(application, MPart.class,
+				EModelService.ANYWHERE | EModelService.IN_SHARED_ELEMENTS, element -> {
+					String elementId = element.getElementId();
+					return elementId != null && (elementId.equals(viewId) || elementId.startsWith(secondaryIdPrefix))
+							&& previousIconURI.equals(((MPart) element).getIconURI());
+				});
+		for (MPart part : parts) {
+			part.setIconURI(iconURI);
 		}
 	}
 
