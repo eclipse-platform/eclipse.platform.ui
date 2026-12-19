@@ -17,8 +17,8 @@ import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEventsUntil;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.waitForJobs;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -60,18 +60,25 @@ import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.views.markers.MarkersTreeViewer;
 import org.eclipse.ui.intro.IIntroPart;
 import org.eclipse.ui.navigator.CommonViewer;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.EmptyPerspective;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.BeforeEachCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 public class ViewerItemsLimitTest {
 
-	@Rule
-	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
+	private ExtensionContext extensionContext;
+
+	@RegisterExtension
+	public final BeforeEachCallback storeExtensionContext = context -> extensionContext = context;
+
+	@RegisterExtension
+	public final CloseTestWindowsExtension closeTestWindows = new CloseTestWindowsExtension();
 
 	private IPreferenceStore preferenceStore;
 
@@ -89,15 +96,15 @@ public class ViewerItemsLimitTest {
 
 	private IWorkbenchPage activePage;
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		// Closing and reopening the perspective replaces a popup shell of the window,
 		// which would be detected as leak
-		closeTestWindows.disableLeakChecks();
+		closeTestWindows.disableLeakChecks(extensionContext);
 		cleanUp();
 		preferenceStore = WorkbenchPlugin.getDefault().getPreferenceStore();
 		int viewLimit = preferenceStore.getInt(IWorkbenchPreferenceConstants.LARGE_VIEW_LIMIT);
-		assertEquals("Default viewer limit must be " + DEFAULT_VIEW_LIMIT, DEFAULT_VIEW_LIMIT, viewLimit);
+		assertEquals(DEFAULT_VIEW_LIMIT, viewLimit, "Default viewer limit must be " + DEFAULT_VIEW_LIMIT);
 		window = getActiveWindow();
 		activePage = window.getActivePage();
 		defaultPerspective = activePage.getPerspective();
@@ -105,7 +112,7 @@ public class ViewerItemsLimitTest {
 		getWorkbench().showPerspective(EmptyPerspective.PERSP_ID, window);
 	}
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		cleanUp();
 		preferenceStore.setValue(IWorkbenchPreferenceConstants.LARGE_VIEW_LIMIT, DEFAULT_VIEW_LIMIT);
@@ -135,7 +142,7 @@ public class ViewerItemsLimitTest {
 		}
 		// open project explorer
 		IViewPart navigator = activePage.showView(IPageLayout.ID_PROJECT_EXPLORER);
-		assertNotNull("failed to open project explorer", navigator);
+		assertNotNull(navigator, "failed to open project explorer");
 		processEvents();
 
 		CommonViewer commonViewer = navigator.getAdapter(CommonViewer.class);
@@ -143,7 +150,7 @@ public class ViewerItemsLimitTest {
 		assertLimitedItems(VIEW_LIMIT_3, numberOfProjects, tree.getItems());
 
 		// at second posting `javap1` must be present
-		assertEquals("at second position javap1 must be present", "javap1", tree.getItems()[1].getText());
+		assertEquals("javap1", tree.getItems()[1].getText(), "at second position javap1 must be present");
 
 		// create a project which will be inserted at second position as per sorting
 		IProject javap = createProject("javap01");
@@ -156,7 +163,7 @@ public class ViewerItemsLimitTest {
 		processEventsUntil(() -> tree.getItems().length > VIEW_LIMIT_3, 30_000);
 		assertLimitedItems(VIEW_LIMIT_3, numberOfProjects, tree.getItems());
 		// Now at second posting newly created project `javap01` must appear
-		assertEquals("at second position javap01 must be present", "javap01", tree.getItems()[1].getText());
+		assertEquals("javap01", tree.getItems()[1].getText(), "at second position javap01 must be present");
 
 		// create a project which will be inserted inside expandable node
 		javap = createProject("javap20");
@@ -175,7 +182,7 @@ public class ViewerItemsLimitTest {
 		processEventsUntil(() -> tree.getItems().length > VIEW_LIMIT_DOUBLE, 30_000);
 		assertLimitedItems(VIEW_LIMIT_DOUBLE, numberOfProjects, tree.getItems());
 		// Now at fourth posting previously added project `javap20` must appear
-		assertEquals("at fourth position javap20 must be present", "javap20", tree.getItems()[4].getText());
+		assertEquals("javap20", tree.getItems()[4].getText(), "at fourth position javap20 must be present");
 
 		// delete the last added project
 		javap.delete(true, null);
@@ -185,18 +192,18 @@ public class ViewerItemsLimitTest {
 		processBackgroundUpdates(100);
 		processEventsUntil(() -> tree.getItems().length > VIEW_LIMIT_DOUBLE, 30_000);
 		assertLimitedItems(VIEW_LIMIT_DOUBLE, numberOfProjects, tree.getItems());
-		assertEquals("at fourth position javap3 must be present", "javap3", tree.getItems()[4].getText());
+		assertEquals("javap3", tree.getItems()[4].getText(), "at fourth position javap3 must be present");
 
 		setNewViewerLimit(DEFAULT_VIEW_LIMIT);
 
 		processBackgroundUpdates(100);
-		assertEquals("all the items must be visible with limit more than input", numberOfProjects,
-				tree.getItems().length);
+		assertEquals(numberOfProjects, tree.getItems().length,
+				"all the items must be visible with limit more than input");
 	}
 
 	private IWorkbenchWindow getActiveWindow() {
 		IWorkbenchWindow window = getWorkbench().getActiveWorkbenchWindow();
-		assertNotNull("Should get one window", window);
+		assertNotNull(window, "Should get one window");
 		return window;
 	}
 
@@ -239,7 +246,7 @@ public class ViewerItemsLimitTest {
 	}
 
 	private void assertLimitedItems(int currentLimit, int realInputSize, Item[] items) {
-		assertEquals("items length mist be limit plus one", currentLimit + 1, items.length);
+		assertEquals(currentLimit + 1, items.length, "items length mist be limit plus one");
 		int nextBlock = currentLimit * 2;
 		Item lastItem = items[items.length - 1];
 		if (nextBlock > realInputSize) {
@@ -266,7 +273,7 @@ public class ViewerItemsLimitTest {
 	private void setNewViewerLimit(int viewerLimit) {
 		preferenceStore.setValue(IWorkbenchPreferenceConstants.LARGE_VIEW_LIMIT, viewerLimit);
 		int readViewLimit = preferenceStore.getInt(IWorkbenchPreferenceConstants.LARGE_VIEW_LIMIT);
-		assertEquals("Default viewer limit must be " + viewerLimit, viewerLimit, readViewLimit);
+		assertEquals(viewerLimit, readViewLimit, "Default viewer limit must be " + viewerLimit);
 		processEvents();
 	}
 
@@ -298,7 +305,7 @@ public class ViewerItemsLimitTest {
 		MarkersTreeViewer commonViewer = probView.getAdapter(MarkersTreeViewer.class);
 
 		processEventsUntil(() -> getFirstItem(commonViewer) != null, 30_000);
-		assertNotNull("There must be one problems root element", getFirstItem(commonViewer));
+		assertNotNull(getFirstItem(commonViewer), "There must be one problems root element");
 		commonViewer.expandAll();
 
 		waitForLimitedItems(commonViewer, VIEW_LIMIT_3, numberOfMarkers);
@@ -356,8 +363,8 @@ public class ViewerItemsLimitTest {
 		int expectedMarkers = numberOfMarkers;
 		processEventsUntil(() -> getFirstItem(commonViewer).getItems().length == expectedMarkers, 30_000);
 		firstItem = getFirstItem(commonViewer);
-		assertEquals("all the items must be visible with limit more than input", numberOfMarkers,
-				firstItem.getItems().length);
+		assertEquals(numberOfMarkers, firstItem.getItems().length,
+				"all the items must be visible with limit more than input");
 	}
 
 	/**
@@ -389,7 +396,7 @@ public class ViewerItemsLimitTest {
 	 * search. Check limited search results. Add new search data onto workspace and
 	 * refresh search to see if search results updated properly.
 	 */
-	@Ignore
+	@Disabled
 	@Test
 	public void testLimitedSearchResult() throws CoreException {
 		IWorkspace workspace = ResourcesPlugin.getWorkspace();
@@ -410,7 +417,7 @@ public class ViewerItemsLimitTest {
 		processBackgroundUpdates(1000);
 
 		FileSearchPage searchPage = (FileSearchPage) searchView.getActivePage();
-		assertNotNull("Search page should be shown", searchPage);
+		assertNotNull(searchPage, "Search page should be shown");
 		TreeViewer viewer = (TreeViewer) searchPage.getViewer();
 		Tree tree = viewer.getTree();
 		processEventsUntil(() -> tree.getItems().length > VIEW_LIMIT_3, 30_000);
@@ -462,7 +469,7 @@ public class ViewerItemsLimitTest {
 		setNewViewerLimit(DEFAULT_VIEW_LIMIT);
 		processBackgroundUpdates(100);
 
-		assertEquals("all the items must be visible with limit more than input", numOfProj, table.getItems().length);
+		assertEquals(numOfProj, table.getItems().length, "all the items must be visible with limit more than input");
 	}
 
 	private void assertFirstSearchResultExpanded(TreeItem[] items, String projName, int viewerLimit) {

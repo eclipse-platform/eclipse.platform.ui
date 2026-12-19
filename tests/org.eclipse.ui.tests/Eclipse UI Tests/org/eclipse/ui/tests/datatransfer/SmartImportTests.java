@@ -20,10 +20,10 @@ import static org.eclipse.ui.tests.datatransfer.ImportTestUtils.setWorkspaceAuto
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEventsUntil;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.waitForJobs;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.CharArrayReader;
 import java.io.CharArrayWriter;
@@ -82,30 +82,28 @@ import org.eclipse.ui.internal.wizards.datatransfer.SmartImportJob;
 import org.eclipse.ui.internal.wizards.datatransfer.SmartImportRootWizardPage;
 import org.eclipse.ui.internal.wizards.datatransfer.SmartImportWizard;
 import org.eclipse.ui.tests.datatransfer.contributions.ImportMeProjectConfigurator;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * @since 3.12
  */
+@ExtendWith(CloseTestWindowsExtension.class)
 public class SmartImportTests {
-
-	@Rule
-	public final CloseTestWindowsRule closeTestWindowsRule = new CloseTestWindowsRule();
 
 	private WizardDialog dialog;
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		ImportMeProjectConfigurator.configuredProjects.clear();
 		clearAll();
 		setWorkspaceAutoBuild(true);
 	}
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		ImportMeProjectConfigurator.configuredProjects.clear();
 		clearAll();
@@ -135,7 +133,7 @@ public class SmartImportTests {
 		}
 		waitForJobs(100, 300);
 		if (!closed) {
-			assertTrue("Wizard dialog was not properly closed!", closed);
+			assertTrue(closed, "Wizard dialog was not properly closed!");
 		}
 	}
 
@@ -223,10 +221,10 @@ public class SmartImportTests {
 			// a delta the workspace deferred to its notification job must arrive before counting
 			ResourcesPlugin.getWorkspace().checkpoint(false);
 
-			assertTrue("Import failed: " + status, status.isOK());
+			assertTrue(status.isOK(), "Import failed: " + status);
 			assertEquals(directories.size(), ResourcesPlugin.getWorkspace().getRoot().getProjects().length);
-			assertEquals("All projects should be created in a single workspace operation", 1,
-					eventsAddingProjects.get());
+			assertEquals(1, eventsAddingProjects.get(),
+					"All projects should be created in a single workspace operation");
 		} finally {
 			ResourcesPlugin.getWorkspace().removeResourceChangeListener(listener);
 			org.eclipse.core.tests.harness.FileSystemHelper.clear(tempDir.toFile());
@@ -317,16 +315,16 @@ public class SmartImportTests {
 		assertEquals(2, projects.length);
 
 		IProject rootProject = ResourcesPlugin.getWorkspace().getRoot().getProject("projectSingleModule");
-		assertTrue("Missing root project", rootProject.exists());
-		assertFalse("Root project shouldn't have been configured",
-				ImportMeProjectConfigurator.configuredProjects.contains(rootProject));
+		assertTrue(rootProject.exists(), "Missing root project");
+		assertFalse(ImportMeProjectConfigurator.configuredProjects.contains(rootProject),
+				"Root project shouldn't have been configured");
 
-		assertEquals("Should have one project configured", 1, ImportMeProjectConfigurator.configuredProjects.size());
+		assertEquals(1, ImportMeProjectConfigurator.configuredProjects.size(), "Should have one project configured");
 		Set<IProject> modules = new HashSet<>(Arrays.asList(projects));
 		modules.remove(rootProject);
 		assertEquals(modules.size(), ImportMeProjectConfigurator.configuredProjects.size());
-		assertTrue("All modules should be configured",
-				ImportMeProjectConfigurator.configuredProjects.containsAll(modules));
+		assertTrue(ImportMeProjectConfigurator.configuredProjects.containsAll(modules),
+				"All modules should be configured");
 	}
 
 	@Test
@@ -345,8 +343,8 @@ public class SmartImportTests {
 
 			IProject rootProject = ResourcesPlugin.getWorkspace().getRoot()
 					.getProject("ImportExistingProjectsWizardTestRebuildProject");
-			assertTrue("Missing test project", rootProject.exists());
-			assertFalse("Test project should be closed after import", rootProject.isOpen());
+			assertTrue(rootProject.exists(), "Missing test project");
+			assertFalse(rootProject.isOpen(), "Test project should be closed after import");
 		} finally {
 			ImportTestUtils.deleteWorkspaceProjects(projects);
 		}
@@ -373,7 +371,7 @@ public class SmartImportTests {
 			IProject rootProject = ResourcesPlugin.getWorkspace().getRoot()
 					.getProject("ImportExistingProjectsWizardTestRebuildProject");
 
-			assertTrue("Missing test project", rootProject.exists());
+			assertTrue(rootProject.exists(), "Missing test project");
 			ImportTestUtils.TestBuilder.assertFullBuildWasDone();
 		} finally {
 			ImportTestUtils.deleteWorkspaceProjects(projects);
@@ -401,11 +399,11 @@ public class SmartImportTests {
 		dialog.open();
 		SmartImportRootWizardPage page = (SmartImportRootWizardPage) dialog.getCurrentPage();
 		ProgressMonitorPart wizardProgressMonitor = page.getWizardProgressMonitor();
-		assertNotNull("Wizard should have a progress monitor", wizardProgressMonitor);
+		assertNotNull(wizardProgressMonitor, "Wizard should have a progress monitor");
 		ToolItem stopButton = getStopButton(wizardProgressMonitor);
 		processEventsUntil(() -> stopButton.isEnabled(), 10000);
-		assertTrue("Wizard should show progress monitor", wizardProgressMonitor.isVisible());
-		assertTrue("Stop button should be enabled", stopButton.isEnabled());
+		assertTrue(wizardProgressMonitor.isVisible(), "Wizard should show progress monitor");
+		assertTrue(stopButton.isEnabled(), "Stop button should be enabled");
 		Event clickButtonEvent = new Event();
 		clickButtonEvent.widget = stopButton;
 		clickButtonEvent.item = stopButton;
@@ -414,7 +412,7 @@ public class SmartImportTests {
 		clickButtonEvent.stateMask = SWT.BUTTON1;
 		stopButton.notifyListeners(SWT.Selection, clickButtonEvent);
 		processEventsUntil(() -> !wizardProgressMonitor.isVisible(), 10000);
-		assertFalse("Progress monitor should be hidden within 10 seconds", wizardProgressMonitor.isVisible());
+		assertFalse(wizardProgressMonitor.isVisible(), "Progress monitor should be hidden within 10 seconds");
 	}
 
 	private static ToolItem getStopButton(ProgressMonitorPart part) {
@@ -443,7 +441,7 @@ public class SmartImportTests {
 			wizard.setInitialImportSource(directoryToImport);
 			wizard.setInitialWorkingSets(Collections.singleton(workingSet));
 			proceedSmartImportWizard(wizard);
-			assertEquals("Projects were not added to working set", 1, workingSet.getElements().length);
+			assertEquals(1, workingSet.getElements().length, "Projects were not added to working set");
 		} finally {
 			for (File child : directoryToImport.listFiles()) {
 				child.delete();
@@ -490,9 +488,9 @@ public class SmartImportTests {
 			processEvents();
 			processEventsUntil(() -> okButton.isEnabled(), -1);
 			finishWizard(wizard);
-			assertEquals("WorkingSet2 should be selected", Collections.singleton(workingSet2),
-					page.getSelectedWorkingSets());
-			assertEquals("Projects were not added to working set", 1, workingSet2.getElements().length);
+			assertEquals(Collections.singleton(workingSet2), page.getSelectedWorkingSets(),
+					"WorkingSet2 should be selected");
+			assertEquals(1, workingSet2.getElements().length, "Projects were not added to working set");
 		} finally {
 			for (File child : directoryToImport.listFiles()) {
 				child.delete();
@@ -535,8 +533,8 @@ public class SmartImportTests {
 			SmartImportRootWizardPage page = (SmartImportRootWizardPage) dialog.getCurrentPage();
 			ProgressMonitorPart wizardProgressMonitor = page.getWizardProgressMonitor();
 			processEventsUntil(() -> !wizardProgressMonitor.isVisible(), 10000);
-			assertEquals("Label provider (or something else) produced error", 0, errors.get());
-			assertFalse("Searching projects should be done within 10 seconds", wizardProgressMonitor.isVisible());
+			assertEquals(0, errors.get(), "Label provider (or something else) produced error");
+			assertFalse(wizardProgressMonitor.isVisible(), "Searching projects should be done within 10 seconds");
 		} finally {
 			dialog.close();
 			Platform.removeLogListener(errorListener);
@@ -580,8 +578,8 @@ public class SmartImportTests {
 
 			IProject[] projects = ResourcesPlugin.getWorkspace().getRoot().getProjects();
 			for (IProject project : projects) {
-				assertFalse("Project inside .git folder should not be imported",
-						project.getLocation().toFile().getAbsolutePath().contains(".git"));
+				assertFalse(project.getLocation().toFile().getAbsolutePath().contains(".git"),
+						"Project inside .git folder should not be imported");
 			}
 		} finally {
 			org.eclipse.core.tests.harness.FileSystemHelper.clear(tempDir.toFile());
@@ -620,13 +618,13 @@ public class SmartImportTests {
 			DirectoryRecordingMonitor monitor = new DirectoryRecordingMonitor();
 			Map<File, ?> proposalsSkip = jobSkip.getImportProposals(monitor);
 			for (File proposed : proposalsSkip.keySet()) {
-				assertFalse("Proposal inside .git folder should be filtered out by default",
-						proposed.getAbsolutePath().contains(".git"));
+				assertFalse(proposed.getAbsolutePath().contains(".git"),
+						"Proposal inside .git folder should be filtered out by default");
 			}
-			assertTrue("Normal project should have been scanned",
-					monitor.scanned.stream().anyMatch(task -> task.contains("normalProject")));
-			assertFalse("Dot folder should not be scanned at all",
-					monitor.scanned.stream().anyMatch(task -> task.contains(".git")));
+			assertTrue(monitor.scanned.stream().anyMatch(task -> task.contains("normalProject")),
+					"Normal project should have been scanned");
+			assertFalse(monitor.scanned.stream().anyMatch(task -> task.contains(".git")),
+					"Dot folder should not be scanned at all");
 		} finally {
 			org.eclipse.core.tests.harness.FileSystemHelper.clear(tempDir.toFile());
 		}
@@ -634,15 +632,15 @@ public class SmartImportTests {
 
 	@Test
 	public void testAutoBuildingRestoredAfterFailedImport() throws Exception {
-		assertTrue("Test expects auto-building to be enabled", ResourcesPlugin.getWorkspace().isAutoBuilding());
+		assertTrue(ResourcesPlugin.getWorkspace().isAutoBuilding(), "Test expects auto-building to be enabled");
 		// a regular file as import root makes the project creation fail
 		java.nio.file.Path notADirectory = Files.createTempFile("smartImportFailure", ".txt");
 		try {
 			SmartImportJob job = new SmartImportJob(notADirectory.toFile(), Collections.emptySet(), true, true);
 			IStatus status = job.run(new NullProgressMonitor());
-			assertEquals("Import was expected to fail", IStatus.ERROR, status.getSeverity());
-			assertTrue("Auto-building must be restored after a failed import",
-					ResourcesPlugin.getWorkspace().isAutoBuilding());
+			assertEquals(IStatus.ERROR, status.getSeverity(), "Import was expected to fail");
+			assertTrue(ResourcesPlugin.getWorkspace().isAutoBuilding(),
+					"Auto-building must be restored after a failed import");
 		} finally {
 			Files.deleteIfExists(notADirectory);
 		}
@@ -668,11 +666,11 @@ public class SmartImportTests {
 			job.setWorkingSets(null);
 			IStatus status = job.run(new NullProgressMonitor());
 
-			assertEquals("Import should have succeeded", IStatus.OK, status.getSeverity());
+			assertEquals(IStatus.OK, status.getSeverity(), "Import should have succeeded");
 			IProject project = ResourcesPlugin.getWorkspace().getRoot().getProject(tempDir.toFile().getName());
-			assertTrue("Project should have been imported", project.exists());
-			assertEquals("Working set manager must not be modified without working sets", 0, workingSetEvents.get());
-			assertEquals("Project must not be added to any working set", 0, workingSet.getElements().length);
+			assertTrue(project.exists(), "Project should have been imported");
+			assertEquals(0, workingSetEvents.get(), "Working set manager must not be modified without working sets");
+			assertEquals(0, workingSet.getElements().length, "Project must not be added to any working set");
 		} finally {
 			workingSetManager.removePropertyChangeListener(workingSetListener);
 			workingSetManager.removeWorkingSet(workingSet);

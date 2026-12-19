@@ -14,14 +14,14 @@
 
 package org.eclipse.ui.tests.preferences;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.util.IPropertyChangeListener;
 import org.eclipse.jface.util.PropertyChangeEvent;
 import org.eclipse.ui.tests.TestPlugin;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.3
@@ -53,20 +53,20 @@ public class ListenerRemovalTestCase {
 		testListener.listened = false;
 		preferenceStore.setValue(TestPreferenceInitializer.TEST_LISTENER_KEY,
 				TestPreferenceInitializer.TEST_SET_VALUE);
-		assertTrue("Listener not hit on set value", testListener.listened);
+		assertTrue(testListener.listened, "Listener not hit on set value");
 		testListener.listened = false;
 
 		// Check it is found when set to default
 		preferenceStore
 				.setToDefault(TestPreferenceInitializer.TEST_LISTENER_KEY);
-		assertTrue("Listener not hit on default value", testListener.listened);
+		assertTrue(testListener.listened, "Listener not hit on default value");
 		testListener.listened = false;
 
 		// Check that the listener is removed
 		preferenceStore.removePropertyChangeListener(testListener);
 		preferenceStore.setValue(TestPreferenceInitializer.TEST_LISTENER_KEY,
 				TestPreferenceInitializer.TEST_SET_VALUE);
-		assertFalse("Listener hit when removed", testListener.listened);
+		assertFalse(testListener.listened, "Listener hit when removed");
 
 //		 Check it is found when set to default
 		preferenceStore
@@ -77,8 +77,7 @@ public class ListenerRemovalTestCase {
 		testListener.listened = false;
 		preferenceStore.setValue(TestPreferenceInitializer.TEST_LISTENER_KEY,
 				TestPreferenceInitializer.TEST_SET_VALUE);
-		assertTrue("Listener not hit on second set value",
-				testListener.listened);
+		assertTrue(testListener.listened, "Listener not hit on second set value");
 		testListener.listened = false;
 
 		preferenceStore.removePropertyChangeListener(testListener);

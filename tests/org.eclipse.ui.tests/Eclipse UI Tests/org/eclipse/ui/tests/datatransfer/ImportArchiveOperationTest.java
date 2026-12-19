@@ -14,8 +14,8 @@
 package org.eclipse.ui.tests.datatransfer;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
 import java.net.URL;
@@ -39,13 +39,14 @@ import org.eclipse.ui.internal.wizards.datatransfer.TarFile;
 import org.eclipse.ui.internal.wizards.datatransfer.TarLeveledStructureProvider;
 import org.eclipse.ui.internal.wizards.datatransfer.ZipLeveledStructureProvider;
 import org.eclipse.ui.tests.TestPlugin;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.FileUtil;
 import org.eclipse.ui.wizards.datatransfer.ImportOperation;
-import org.junit.After;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(CloseTestWindowsExtension.class)
 public class ImportArchiveOperationTest implements IOverwriteQuery {
 	private static final String DATA_PATH_PREFIX = "data/org.eclipse.datatransferArchives/";
 
@@ -66,9 +67,6 @@ public class ImportArchiveOperationTest implements IOverwriteQuery {
 
 	private URL tarFileURL;
 
-	@Rule
-	public CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
-
 	@Override
 	public String queryOverwrite(String pathString) {
 		//Always return an empty String - we aren't
@@ -80,7 +78,7 @@ public class ImportArchiveOperationTest implements IOverwriteQuery {
 	 * Tear down. Delete the project we created and all of the
 	 * files on the file system.
 	 */
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		try {
 			project.delete(true, true, null);
@@ -293,13 +291,13 @@ public class ImportArchiveOperationTest implements IOverwriteQuery {
 		IPath path = IPath.fromOSString(localDirectory);
 		IResource targetFolder = project.findMember(path.makeRelative());
 
-		assertTrue("Import failed", targetFolder instanceof IContainer);
+		assertTrue(targetFolder instanceof IContainer, "Import failed");
 
 		IResource[] resources = ((IContainer) targetFolder).members();
 		if (!hasRootMembers) {
-			assertEquals("Import failed to import all directories", folderCount, resources.length);
+			assertEquals(folderCount, resources.length, "Import failed to import all directories");
 			for (IResource resource : resources) {
-				assertTrue("Import failed", resource instanceof IContainer);
+				assertTrue(resource instanceof IContainer, "Import failed");
 				verifyFolder((IContainer) resource);
 			}
 		} else {
@@ -307,8 +305,8 @@ public class ImportArchiveOperationTest implements IOverwriteQuery {
 				if (resource instanceof IContainer c) {
 					verifyFolder(c);
 				} else {
-					assertTrue("Root resource is not present or is not present as a file: " + rootResourceName,
-							resource instanceof IFile && rootResourceName.equals(resource.getName()));
+					assertTrue(resource instanceof IFile && rootResourceName.equals(resource.getName()),
+							"Root resource is not present or is not present as a file: " + rootResourceName);
 				}
 			}
 		}
@@ -320,7 +318,7 @@ public class ImportArchiveOperationTest implements IOverwriteQuery {
 	 */
 	private void verifyFolder(IContainer folder) throws CoreException {
 		IResource[] files = folder.members();
-		assertEquals("Import failed to import all files", fileNames.length, files.length);
+		assertEquals(fileNames.length, files.length, "Import failed to import all files");
 		for (String fileName : fileNames) {
 			int k;
 			for (k = 0; k < files.length; k++) {
@@ -328,7 +326,7 @@ public class ImportArchiveOperationTest implements IOverwriteQuery {
 					break;
 				}
 			}
-			assertTrue("Import failed to import file " + fileName, k < fileNames.length);
+			assertTrue(k < fileNames.length, "Import failed to import file " + fileName);
 		}
 	}
 

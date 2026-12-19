@@ -15,8 +15,8 @@
 package org.eclipse.ui.tests.datatransfer;
 
 import static org.eclipse.core.resources.ResourcesPlugin.getWorkspace;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.IOException;
@@ -89,8 +89,8 @@ public class ImportTestUtils {
 		}
 
 		static void assertFullBuildWasDone() {
-			assertEquals("This builder wasn't part of the building process", 1, instantiationCount.get());
-			assertEquals("Full build triggers", 1, fullBuildCallCount.get());
+			assertEquals(1, instantiationCount.get(), "This builder wasn't part of the building process");
+			assertEquals(1, fullBuildCallCount.get(), "Full build triggers");
 		}
 	}
 
@@ -124,14 +124,14 @@ public class ImportTestUtils {
 	static void assertBinFolderIsCleaned(String projectName) throws CoreException {
 		IWorkspaceRoot root = workspaceRoot();
 		IProject project = root.getProject(projectName);
-		assertTrue("Expected project to exist in workspace: " + projectName, project.isAccessible());
+		assertTrue(project.isAccessible(), "Expected project to exist in workspace: " + projectName);
 		assertBinFolderIsCleaned(project);
 	}
 
 	static void assertBinFolderIsCleaned(IProject project) throws CoreException {
 		IFolder bin = project.getFolder("bin");
-		assertTrue("Expected bin/ folder of project " + project.getName() + " to exist", bin.isAccessible());
-		assertEquals("Expected bin folder to be empty", Collections.EMPTY_LIST, Arrays.asList(bin.members()));
+		assertTrue(bin.isAccessible(), "Expected bin/ folder of project " + project.getName() + " to exist");
+		assertEquals(Collections.EMPTY_LIST, Arrays.asList(bin.members()), "Expected bin folder to be empty");
 	}
 
 	static void disableWorkspaceAutoBuild() throws CoreException {

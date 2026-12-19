@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.preferences;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.net.URL;
 import java.nio.file.Files;
@@ -26,9 +26,9 @@ import org.eclipse.jface.dialogs.IDialogSettingsProvider;
 import org.eclipse.jface.preference.PreferenceMemento;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.tests.TestPlugin;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class DialogSettingsCustomizationTest {
 
@@ -43,7 +43,7 @@ public class DialogSettingsCustomizationTest {
 	private PreferenceMemento memento;
 	private IDialogSettingsProvider dialogSettingsProvider;
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		testPlugin = TestPlugin.getDefault();
 		rootUrlValue = "platform:/plugin/" + testPlugin.getBundle().getSymbolicName() + "/data/dialog_settings_root";
@@ -58,7 +58,7 @@ public class DialogSettingsCustomizationTest {
 		memento = new PreferenceMemento();
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		Files.deleteIfExists(dialogSettingsPath);
 		if (Files.exists(dialogSettingsPathBackup)) {

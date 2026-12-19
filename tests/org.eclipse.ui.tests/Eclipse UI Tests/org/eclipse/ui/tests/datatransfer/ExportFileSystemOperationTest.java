@@ -14,8 +14,8 @@
 package org.eclipse.ui.tests.datatransfer;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -40,22 +40,19 @@ import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.core.tests.harness.FileSystemHelper;
 import org.eclipse.ui.dialogs.IOverwriteQuery;
 import org.eclipse.ui.internal.wizards.datatransfer.FileSystemExportOperation;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.FileUtil;
 import org.eclipse.ui.tests.internal.VirtualTestFileSystem;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TestName;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(CloseTestWindowsExtension.class)
 public class ExportFileSystemOperationTest implements IOverwriteQuery {
 
-	@Rule
-	public final CloseTestWindowsRule closeTestWindowsRule = new CloseTestWindowsRule();
-
-	@Rule
-	public final TestName testName = new TestName();
+	private String testName;
 
 	private static final String[] directoryNames = { "dir1", "dir2" };
 
@@ -70,9 +67,10 @@ public class ExportFileSystemOperationTest implements IOverwriteQuery {
 		return "";
 	}
 
-	@Before
-	public final void setUp() throws Exception {
-		project = FileUtil.createProject("Export" + testName.getMethodName());
+	@BeforeEach
+	public final void setUp(TestInfo testInfo) throws Exception {
+		testName = testInfo.getTestMethod().orElseThrow().getName();
+		project = FileUtil.createProject("Export" + testName);
 		File destination =
 			new File(FileSystemHelper.getRandomLocation(FileSystemHelper.getTempDir())
 				.toOSString());
@@ -93,7 +91,7 @@ public class ExportFileSystemOperationTest implements IOverwriteQuery {
 		}
 	}
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		// delete exported data
 		File root = new File(localDirectory);
@@ -211,7 +209,7 @@ public class ExportFileSystemOperationTest implements IOverwriteQuery {
 
 		// overwrite successful?
 		IStatus status = operation.getStatus();
-		assertTrue(status.toString(), status.isOK());
+		assertTrue(status.isOK(), status.toString());
 		// +1 for .settings
 		verifyFolders(directoryNames.length + 1);
 	}
@@ -252,9 +250,7 @@ public class ExportFileSystemOperationTest implements IOverwriteQuery {
 
 	private void verifyFiles(List<IResource> resources) {
 		for (IResource resource : resources) {
-			assertTrue(
-				"Export should have exported " + resource.getName(),
-				isFile(resource));
+			assertTrue(isFile(resource), "Export should have exported " + resource.getName());
 
 		}
 	}
@@ -267,7 +263,7 @@ public class ExportFileSystemOperationTest implements IOverwriteQuery {
 		File root;
 		if (includeRootFolder){
 			root = new File(localDirectory, project.getName());
-			assertTrue("Export failed: " + project.getName() + " folder does not exist", root.exists());
+			assertTrue(root.exists(), "Export failed: " + project.getName() + " folder does not exist");
 		}
 		else{
 			root = new File(localDirectory);
@@ -281,11 +277,10 @@ public class ExportFileSystemOperationTest implements IOverwriteQuery {
 				}
 			}
 		}
-		assertEquals("Export failed to Export all directories",
-				folderCount, directories.size());
+		assertEquals(folderCount, directories.size(), "Export failed to Export all directories");
 
 		for (File directory : directories) {
-			assertTrue("Export failed to export directory " + directory.getName(), directory.exists());
+			assertTrue(directory.exists(), "Export failed to export directory " + directory.getName());
 			verifyFolder(directory);
 		}
 	}
@@ -294,7 +289,7 @@ public class ExportFileSystemOperationTest implements IOverwriteQuery {
 		File[] files = directory.listFiles();
 		if (files != null){
 			for (File file : files) {
-				assertTrue("Export failed to export file: " + file.getName(), file.exists());
+				assertTrue(file.exists(), "Export failed to export file: " + file.getName());
 			}
 		}
 	}

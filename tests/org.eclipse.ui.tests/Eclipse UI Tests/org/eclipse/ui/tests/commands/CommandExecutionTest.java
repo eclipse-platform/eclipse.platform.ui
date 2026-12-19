@@ -14,8 +14,8 @@
 
 package org.eclipse.ui.tests.commands;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.ArrayList;
 
@@ -34,7 +34,7 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.handlers.HandlerUtil;
 import org.eclipse.ui.handlers.IHandlerService;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.103
@@ -94,7 +94,7 @@ public class CommandExecutionTest {
 
 	private void compare(String[] calls, ArrayList<Pair> methods) {
 		for (int i = 0; i < calls.length && i < methods.size(); i++) {
-			assertEquals("call " + i, calls[i], methods.get(i).key);
+			assertEquals(calls[i], methods.get(i).key, "call " + i);
 		}
 		assertEquals(calls.length, methods.size());
 	}
@@ -140,8 +140,8 @@ public class CommandExecutionTest {
 	 * received an event compatible with {@link HandlerUtil} methods.
 	 */
 	private void verifyHandlerUtilAccessDuringPreExecute(EL listener) {
-		assertNotNull("HandlerUtil.getActiveWorkbenchWindow() returned null during ICommandListener.preExecute().",
-				listener.wbw);
+		assertNotNull(listener.wbw,
+				"HandlerUtil.getActiveWorkbenchWindow() returned null during ICommandListener.preExecute().");
 	}
 
 	@Test

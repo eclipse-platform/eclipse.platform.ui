@@ -15,9 +15,9 @@
 
 package org.eclipse.ui.tests.commands;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.commands.Command;
 import org.eclipse.core.commands.ExecutionException;
@@ -33,23 +33,23 @@ import org.eclipse.ui.handlers.IHandlerService;
 import org.eclipse.ui.handlers.RegistryToggleState;
 import org.eclipse.ui.menus.UIElement;
 import org.eclipse.ui.services.IServiceLocator;
-import org.junit.Before;
-import org.junit.FixMethodOrder;
-import org.junit.Test;
-import org.junit.runners.MethodSorters;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 
 /**
  * @since 3.5
  * @author Prakash G.R.
  */
-@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+@TestMethodOrder(MethodOrderer.MethodName.class)
 public class ToggleStateTest {
 
 	private final IWorkbench fWorkbench = PlatformUI.getWorkbench();
 	private ICommandService commandService;
 	private IHandlerService handlerService;
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		commandService = fWorkbench.getService(ICommandService.class);
 		handlerService = fWorkbench.getService(IHandlerService.class);
@@ -81,9 +81,8 @@ public class ToggleStateTest {
 	@Test
 	public void test02ExceptionThrown() throws Exception {
 		Command command3 = commandService.getCommand("org.eclipse.ui.tests.toggleStateCommand3");
-		assertThrows(
-				"Command3 doesn't have any state. An exception must be thrown from the handler, when trying to change that",
-				ExecutionException.class, () -> handlerService.executeCommand(command3.getId(), null));
+		assertThrows(ExecutionException.class, () -> handlerService.executeCommand(command3.getId(), null),
+				"Command3 doesn't have any state. An exception must be thrown from the handler, when trying to change that");
 	}
 
 	static class MyUIElement extends UIElement{
