@@ -16,13 +16,13 @@ package org.eclipse.ui.tests.propertysheet;
 
 import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 
@@ -47,8 +47,8 @@ import org.eclipse.ui.part.ShowInContext;
 import org.eclipse.ui.tests.SelectionProviderView;
 import org.eclipse.ui.views.properties.PropertySheet;
 import org.eclipse.ui.views.properties.PropertyShowInContext;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.5
@@ -57,7 +57,7 @@ public class NewPropertySheetHandlerTest extends AbstractPropertySheetTest {
 
 	private TestNewPropertySheetHandler testNewPropertySheetHandler;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		testNewPropertySheetHandler = new TestNewPropertySheetHandler();
 	}

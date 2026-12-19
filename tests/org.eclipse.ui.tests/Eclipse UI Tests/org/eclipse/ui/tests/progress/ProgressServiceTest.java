@@ -31,9 +31,9 @@ import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.progress.FinishedJobs;
 import org.eclipse.ui.internal.progress.ProgressMonitorJobsDialog;
 import org.eclipse.ui.progress.IProgressService;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class ProgressServiceTest extends ProgressTestCase {
 
@@ -43,7 +43,7 @@ public class ProgressServiceTest extends ProgressTestCase {
 	private IProgressService progressService;
 
 	@Override
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
 		progressService = PlatformUI.getWorkbench().getProgressService();
@@ -51,7 +51,7 @@ public class ProgressServiceTest extends ProgressTestCase {
 	}
 
 	@Override
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		FinishedJobs.getInstance().clearAll();
 		WorkbenchPlugin.getDefault().getPreferenceStore().setToDefault(IPreferenceConstants.RUN_IN_BACKGROUND);

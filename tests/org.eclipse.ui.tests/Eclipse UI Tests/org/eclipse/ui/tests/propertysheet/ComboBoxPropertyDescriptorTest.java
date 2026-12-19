@@ -13,16 +13,16 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.propertysheet;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import org.eclipse.jface.viewers.ILabelProvider;
 import org.eclipse.jface.viewers.LabelProvider;
 import org.eclipse.ui.views.properties.ComboBoxLabelProvider;
 import org.eclipse.ui.views.properties.ComboBoxPropertyDescriptor;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test for new functionality pertaining to Bug 21013.
@@ -39,12 +39,12 @@ public class ComboBoxPropertyDescriptorTest {
 
 	private ComboBoxPropertyDescriptor descriptor;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		descriptor = new ComboBoxPropertyDescriptor(ID, NAME, values);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 	}
 
@@ -54,13 +54,13 @@ public class ComboBoxPropertyDescriptorTest {
 	@Test
 	public void testGetDefaultLabelProvider() {
 		ILabelProvider provider = descriptor.getLabelProvider();
-		assertEquals("Default label provider is of the wrong type", //$NON-NLS-1$
-				ComboBoxLabelProvider.class, provider.getClass());
+		assertEquals(//$NON-NLS-1$
+				ComboBoxLabelProvider.class, provider.getClass(), "Default label provider is of the wrong type");
 
 		for (int i = 0; i < values.length; i++) {
 			String expected = values[i];
-			assertEquals("Wrong label provided", //$NON-NLS-1$
-					expected, provider.getText(Integer.valueOf(i)));
+			assertEquals(//$NON-NLS-1$
+					expected, provider.getText(Integer.valueOf(i)), "Wrong label provided");
 
 		}
 
@@ -77,9 +77,9 @@ public class ComboBoxPropertyDescriptorTest {
 	 * @param element the element to test.
 	 */
 	public void testWrongLabel(ILabelProvider provider, Object element) {
-		assertEquals("Wrong label provided in bad case", //$NON-NLS-1$
+		assertEquals(//$NON-NLS-1$
 				"", //$NON-NLS-1$
-				provider.getText(element));
+				provider.getText(element), "Wrong label provided in bad case");
 	}
 
 	/**
@@ -90,8 +90,8 @@ public class ComboBoxPropertyDescriptorTest {
 		ILabelProvider provider = new LabelProvider();
 		descriptor.setLabelProvider(provider);
 		ILabelProvider descProvider = descriptor.getLabelProvider();
-		assertSame("Wrong label provider", //$NON-NLS-1$
-				provider, descProvider);
+		assertSame(//$NON-NLS-1$
+				provider, descProvider, "Wrong label provider");
 	}
 
 }

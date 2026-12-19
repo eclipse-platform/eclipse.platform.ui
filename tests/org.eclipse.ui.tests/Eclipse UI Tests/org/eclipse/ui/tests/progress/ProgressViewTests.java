@@ -16,9 +16,9 @@ package org.eclipse.ui.tests.progress;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEventsUntil;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,21 +37,21 @@ import org.eclipse.ui.internal.progress.ProgressInfoItem;
 import org.eclipse.ui.internal.progress.ProgressManager;
 import org.eclipse.ui.internal.progress.TaskInfo;
 import org.eclipse.ui.progress.IProgressConstants;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class ProgressViewTests extends ProgressTestCase {
 
 	@Override
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		super.doSetUp();
 		FinishedJobs.getInstance().clearAll();
 	}
 
 	@Override
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		FinishedJobs.getInstance().clearAll();
 		super.doTearDown();
@@ -85,7 +85,7 @@ public class ProgressViewTests extends ProgressTestCase {
 		IWorkbenchPage activePage = window.getActivePage();
 		activePage.setPartState(activePage.getActivePartReference(), IWorkbenchPage.STATE_MINIMIZED);
 		processEvents();
-		assertFalse("Progress view still visible.", activePage.isPartVisible(progressView));
+		assertFalse(activePage.isPartVisible(progressView), "Progress view still visible.");
 
 		// run the jobs, view is hidden
 		Job job1 = runDummyJob();
@@ -196,10 +196,10 @@ public class ProgressViewTests extends ProgressTestCase {
 			processEventsUntil(() -> false, 500);
 
 			ProgressInfoItem[] progressInfoItems = progressView.getViewer().getProgressInfoItems();
-			assertEquals("Not all jobs visible in progress view", allJobs.size(), progressInfoItems.length);
+			assertEquals(allJobs.size(), progressInfoItems.length, "Not all jobs visible in progress view");
 			Object[] expected = allJobs.toArray();
 			Object[] actual = Arrays.stream(progressInfoItems).map(pi -> pi.getJobInfos()[0].getJob()).toArray();
-			assertArrayEquals("Wrong job order", expected, actual);
+			assertArrayEquals(expected, actual, "Wrong job order");
 		} finally {
 			for (DummyJob job : jobsToSchedule) {
 				job.shouldFinish = true;
@@ -219,7 +219,7 @@ public class ProgressViewTests extends ProgressTestCase {
 			job.join();
 			// Flush any pending throttled updates.
 			processEventsUntil(() -> false, 500);
-			assertEquals("Short job should not appear in the progress view", 0, countJobs(job));
+			assertEquals(0, countJobs(job), "Short job should not appear in the progress view");
 		} finally {
 			System.clearProperty(ProgressManager.GRACE_PERIOD_PROPERTY);
 			processEvents();
@@ -240,11 +240,11 @@ public class ProgressViewTests extends ProgressTestCase {
 			processEventsUntil(() -> job.inProgress, TimeUnit.SECONDS.toMillis(3));
 			// Within the grace period the job must not be shown yet.
 			if (System.currentTimeMillis() - start < grace) {
-				assertEquals("Job appeared before its grace period elapsed", 0, countJobs(job));
+				assertEquals(0, countJobs(job), "Job appeared before its grace period elapsed");
 			}
 			// Once the grace period elapses, the job appears.
 			processEventsUntil(() -> countJobs(job) == 1, grace + TimeUnit.SECONDS.toMillis(5));
-			assertEquals("Job did not appear after its grace period", 1, countJobs(job));
+			assertEquals(1, countJobs(job), "Job did not appear after its grace period");
 		} finally {
 			job.shouldFinish = true;
 			job.cancel();

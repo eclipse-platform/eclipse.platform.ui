@@ -15,12 +15,12 @@
 package org.eclipse.ui.tests.propertysheet;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 
@@ -54,9 +54,9 @@ import org.eclipse.ui.views.properties.PropertySheet;
 import org.eclipse.ui.views.properties.PropertySheetEntry;
 import org.eclipse.ui.views.properties.PropertySheetPage;
 import org.eclipse.ui.views.properties.PropertyShowInContext;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.osgi.framework.Bundle;
 
 /**
@@ -97,7 +97,7 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 
 	private IProject project;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		testPropertySheetPage = new TestPropertySheetPage();
 		// open the property sheet with the TestPropertySheetPage
@@ -115,7 +115,7 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 
 
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		activePage.resetPerspective();
 		// reset the exception to null
@@ -182,8 +182,7 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 		TestPropertySheetPage secondPage = (TestPropertySheetPage) propertySheet
 				.getCurrentPage();
 
-		assertNotSame("PropertySheet hasn't changed selection", firstSelection,
-				secondPage.getSelection());
+		assertNotSame(firstSelection, secondPage.getSelection(), "PropertySheet hasn't changed selection");
 	}
 
 	/**
@@ -207,8 +206,7 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 				.getCurrentPage();
 
 		assertEquals(testPropertySheetPage2, secondPage);
-		assertNotSame("PropertySheet hasn't changed selection", firstPart,
-				secondPage.getSelection());
+		assertNotSame(firstPart, secondPage.getSelection(), "PropertySheet hasn't changed selection");
 		Platform.getAdapterManager().unregisterAdapters(testPropertySheetPage2,
 				org.eclipse.ui.tests.session.NonRestorableView.class);
 	}
@@ -240,11 +238,9 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 
 		TestPropertySheetPage secondPage = (TestPropertySheetPage) propertySheet
 				.getCurrentPage();
-		assertEquals("PropertySheet has changed page", firstPage, secondPage);
-		assertEquals("PropertySheetPage has changed selection", firstSelection,
-				secondPage.getSelection());
-		assertEquals("PropertySheetPage has changed part", firstPart,
-				secondPage.getPart());
+		assertEquals(firstPage, secondPage, "PropertySheet has changed page");
+		assertEquals(firstSelection, secondPage.getSelection(), "PropertySheetPage has changed selection");
+		assertEquals(firstPart, secondPage.getPart(), "PropertySheetPage has changed part");
 		Platform.getAdapterManager().unregisterAdapters(testPropertySheetPage2,
 				org.eclipse.ui.tests.session.NonRestorableView.class);
 	}
@@ -326,7 +322,7 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 		executeNewPropertySheetHandler();
 
 		IAction pinAction = getPinPropertySheetAction(propertySheet);
-		assertTrue("Parent property sheet isn't pinned", pinAction.isChecked());
+		assertTrue(pinAction.isChecked(), "Parent property sheet isn't pinned");
 	}
 
 	/**
@@ -360,23 +356,22 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 		IViewPart bookmarks = activePage.showView(IPageLayout.ID_BOOKMARKS);
 
 		// verify that the 'Navigator' uses a regular property sheet page
-		assertTrue(
-				"The 'Properties' view should render the content of the 'Bookmarks' in a regular property sheet page",
-				propertySheet.getCurrentPage() instanceof PropertySheetPage);
+		assertTrue(propertySheet.getCurrentPage() instanceof PropertySheetPage,
+				"The 'Properties' view should render the content of the 'Bookmarks' in a regular property sheet page");
 
 		// show the 'Project Explorer'
 		IViewPart projectExplorer = activePage.showView(IPageLayout.ID_PROJECT_EXPLORER);
 		// have the 'Project Explorer' select it
 		projectExplorer.getSite().getSelectionProvider().setSelection(selection);
 
-		assertFalse("The 'Navigator' should be hidden behind the 'Project Explorer'",
-				activePage.isPartVisible(bookmarks));
-		assertTrue("The 'Project Explorer' should be visible in front of the 'Navigator'",
-				activePage.isPartVisible(projectExplorer));
+		assertFalse(activePage.isPartVisible(bookmarks),
+				"The 'Navigator' should be hidden behind the 'Project Explorer'");
+		assertTrue(activePage.isPartVisible(projectExplorer),
+				"The 'Project Explorer' should be visible in front of the 'Navigator'");
 
 		// verify that the 'Project Explorer' uses a non-standard property sheet page
-		assertFalse("The 'Properties' view should be showing the content of the 'Project Explorer' in a tabbed property sheet, not a regular one",
-				propertySheet.getCurrentPage() instanceof PropertySheetPage);
+		assertFalse(propertySheet.getCurrentPage() instanceof PropertySheetPage,
+				"The 'Properties' view should be showing the content of the 'Project Explorer' in a tabbed property sheet, not a regular one");
 
 		// pin the tabbed property sheet page
 		IAction action = getPinPropertySheetAction(propertySheet);
@@ -389,8 +384,8 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 		activePage.activate(bookmarks);
 
 		// verify that the page is not a non-standard property sheet page
-		assertFalse("The 'Properties' view should still be on the content of the 'Project Explorer' rendering a tabbed property sheet",
-				propertySheet.getCurrentPage() instanceof PropertySheetPage);
+		assertFalse(propertySheet.getCurrentPage() instanceof PropertySheetPage,
+				"The 'Properties' view should still be on the content of the 'Project Explorer' rendering a tabbed property sheet");
 	}
 
 	/**
@@ -458,12 +453,12 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 
 		if (standardPage) {
 			// verify that the contributing view uses standard property sheet page
-			assertTrue("The 'Properties' view should be showing the content of the contributing view (" + contributingView.getTitle() + ") in a regular property page",
-					propertySheet.getCurrentPage() instanceof PropertySheetPage);
+			assertTrue(propertySheet.getCurrentPage() instanceof PropertySheetPage,
+					"The 'Properties' view should be showing the content of the contributing view (" + contributingView.getTitle() + ") in a regular property page");
 		} else {
 			// verify that the contributing view uses non-standard property sheet page
-			assertFalse("The 'Properties' view should be showing the content of the contributing view (" + contributingView.getTitle() + ") in a non-standard customiezd page",
-					propertySheet.getCurrentPage() instanceof PropertySheetPage);
+			assertFalse(propertySheet.getCurrentPage() instanceof PropertySheetPage,
+					"The 'Properties' view should be showing the content of the contributing view (" + contributingView.getTitle() + ") in a non-standard customiezd page");
 		}
 
 		// add our log listener so we can monitor for failures when switching perspectives
@@ -591,21 +586,20 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 				root.setAccessible(true);
 				PropertySheetEntry pse = (PropertySheetEntry) root.get(psp);
 				IPropertySheetEntry[] entries = pse.getChildEntries();
-				assertTrue("The 'Properties' view should be showing the content of the contributing view ("
-						+ contributingView.getTitle() + "), but shows nothing", entries.length > 0);
-			} else {
-				assertTrue(
+				assertTrue(entries.length > 0,
 						"The 'Properties' view should be showing the content of the contributing view ("
-								+ contributingView.getTitle() + ") in a regular property page",
-						currentPage instanceof PropertySheetPage);
+						+ contributingView.getTitle() + "), but shows nothing");
+			} else {
+				assertTrue(currentPage instanceof PropertySheetPage,
+						"The 'Properties' view should be showing the content of the contributing view ("
+								+ contributingView.getTitle() + ") in a regular property page");
 			}
 		} else {
 			// verify that the contributing view uses non-standard property
 			// sheet page
-			assertFalse(
+			assertFalse(currentPage instanceof PropertySheetPage,
 					"The 'Properties' view should be showing the content of the contributing view ("
-							+ contributingView.getTitle() + ") in a non-standard customiezd page",
-					currentPage instanceof PropertySheetPage);
+							+ contributingView.getTitle() + ") in a non-standard customiezd page");
 		}
 
 	}
