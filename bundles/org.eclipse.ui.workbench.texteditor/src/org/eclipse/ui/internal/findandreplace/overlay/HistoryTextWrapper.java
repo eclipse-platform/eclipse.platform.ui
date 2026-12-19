@@ -20,11 +20,15 @@ import org.eclipse.swt.events.FocusListener;
 import org.eclipse.swt.events.KeyListener;
 import org.eclipse.swt.events.ModifyListener;
 import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.graphics.Font;
+import org.eclipse.swt.graphics.FontData;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.ToolItem;
 import org.eclipse.swt.widgets.Widget;
@@ -42,11 +46,15 @@ import org.eclipse.ui.internal.findandreplace.HistoryStore;
  * normal {@code Text}.
  */
 public class HistoryTextWrapper extends Composite {
+	private static final float STATUS_FONT_SCALE = 0.85f;
+
 	final private Text textBar;
 	final private AccessibleToolBar tools;
 	final private ToolItem dropDown;
 	final private HistoryStore history;
 	private SearchHistoryMenu menu;
+	private Label statusLabel;
+	private Font statusFont;
 
 	public HistoryTextWrapper(HistoryStore history, Composite parent, int style) {
 		super(parent, SWT.NONE);
@@ -199,6 +207,48 @@ public class HistoryTextWrapper extends Composite {
 	public void notifyListeners(int eventType, Event event) {
 		super.notifyListeners(eventType, event);
 		textBar.notifyListeners(eventType, event);
+	}
+
+	Label createStatusLabel(Color foreground) {
+		statusLabel = new Label(this, SWT.NONE);
+		statusLabel.moveAbove(tools);
+		statusLabel.setForeground(foreground);
+		FontData[] fontData = textBar.getFont().getFontData();
+		for (FontData data : fontData) {
+			data.setHeight(Math.max(1, Math.round(data.getHeight() * STATUS_FONT_SCALE)));
+		}
+		statusFont = new Font(getDisplay(), fontData);
+		statusLabel.setFont(statusFont);
+		addDisposeListener(__ -> statusFont.dispose());
+		GridDataFactory.fillDefaults().align(GridData.END, GridData.CENTER).exclude(true).applyTo(statusLabel);
+		statusLabel.setVisible(false);
+		return statusLabel;
+	}
+
+	public void setStatusMessage(String message) {
+		if (!okayToUse(statusLabel) || message.equals(statusLabel.getText())) {
+			return;
+		}
+		statusLabel.setText(message);
+		layout(true);
+	}
+
+	public String getStatusMessage() {
+		return okayToUse(statusLabel) ? statusLabel.getText() : ""; //$NON-NLS-1$
+	}
+
+	// The caller is responsible for layouting
+	public void setStatusMessageShown(boolean shown) {
+		if (!okayToUse(statusLabel)) {
+			return;
+		}
+		boolean visible = shown && !statusLabel.getText().isEmpty();
+		if (visible == statusLabel.getVisible()) {
+			return;
+		}
+		((GridData) statusLabel.getLayoutData()).exclude = !visible;
+		((GridLayout) getLayout()).numColumns = visible ? 3 : 2;
+		statusLabel.setVisible(visible);
 	}
 
 	public Text getTextBar() {

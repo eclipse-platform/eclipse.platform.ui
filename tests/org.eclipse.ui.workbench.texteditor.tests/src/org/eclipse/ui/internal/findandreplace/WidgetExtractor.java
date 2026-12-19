@@ -21,6 +21,7 @@ import java.util.List;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.ToolBar;
 import org.eclipse.swt.widgets.ToolItem;
 import org.eclipse.swt.widgets.Widget;
@@ -48,6 +49,10 @@ public final class WidgetExtractor {
 
 	public Button findButton(String id) {
 		return findWidget(rootContainer, Button.class, id);
+	}
+
+	public Label findLabel(String id) {
+		return findWidget(rootContainer, Label.class, id);
 	}
 
 	public ToolItem findToolItem(String id) {
