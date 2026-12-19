@@ -91,6 +91,9 @@ public class ViewerItemsLimitTest {
 
 	@Before
 	public final void setUp() throws Exception {
+		// Closing and reopening the perspective replaces a popup shell of the window,
+		// which would be detected as leak
+		closeTestWindows.disableLeakChecks();
 		cleanUp();
 		preferenceStore = WorkbenchPlugin.getDefault().getPreferenceStore();
 		int viewLimit = preferenceStore.getInt(IWorkbenchPreferenceConstants.LARGE_VIEW_LIMIT);
