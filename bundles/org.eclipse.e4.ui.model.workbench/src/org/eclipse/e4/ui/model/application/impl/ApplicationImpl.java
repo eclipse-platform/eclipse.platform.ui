@@ -21,6 +21,7 @@ import java.util.Map;
 import org.eclipse.e4.core.contexts.IEclipseContext;
 import org.eclipse.e4.ui.model.application.MAddon;
 import org.eclipse.e4.ui.model.application.MApplication;
+import org.eclipse.e4.ui.model.application.MPreferencePageDescriptor;
 import org.eclipse.e4.ui.model.application.commands.MBindingContext;
 import org.eclipse.e4.ui.model.application.commands.MBindingTable;
 import org.eclipse.e4.ui.model.application.commands.MBindingTableContainer;
@@ -84,6 +85,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *   <li>{@link org.eclipse.e4.ui.model.application.impl.ApplicationImpl#getCommands <em>Commands</em>}</li>
  *   <li>{@link org.eclipse.e4.ui.model.application.impl.ApplicationImpl#getAddons <em>Addons</em>}</li>
  *   <li>{@link org.eclipse.e4.ui.model.application.impl.ApplicationImpl#getCategories <em>Categories</em>}</li>
+ *   <li>{@link org.eclipse.e4.ui.model.application.impl.ApplicationImpl#getPreferencePages <em>Preference Pages</em>}</li>
  * </ul>
  *
  * @since 1.0
@@ -249,6 +251,17 @@ public class ApplicationImpl extends ElementContainerImpl<MWindow> implements MA
 	 * @ordered
 	 */
 	protected EList<MCategory> categories;
+
+	/**
+	 * The cached value of the '{@link #getPreferencePages() <em>Preference Pages</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getPreferencePages()
+	 * @since 2.5
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<MPreferencePageDescriptor> preferencePages;
 
 	protected Map<String, MCommand> elementIdToCommandMap;
 
@@ -537,6 +550,21 @@ public class ApplicationImpl extends ElementContainerImpl<MWindow> implements MA
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * @since 2.5
+	 * @generated
+	 */
+	@Override
+	public List<MPreferencePageDescriptor> getPreferencePages() {
+		if (preferencePages == null) {
+			preferencePages = new EObjectContainmentEList<>(MPreferencePageDescriptor.class,
+					this, ApplicationPackageImpl.APPLICATION__PREFERENCE_PAGES);
+		}
+		return preferencePages;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @since 1.2
 	 * @generated
 	 */
@@ -589,6 +617,8 @@ public class ApplicationImpl extends ElementContainerImpl<MWindow> implements MA
 			return ((InternalEList<?>) getAddons()).basicRemove(otherEnd, msgs);
 		case ApplicationPackageImpl.APPLICATION__CATEGORIES:
 			return ((InternalEList<?>) getCategories()).basicRemove(otherEnd, msgs);
+		case ApplicationPackageImpl.APPLICATION__PREFERENCE_PAGES:
+			return ((InternalEList<?>) getPreferencePages()).basicRemove(otherEnd, msgs);
 		default:
 			return super.eInverseRemove(otherEnd, featureID, msgs);
 		}
@@ -636,6 +666,8 @@ public class ApplicationImpl extends ElementContainerImpl<MWindow> implements MA
 			return getAddons();
 		case ApplicationPackageImpl.APPLICATION__CATEGORIES:
 			return getCategories();
+		case ApplicationPackageImpl.APPLICATION__PREFERENCE_PAGES:
+			return getPreferencePages();
 		default:
 			return super.eGet(featureID, resolve, coreType);
 		}
@@ -709,6 +741,10 @@ public class ApplicationImpl extends ElementContainerImpl<MWindow> implements MA
 			getCategories().clear();
 			getCategories().addAll((Collection<? extends MCategory>) newValue);
 			return;
+		case ApplicationPackageImpl.APPLICATION__PREFERENCE_PAGES:
+			getPreferencePages().clear();
+			getPreferencePages().addAll((Collection<? extends MPreferencePageDescriptor>) newValue);
+			return;
 		default:
 			super.eSet(featureID, newValue);
 			return;
@@ -768,6 +804,9 @@ public class ApplicationImpl extends ElementContainerImpl<MWindow> implements MA
 		case ApplicationPackageImpl.APPLICATION__CATEGORIES:
 			getCategories().clear();
 			return;
+		case ApplicationPackageImpl.APPLICATION__PREFERENCE_PAGES:
+			getPreferencePages().clear();
+			return;
 		default:
 			super.eUnset(featureID);
 			return;
@@ -812,6 +851,8 @@ public class ApplicationImpl extends ElementContainerImpl<MWindow> implements MA
 			return addons != null && !addons.isEmpty();
 		case ApplicationPackageImpl.APPLICATION__CATEGORIES:
 			return categories != null && !categories.isEmpty();
+		case ApplicationPackageImpl.APPLICATION__PREFERENCE_PAGES:
+			return preferencePages != null && !preferencePages.isEmpty();
 		default:
 			return super.eIsSet(featureID);
 		}

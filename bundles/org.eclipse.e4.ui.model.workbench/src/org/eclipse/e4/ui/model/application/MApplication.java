@@ -61,6 +61,7 @@ import org.eclipse.e4.ui.model.application.ui.menu.MTrimContributions;
  *   <li>{@link org.eclipse.e4.ui.model.application.MApplication#getCommands <em>Commands</em>}</li>
  *   <li>{@link org.eclipse.e4.ui.model.application.MApplication#getAddons <em>Addons</em>}</li>
  *   <li>{@link org.eclipse.e4.ui.model.application.MApplication#getCategories <em>Categories</em>}</li>
+ *   <li>{@link org.eclipse.e4.ui.model.application.MApplication#getPreferencePages <em>Preference Pages</em>}</li>
  * </ul>
  *
  * @model
@@ -123,6 +124,23 @@ public interface MApplication extends MElementContainer<MWindow>, MContext, MHan
 	 * @generated
 	 */
 	List<MCategory> getCategories();
+
+	/**
+	 * Returns the value of the '<em><b>Preference Pages</b></em>' containment reference list.
+	 * The list contents are of type {@link org.eclipse.e4.ui.model.application.MPreferencePageDescriptor}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * <p>
+	 * This is the list of descriptors for the preference pages contributed to the application.
+	 * </p>
+	 * @since 2.5
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Preference Pages</em>' containment reference list.
+	 * @model containment="true"
+	 * @generated
+	 */
+	List<MPreferencePageDescriptor> getPreferencePages();
 
 	/**
 	 * <!-- begin-user-doc -->
