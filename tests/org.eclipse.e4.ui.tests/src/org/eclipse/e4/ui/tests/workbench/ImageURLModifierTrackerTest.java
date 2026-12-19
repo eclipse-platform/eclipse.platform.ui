@@ -21,10 +21,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.eclipse.core.runtime.Adapters;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.jface.internal.provisional.resource.IImageURLModifier;
-import org.eclipse.jface.resource.ImageDescriptor;
+import org.eclipse.jface.internal.provisional.resource.ImageURLModifiers;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +43,7 @@ public class ImageURLModifierTrackerTest {
 	private final BundleContext context = FrameworkUtil.getBundle(ImageURLModifierTrackerTest.class)
 			.getBundleContext();
 	private final List<ServiceRegistration<IImageURLModifier>> registrations = new ArrayList<>();
-	private ImageDescriptor descriptor;
+	private URL original;
 
 	@BeforeAll
 	public static void startWorkbenchBundle() throws Exception {
@@ -54,7 +53,7 @@ public class ImageURLModifierTrackerTest {
 
 	@BeforeEach
 	public void setUp() throws Exception {
-		descriptor = ImageDescriptor.createFromURL(URI.create("file:/original.png").toURL());
+		original = URI.create("file:/original.png").toURL();
 	}
 
 	@AfterEach
@@ -114,6 +113,8 @@ public class ImageURLModifierTrackerTest {
 	}
 
 	private String resolvedURL() {
-		return Adapters.adapt(descriptor, URL.class).toExternalForm();
+		IImageURLModifier modifier = ImageURLModifiers.getURLModifier();
+		URL modified = modifier == null ? null : modifier.modifyURL(original);
+		return (modified == null ? original : modified).toExternalForm();
 	}
 }
