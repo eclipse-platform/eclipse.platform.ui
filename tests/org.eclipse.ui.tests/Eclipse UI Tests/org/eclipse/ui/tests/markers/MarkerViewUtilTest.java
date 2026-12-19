@@ -13,7 +13,7 @@
  ******************************************************************************/
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
@@ -25,9 +25,9 @@ import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.views.markers.MarkerViewUtil;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * MarkerViewUtilTest are the test for the marker view util.
@@ -38,7 +38,7 @@ public class MarkerViewUtilTest {
 
 	private IProject project;
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		project = ResourcesPlugin.getWorkspace().getRoot().getProject("tests");
 		if (!project.exists()) {
@@ -50,7 +50,7 @@ public class MarkerViewUtilTest {
 		}
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		if (project.exists()) {
 			project.delete(true, null);

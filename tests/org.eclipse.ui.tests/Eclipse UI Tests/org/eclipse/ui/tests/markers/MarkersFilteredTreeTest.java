@@ -14,9 +14,9 @@
 
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -52,9 +52,9 @@ import org.eclipse.ui.internal.views.markers.MarkersTreeViewer;
 import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.tests.harness.util.FileUtil;
 import org.eclipse.ui.views.markers.internal.MarkerMessages;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for the filtered tree used by all markers views, i.e. for the search
@@ -118,7 +118,7 @@ public class MarkersFilteredTreeTest {
 	/** All views opened by a test, so that they can be reset and closed again. */
 	private final Set<IViewPart> openedViews = new LinkedHashSet<>();
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
 		uniqueToken = "Zzq" + System.nanoTime();
@@ -127,7 +127,7 @@ public class MarkersFilteredTreeTest {
 		getPreferenceStore().setToDefault(IWorkbenchPreferenceConstants.INITIALLY_SHOW_FILTER_TEXT_IN_MARKER_VIEWS);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		getPreferenceStore().setToDefault(IWorkbenchPreferenceConstants.INITIALLY_SHOW_FILTER_TEXT_IN_MARKER_VIEWS);
 		for (IViewPart view : openedViews) {
@@ -274,8 +274,8 @@ public class MarkersFilteredTreeTest {
 			IViewPart view = openViewInDefaultState(viewId);
 			IAction toggle = getShowFilterTextAction(view);
 
-			assertTrue(viewId + ": the toggle is expected to be checked while the search box is shown",
-					toggle.isChecked());
+			assertTrue(toggle.isChecked(),
+					viewId + ": the toggle is expected to be checked while the search box is shown");
 
 			// the framework updates the checked state before running the action
 			toggle.setChecked(false);
@@ -363,13 +363,13 @@ public class MarkersFilteredTreeTest {
 		IViewPart view = openViewInDefaultState(viewId);
 		FilteredTree filteredTree = getFilteredTree(view);
 
-		assertTrue(viewId + " filtered tree is expected to host the markers viewer",
-				filteredTree.getViewer() instanceof MarkersTreeViewer);
+		assertTrue(filteredTree.getViewer() instanceof MarkersTreeViewer,
+				viewId + " filtered tree is expected to host the markers viewer");
 
 		Text filterControl = getFilterControl(view);
-		assertEquals(viewId + " is expected to show the markers specific hint",
-				MarkerMessages.MarkerView_searchFilterInitialText, filterControl.getMessage());
-		assertEquals("the hint must not be shown as the field's value", "", filterControl.getText());
+		assertEquals(MarkerMessages.MarkerView_searchFilterInitialText, filterControl.getMessage(),
+				viewId + " is expected to show the markers specific hint");
+		assertEquals("", filterControl.getText(), "the hint must not be shown as the field's value");
 	}
 
 	private void verifySearchBoxCanBeHiddenAndShown(String viewId) throws Exception {
@@ -408,7 +408,7 @@ public class MarkersFilteredTreeTest {
 
 		setSearchBoxVisible(view, false);
 
-		assertEquals("hiding the search box must reset the filter text", "", getFilterControl(view).getText());
+		assertEquals("", getFilterControl(view).getText(), "hiding the search box must reset the filter text");
 		waitUntil(viewId + ": markers stayed filtered out although the search box was hidden", view,
 				showsBothMarkers());
 	}
@@ -435,10 +435,11 @@ public class MarkersFilteredTreeTest {
 		setFilterText(view, NOT_MATCHING_PATTERN);
 		int[] noneShown = waitForDescriptionCounts(viewId + ": no marker matches the search box", view, 0);
 
-		assertTrue(viewId + ": the view is expected to hold at least the two markers created by this test, but the"
-				+ " description reported a total of " + oneShown[1], oneShown[1] >= 2);
-		assertEquals(viewId + ": the search box must not change the total number of markers reported", oneShown[1],
-				noneShown[1]);
+		assertTrue(oneShown[1] >= 2,
+				viewId + ": the view is expected to hold at least the two markers created by this test, but the"
+				+ " description reported a total of " + oneShown[1]);
+		assertEquals(oneShown[1], noneShown[1],
+				viewId + ": the search box must not change the total number of markers reported");
 	}
 
 	/**
@@ -500,9 +501,9 @@ public class MarkersFilteredTreeTest {
 	}
 
 	private static void assertSearchBoxVisibility(String message, IViewPart view, boolean expectedVisible) {
-		assertEquals(message, expectedVisible, getShowFilterTextAction(view).isChecked());
-		assertEquals(message, expectedVisible, getFilteredTree(view).isShowFilterControls());
-		assertEquals(message, expectedVisible, getFilterComposite(view).getVisible());
+		assertEquals(expectedVisible, getShowFilterTextAction(view).isChecked(), message);
+		assertEquals(expectedVisible, getFilteredTree(view).isShowFilterControls(), message);
+		assertEquals(expectedVisible, getFilterComposite(view).getVisible(), message);
 	}
 
 	// --- helpers ---------------------------------------------------------
@@ -520,7 +521,7 @@ public class MarkersFilteredTreeTest {
 
 	private IViewPart openView(String viewId) throws Exception {
 		IViewPart view = page.showView(viewId);
-		assertNotNull(viewId + " is expected to be a markers view", view.getAdapter(MarkersTreeViewer.class));
+		assertNotNull(view.getAdapter(MarkersTreeViewer.class), viewId + " is expected to be a markers view");
 		openedViews.add(view);
 		return view;
 	}
@@ -535,7 +536,7 @@ public class MarkersFilteredTreeTest {
 	private IViewPart openFreshView(String viewId) throws Exception {
 		String secondaryId = uniqueToken + "_" + viewCount++;
 		IViewPart view = page.showView(viewId, secondaryId, IWorkbenchPage.VIEW_ACTIVATE);
-		assertNotNull(viewId + " is expected to be a markers view", view.getAdapter(MarkersTreeViewer.class));
+		assertNotNull(view.getAdapter(MarkersTreeViewer.class), viewId + " is expected to be a markers view");
 		openedViews.add(view);
 		return view;
 	}
@@ -586,12 +587,12 @@ public class MarkersFilteredTreeTest {
 	 */
 	private static FilteredTree getFilteredTree(IViewPart view) {
 		MarkersTreeViewer viewer = view.getAdapter(MarkersTreeViewer.class);
-		assertNotNull("the markers view is expected to adapt to its viewer", viewer);
+		assertNotNull(viewer, "the markers view is expected to adapt to its viewer");
 		Composite parent = viewer.getTree().getParent();
 		while (parent != null && !(parent instanceof FilteredTree)) {
 			parent = parent.getParent();
 		}
-		assertTrue("the markers viewer is expected to be hosted in a filtered tree", parent instanceof FilteredTree);
+		assertTrue(parent instanceof FilteredTree, "the markers viewer is expected to be hosted in a filtered tree");
 		return (FilteredTree) parent;
 	}
 
@@ -618,7 +619,7 @@ public class MarkersFilteredTreeTest {
 
 	private static Text getFilterControl(IViewPart view) {
 		Text filterControl = getFilteredTree(view).getFilterControl();
-		assertNotNull("the filtered tree is expected to provide a search box", filterControl);
+		assertNotNull(filterControl, "the filtered tree is expected to provide a search box");
 		return filterControl;
 	}
 
@@ -682,7 +683,7 @@ public class MarkersFilteredTreeTest {
 
 	private static void waitUntil(String message, BooleanSupplier condition) {
 		Display display = PlatformUI.getWorkbench().getDisplay();
-		assertTrue(message, DisplayHelper.waitForCondition(display, TIMEOUT, condition));
+		assertTrue(DisplayHelper.waitForCondition(display, TIMEOUT, condition), message);
 	}
 
 	// --- the counts reported by a view -----------------------------------
@@ -701,8 +702,9 @@ public class MarkersFilteredTreeTest {
 			reported[0] = parseDescriptionCounts(getContentDescription(view));
 			return reported[0] != null && reported[0][0] == expectedShown;
 		});
-		assertTrue(context + ": the view was expected to report " + expectedShown
-				+ " shown markers, but its description was '" + getContentDescription(view) + "'", reachedExpectation);
+		assertTrue(reachedExpectation,
+				context + ": the view was expected to report " + expectedShown
+				+ " shown markers, but its description was '" + getContentDescription(view) + "'");
 		return reported[0];
 	}
 
@@ -739,8 +741,9 @@ public class MarkersFilteredTreeTest {
 		Display display = PlatformUI.getWorkbench().getDisplay();
 		boolean reachedExpectation = DisplayHelper.waitForCondition(display, TIMEOUT,
 				() -> getShownCategoryItemCount(view) == expectedCount);
-		assertTrue(context + ": the categories were expected to report " + expectedCount
-				+ " shown markers in total, but the root items were " + getRootItemLabels(view), reachedExpectation);
+		assertTrue(reachedExpectation,
+				context + ": the categories were expected to report " + expectedCount
+				+ " shown markers in total, but the root items were " + getRootItemLabels(view));
 	}
 
 	/**

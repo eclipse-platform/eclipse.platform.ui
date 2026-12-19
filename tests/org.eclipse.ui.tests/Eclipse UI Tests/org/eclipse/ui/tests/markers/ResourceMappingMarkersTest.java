@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.runtime.NullProgressMonitor;
@@ -25,12 +25,12 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.tests.navigator.AbstractNavigatorTest;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class ResourceMappingMarkersTest extends AbstractNavigatorTest {
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		createTestFile();
 	}
@@ -47,7 +47,7 @@ public class ResourceMappingMarkersTest extends AbstractNavigatorTest {
 				.showView("org.eclipse.ui.tests.markerTests");
 
 		IMarker marker=view.addMarkerToFirstProject();
-		assertNotNull("Marker creation failed", marker);
+		assertNotNull(marker, "Marker creation failed");
 		try {
 			Job.getJobManager().join(
 					problemView.MARKERSVIEW_UPDATE_JOB_FAMILY,
@@ -63,6 +63,6 @@ public class ResourceMappingMarkersTest extends AbstractNavigatorTest {
 				break;
 			}
 		}
-		assertTrue("No markers generated",markerFound);
+		assertTrue(markerFound, "No markers generated");
 	}
 }

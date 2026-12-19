@@ -12,8 +12,8 @@
 
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -26,14 +26,14 @@ import org.eclipse.ui.internal.views.markers.ExtendedMarkersView;
 import org.eclipse.ui.tests.ScopeAreaTestView;
 import org.eclipse.ui.views.markers.MarkerSupportView;
 import org.eclipse.ui.views.markers.internal.MarkerMessages;
-import org.junit.After;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 public class ScopeAreaTest {
 	ScopeAreaTestView view;
 	Composite composite;
 
-	@After
+	@AfterEach
 	public void cleanup() {
 		if (view.getDialog() != null) {
 			view.getDialog().close();
@@ -47,16 +47,16 @@ public class ScopeAreaTest {
 
 		openFiltersDialog(view);
 
-		assertTrue(MarkerMessages.filtersDialog_anyResource,
-				isButtonAvailable(view.getScopeArea(), MarkerMessages.filtersDialog_anyResource));
-		assertFalse(MarkerMessages.filtersDialog_anyResourceInSameProject,
-				isButtonAvailable(view.getScopeArea(), MarkerMessages.filtersDialog_anyResourceInSameProject));
-		assertFalse(MarkerMessages.filtersDialog_anyResourceInSameProject,
-				isButtonAvailable(view.getScopeArea(), MarkerMessages.filtersDialog_anyResourceInSameProject));
-		assertFalse(MarkerMessages.filtersDialog_selectedAndChildren,
-				isButtonAvailable(view.getScopeArea(), MarkerMessages.filtersDialog_selectedAndChildren));
-		assertTrue(MarkerMessages.filtersDialog_selectedResource,
-				isButtonAvailable(view.getScopeArea(), MarkerMessages.filtersDialog_selectedResource));
+		assertTrue(isButtonAvailable(view.getScopeArea(), MarkerMessages.filtersDialog_anyResource),
+				MarkerMessages.filtersDialog_anyResource);
+		assertFalse(isButtonAvailable(view.getScopeArea(), MarkerMessages.filtersDialog_anyResourceInSameProject),
+				MarkerMessages.filtersDialog_anyResourceInSameProject);
+		assertFalse(isButtonAvailable(view.getScopeArea(), MarkerMessages.filtersDialog_anyResourceInSameProject),
+				MarkerMessages.filtersDialog_anyResourceInSameProject);
+		assertFalse(isButtonAvailable(view.getScopeArea(), MarkerMessages.filtersDialog_selectedAndChildren),
+				MarkerMessages.filtersDialog_selectedAndChildren);
+		assertTrue(isButtonAvailable(view.getScopeArea(), MarkerMessages.filtersDialog_selectedResource),
+				MarkerMessages.filtersDialog_selectedResource);
 	}
 
 	void openFiltersDialog(MarkerSupportView view) {

@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.decorators;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -23,8 +23,8 @@ import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.decorators.DecoratorDefinition;
 import org.eclipse.ui.internal.decorators.DecoratorManager;
 import org.eclipse.ui.tests.harness.util.UITestUtil;
-import org.junit.After;
-import org.junit.Before;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 
 /**
  * @version 	1.0
@@ -39,7 +39,7 @@ public class ExceptionDecoratorTestCase extends DecoratorEnablementTestCase {
 		return "org.eclipse.ui.tests.decorators.lightweightdecorator";
 	}
 
-	@Before
+	@BeforeEach
 	public void setUpAdditionalDecorators() throws Exception {
 		//reset the static fields so that the decorators will fail
 		HeavyNullImageDecorator.fail = true;
@@ -64,7 +64,7 @@ public class ExceptionDecoratorTestCase extends DecoratorEnablementTestCase {
 		}
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		try {
 			// Failing decorators are only disabled once decoration has run
@@ -74,7 +74,7 @@ public class ExceptionDecoratorTestCase extends DecoratorEnablementTestCase {
 					10_000);
 
 			for (DecoratorDefinition next : problemDecorators) {
-				assertFalse("Enabled " + next.getName(), next.isEnabled());
+				assertFalse(next.isEnabled(), "Enabled " + next.getName());
 			}
 		} finally {
 			HeavyNullImageDecorator.fail = false;

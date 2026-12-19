@@ -11,8 +11,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.markers;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
@@ -30,7 +30,7 @@ import org.eclipse.ui.views.markers.MarkerSupportView;
 import org.eclipse.ui.views.markers.internal.ContentGeneratorDescriptor;
 import org.eclipse.ui.views.markers.internal.MarkerType;
 import org.eclipse.ui.views.markers.internal.MarkerTypesModel;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class MarkerTypeTests {
 
@@ -81,8 +81,9 @@ public class MarkerTypeTests {
 		markerTypes.addAll(Arrays.asList(MarkerTypesModel.getInstance().getType(PROBLEM_MARKER).getAllSubTypes()));
 
 		assertEquals(markerTypes.size(), filterDialogTypes.size());
-		assertTrue(PROBLEM_MARKER, filterDialogTypes.stream().map(type -> type.getId())
-				.filter(s -> s.equals(PROBLEM_MARKER)).findFirst().isEmpty());
+		assertTrue(filterDialogTypes.stream().map(type -> type.getId())
+				.filter(s -> s.equals(PROBLEM_MARKER)).findFirst().isEmpty(),
+				PROBLEM_MARKER);
 		for (MarkerType type : markerTypes) {
 			assertTrue(filterDialogTypes.contains(type));
 		}
