@@ -16,12 +16,12 @@ package org.eclipse.ui.tests.menus;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEventsUntil;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 
@@ -64,10 +64,10 @@ import org.eclipse.ui.services.IServiceLocator;
 import org.eclipse.ui.tests.api.workbenchpart.EmptyView;
 import org.eclipse.ui.tests.api.workbenchpart.MenuContributionHarness;
 import org.eclipse.ui.views.markers.internal.MarkerSupportRegistry;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.3
@@ -133,7 +133,7 @@ public class MenuPopulationTest extends MenuTestCase {
 	}
 
 	@Test
-	@Ignore("See Bugs 411765 and 452203")
+	@Disabled("See Bugs 411765 and 452203")
 	public void XXXtestMenuServiceContribution() {
 		IMenuService ms = PlatformUI.getWorkbench().getService(IMenuService.class);
 		AbstractContributionFactory factory = new AbstractContributionFactory("menu:org.eclipse.ui.main.menu?after=file", "205747") {
@@ -312,7 +312,7 @@ public class MenuPopulationTest extends MenuTestCase {
 		} else if (ici instanceof HandledContributionItem hci) {
 			final MHandledItem model = hci.getModel();
 			String iconString = model.getIconURI();
-			assertTrue(iconString, iconString == null || iconString.isEmpty());
+			assertTrue(iconString == null || iconString.isEmpty(), iconString);
 		}
 
 		manager.dispose();
@@ -406,7 +406,7 @@ public class MenuPopulationTest extends MenuTestCase {
 	}
 
 	@Test
-	@Ignore("See Bugs 411765 and 452203")
+	@Disabled("See Bugs 411765 and 452203")
 	public void XXXtestDynamicFactoryAddition() throws Exception {
 		MyFactory factory = new MyFactory();
 
@@ -429,7 +429,7 @@ public class MenuPopulationTest extends MenuTestCase {
 	}
 
 	@Test
-	@Ignore("See Bugs 411765 and 452203")
+	@Disabled("See Bugs 411765 and 452203")
 	public void XXXtestDynamicFactoryRemove() throws Exception {
 		MyFactory factory = new MyFactory();
 		MenuManager manager = new MenuManager(null);
@@ -453,7 +453,7 @@ public class MenuPopulationTest extends MenuTestCase {
 	}
 
 	@Test
-	@Ignore("See Bugs 411765 and 452203")
+	@Disabled("See Bugs 411765 and 452203")
 	public void XXXtestFactoryScopePopulation() throws Exception {
 		AbstractContributionFactory factory = new AbstractContributionFactory(
 				"menu:the.population.menu?after=additions",
@@ -615,7 +615,7 @@ public class MenuPopulationTest extends MenuTestCase {
 		assertEquals("endof.insert", manager.getItems()[3].getId());
 	}
 
-	@Before
+	@BeforeEach
 	public final void setUpContributionFactories() throws Exception {
 		afterOne = new AbstractContributionFactory(
 				"menu:after.menu?after=after.one", "org.eclipse.ui.tests") {
@@ -657,7 +657,7 @@ public class MenuPopulationTest extends MenuTestCase {
 		iconField.setAccessible(true);
 	}
 
-	@After
+	@AfterEach
 	public final void removeContributionsFactories() throws Exception {
 		menuService.removeContributionFactory(afterOne);
 		menuService.removeContributionFactory(beforeOne);
@@ -667,7 +667,7 @@ public class MenuPopulationTest extends MenuTestCase {
 	}
 
 	@Test
-	@Ignore("See Bug 544515")
+	@Disabled("See Bug 544515")
 	public void XXXtestPrivatePopup() throws Exception {
 
 			PopupMenuExtender popupMenuExtender = null;
@@ -742,9 +742,9 @@ public class MenuPopulationTest extends MenuTestCase {
 			}
 
 			boolean hasAdditions = manager.indexOf(IWorkbenchActionConstants.MB_ADDITIONS) != -1;
-			assertTrue("no allPopups attribute for cmd1. Should show always", cmd1Found);
-			assertTrue("allPopups = true for cmd2. Should always show", cmd2Found);
-			assertTrue("allPopups = false for cmd3. Should show only if additions present", hasAdditions == cmd3Found); // allPopups = false. Should show only if additions is available
+			assertTrue(cmd1Found, "no allPopups attribute for cmd1. Should show always");
+			assertTrue(cmd2Found, "allPopups = true for cmd2. Should always show");
+			assertTrue(hasAdditions == cmd3Found, "allPopups = false for cmd3. Should show only if additions present"); // allPopups = false. Should show only if additions is available
 		}
 
 

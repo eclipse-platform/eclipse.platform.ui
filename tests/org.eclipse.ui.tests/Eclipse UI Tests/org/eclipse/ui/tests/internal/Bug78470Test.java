@@ -15,8 +15,8 @@
 package org.eclipse.ui.tests.internal;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
@@ -31,7 +31,7 @@ import org.eclipse.ui.IWorkbenchPartReference;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.part.ViewPart;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class Bug78470Test {
 
@@ -115,7 +115,7 @@ public class Bug78470Test {
 		workbench.showPerspective(MyPerspective.ID, activeWorkbenchWindow);
 		processEvents();
 		Thread.sleep(2000);
-		assertTrue("view was not made visible", partVisibleExecuted);
+		assertTrue(partVisibleExecuted, "view was not made visible");
 		assertNotNull(activePage.findView(MyViewPart.ID2));
 		assertNotNull(activePage.findView(MyViewPart.ID3));
 	}

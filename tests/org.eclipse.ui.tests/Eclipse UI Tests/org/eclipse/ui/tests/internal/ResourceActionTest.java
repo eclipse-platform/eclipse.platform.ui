@@ -6,20 +6,20 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.actions.DeleteResourceAction;
 import org.eclipse.ui.internal.ide.IDEWorkbenchMessages;
 import org.eclipse.ui.internal.operations.AdvancedValidationUserApprover;
-import org.junit.After;
-import org.junit.Before;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 
 /**
  * @since 3.5
  */
 public abstract class ResourceActionTest {
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		AdvancedValidationUserApprover.AUTOMATED_MODE = true;
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		AdvancedValidationUserApprover.AUTOMATED_MODE = false;
 	}

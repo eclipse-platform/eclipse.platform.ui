@@ -14,9 +14,9 @@
 package org.eclipse.ui.tests.menus;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,7 +66,8 @@ public class Bug410426Test {
 			ToolBar toolBar = manager.createControl(window.getShell());
 			manager.update(true);
 			ToolItem[] toolItems = toolBar.getItems();
-			assertEquals("Only four tool items should be created as there are four visible contributions on the six contributions:", 4, toolItems.length);
+			assertEquals(4, toolItems.length,
+					"Only four tool items should be created as there are four visible contributions on the six contributions:");
 		} finally {
 			menus.releaseContributions(manager);
 		}
@@ -80,7 +81,8 @@ public class Bug410426Test {
 		IContributionItem item = getItemWithId(id, items);
 
 		assertNotNull(item);
-		assertEquals("The contribution item with id '" + id + "' has not the expected vibility:", expectedVisibility, item.isVisible());
+		assertEquals(expectedVisibility, item.isVisible(),
+				"The contribution item with id '" + id + "' has not the expected vibility:");
 	}
 
 	private IContributionItem getItemWithId(String id, IContributionItem[] items) {
@@ -116,7 +118,8 @@ public class Bug410426Test {
 		try {
 			populateTestToolbar(menus, manager);
 
-			assertTrue("We should not get these 'MenuManager cannot be cast to org.eclipse.jface.action.ContributionItem' ClassCastException.", cces.isEmpty());
+			assertTrue(cces.isEmpty(),
+					"We should not get these 'MenuManager cannot be cast to org.eclipse.jface.action.ContributionItem' ClassCastException.");
 
 			// check the contributions count.
 			IContributionItem[] items = manager.getItems();

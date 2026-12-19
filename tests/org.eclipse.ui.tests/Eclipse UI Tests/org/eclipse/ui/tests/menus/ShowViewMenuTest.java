@@ -14,7 +14,7 @@
 package org.eclipse.ui.tests.menus;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.ui.IWorkbenchWindow;
@@ -52,7 +52,7 @@ public class ShowViewMenuTest {
 
 		// as the separator is not shown if there is only the 'Show View...'
 		// action, the item count should simply be one
-		assertEquals("Only the 'Other...' action should be available", 1, swtMenu.getItemCount());
+		assertEquals(1, swtMenu.getItemCount(), "Only the 'Other...' action should be available");
 	}
 
 	@Test
@@ -64,7 +64,7 @@ public class ShowViewMenuTest {
 
 		// as the separator is not shown if there is only the 'Show View...'
 		// action, the item count should simply be one
-		assertEquals("Only the 'Other...' action should be available", 1, swtMenu.getItemCount());
+		assertEquals(1, swtMenu.getItemCount(), "Only the 'Other...' action should be available");
 	}
 
 	/*********************************
