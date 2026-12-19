@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2018 SAP SE and others.
+ * Copyright (c) 2018, 2026 SAP SE and others.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
  * which accompanies this distribution, and is available at
@@ -7,11 +7,13 @@
  *
  * Contributors:
  *     SAP SE - initial version
+ *     Aleksandar Kurtakov - use URI instead of the deprecated URL(String)
  *******************************************************************************/
 package org.eclipse.urischeme.internal.registration;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Path;
@@ -20,6 +22,7 @@ import java.util.Collection;
 import java.util.List;
 
 import org.eclipse.core.runtime.Assert;
+import org.eclipse.core.runtime.URIUtil;
 import org.eclipse.urischeme.IOperatingSystemRegistration;
 import org.eclipse.urischeme.IScheme;
 import org.eclipse.urischeme.ISchemeInformation;
@@ -146,11 +149,10 @@ public class RegistrationWindows implements IOperatingSystemRegistration {
 		URL homeLocationUrl;
 		try {
 			// The property was created using the deprecated java.io.File.toURL,
-			// which does not properly escape special characters.
-			// Therefore, we also need to use URL instead of URI to parse it now,
-			// as the URI parser is more strict.
-			homeLocationUrl = new URL(homeLocation);
-		} catch (MalformedURLException e) {
+			// which does not properly escape special characters, so it is no valid
+			// URI. URIUtil.fromString escapes them while parsing it.
+			homeLocationUrl = URIUtil.toURL(URIUtil.fromString(homeLocation));
+		} catch (URISyntaxException | MalformedURLException e) {
 			return null;
 		}
 		if (!"file".equals(homeLocationUrl.getProtocol())) { //$NON-NLS-1$

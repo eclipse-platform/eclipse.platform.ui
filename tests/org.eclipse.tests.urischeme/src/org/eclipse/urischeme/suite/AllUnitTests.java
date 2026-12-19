@@ -16,6 +16,7 @@ package org.eclipse.urischeme.suite;
 import org.eclipse.urischeme.TestUnitAutoRegisterSchemeHandlersJob;
 import org.eclipse.urischeme.internal.UriSchemeProcessorUnitTest;
 import org.eclipse.urischeme.internal.registration.TestUnitDesktopFileWriter;
+import org.eclipse.urischeme.internal.registration.TestUnitFileProvider;
 import org.eclipse.urischeme.internal.registration.TestUnitPlistFileWriter;
 import org.eclipse.urischeme.internal.registration.TestUnitRegistrationLinux;
 import org.eclipse.urischeme.internal.registration.TestUnitRegistrationMacOsX;
@@ -33,6 +34,7 @@ import org.junit.platform.suite.api.SelectClasses;
 		TestUnitRegistrationMacOsX.class, //
 		TestUnitRegistrationLinux.class, //
 		TestUnitRegistrationWindows.class, //
+		TestUnitFileProvider.class, //
 		TestUnitRegistryWriter.class, //
 		TestUnitWinRegistry.class, //
 		TestUnitAutoRegisterSchemeHandlersJob.class })
