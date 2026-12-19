@@ -36,12 +36,12 @@ import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.internal.themes.ColorsAndFontsPreferencePage;
 import org.eclipse.ui.part.FileEditorInput;
 import org.eclipse.ui.texteditor.AbstractTextEditor;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Assume;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.11
@@ -55,7 +55,7 @@ public class ZoomAndPreferencesFontTest {
 	private AbstractTextEditor editor;
 	private int initialFontHeight;
 
-	@BeforeClass
+	@BeforeAll
 	public static void createFilesAndOpenEditor() throws Exception {
 		project = ResourcesPlugin.getWorkspace().getRoot().getProject(ZoomAndPreferencesFontTest.class.getSimpleName());
 		project.create(new NullProgressMonitor());
@@ -65,7 +65,7 @@ public class ZoomAndPreferencesFontTest {
 				new NullProgressMonitor());
 	}
 
-	@Before
+	@BeforeEach
 	public void openEditor() throws Exception {
 		IEditorDescriptor desc = PlatformUI.getWorkbench().getEditorRegistry().getDefaultEditor(file.getName());
 		editor = (AbstractTextEditor) PlatformUI.getWorkbench().getActiveWorkbenchWindow()
@@ -76,7 +76,7 @@ public class ZoomAndPreferencesFontTest {
 		initialFontHeight = text.getFont().getFontData()[0].getHeight();
 	}
 
-	@After
+	@AfterEach
 	public void restoreAndCheckDefaults() {
 		PreferenceDialog dialog = new PreferenceDialog(Display.getCurrent().getActiveShell(), PlatformUI.getWorkbench().getPreferenceManager());
 		dialog.setSelectedNode("org.eclipse.ui.preferencePages.ColorsAndFonts");
@@ -87,7 +87,7 @@ public class ZoomAndPreferencesFontTest {
 		page.performOk();
 		dialog.close();
 		// make sure we land on a clean state
-		Assert.assertEquals(initialFontHeight, text.getFont().getFontData()[0].getHeight());
+		Assertions.assertEquals(initialFontHeight, text.getFont().getFontData()[0].getHeight());
 		editor.close(false);
 	}
 
@@ -99,7 +99,7 @@ public class ZoomAndPreferencesFontTest {
 		FontData[] data = registry.getFontData(JFaceResources.TEXT_FONT);
 		FontDescriptor desc = FontDescriptor.createFrom(data).setHeight(targetHeight);
 		registry.put(JFaceResources.TEXT_FONT, desc.getFontData());
-		Assert.assertEquals(targetHeight, text.getFont().getFontData()[0].getHeight());
+		Assertions.assertEquals(targetHeight, text.getFont().getFontData()[0].getHeight());
 		restoreAndCheckDefaults();
 	}
 
@@ -108,14 +108,14 @@ public class ZoomAndPreferencesFontTest {
 		Command command = null;
 		command = PlatformUI.getWorkbench().getService(ICommandService.class)
 				.getCommand("org.eclipse.ui.edit.text.zoomIn");
-		Assume.assumeNotNull(command);
-		Assume.assumeTrue("Command must be defined for this test to run", command.isDefined());
+		Assumptions.assumeTrue(command != null);
+		Assumptions.assumeTrue(command.isDefined(), "Command must be defined for this test to run");
 
 		int times = 6;
 		for (int i = 0; i < times; i++) {
 			command.executeWithChecks(new ExecutionEvent(command, Collections.EMPTY_MAP, null, null));
 		}
-		Assert.assertEquals(initialFontHeight + times * 2, text.getFont().getFontData()[0].getHeight());
+		Assertions.assertEquals(initialFontHeight + times * 2, text.getFont().getFontData()[0].getHeight());
 	}
 
 }

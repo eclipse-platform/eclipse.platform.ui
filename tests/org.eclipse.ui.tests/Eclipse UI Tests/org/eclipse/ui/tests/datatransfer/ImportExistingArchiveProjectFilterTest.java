@@ -16,10 +16,10 @@ package org.eclipse.ui.tests.datatransfer;
 
 import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.net.URL;
@@ -54,22 +54,20 @@ import org.eclipse.ui.internal.wizards.datatransfer.WizardProjectsImportPage;
 import org.eclipse.ui.internal.wizards.datatransfer.WizardProjectsImportPage.ProjectRecord;
 import org.eclipse.ui.navigator.resources.ProjectExplorer;
 import org.eclipse.ui.tests.TestPlugin;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.EmptyPerspective;
 import org.eclipse.ui.tests.harness.util.FileUtil;
-import org.junit.After;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(CloseTestWindowsExtension.class)
 public class ImportExistingArchiveProjectFilterTest {
-
-	@Rule
-	public final CloseTestWindowsRule closeTestWindowsRule = new CloseTestWindowsRule();
 
 	private static final String DATA_PATH_PREFIX = "data/org.eclipse.datatransferArchives/";
 	private static final String ARCHIVE_JAVA_PROJECT = "ExcludeFilter_Import";
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		if (dialog != null) {
 			dialog.close();
@@ -110,20 +108,20 @@ public class ImportExistingArchiveProjectFilterTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in zip", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in zip");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
 		wpip.createProjects();
 
 		workspaceProjects = root.getProjects();
-		assertEquals("Incorrect Number of projects imported", 1, workspaceProjects.length);
+		assertEquals(1, workspaceProjects.length, "Incorrect Number of projects imported");
 
 		IWorkbenchPage page = getWorkbench().showPerspective(EmptyPerspective.PERSP_ID,
 				getWorkbench().getActiveWorkbenchWindow());
 		page.hideView(page.findView("org.eclipse.ui.internal.introview"));
 		IViewPart navigator = page.showView(IPageLayout.ID_PROJECT_EXPLORER);
-		assertNotNull("failed to open project explorer", navigator);
+		assertNotNull(navigator, "failed to open project explorer");
 
 		ProjectExplorer projectExplorer = (ProjectExplorer) navigator;
 		// Check project explorer for visibility of res folder for which resource filter

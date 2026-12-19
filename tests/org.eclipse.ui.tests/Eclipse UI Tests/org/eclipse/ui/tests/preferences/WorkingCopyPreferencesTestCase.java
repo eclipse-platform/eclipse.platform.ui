@@ -13,13 +13,13 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.preferences;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.ui.preferences.WorkingCopyManager;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.osgi.service.prefs.BackingStoreException;
 
 public class WorkingCopyPreferencesTestCase {
@@ -35,7 +35,7 @@ public class WorkingCopyPreferencesTestCase {
 		String value = "value";
 		IEclipsePreferences eNode = InstanceScope.INSTANCE.getNode("working.copy.tests.testRemoveKey");
 		eNode.put(key, value);
-		assertEquals("1.0", value, eNode.get(key, null));
+		assertEquals(value, eNode.get(key, null), "1.0");
 
 		// create a working copy
 		WorkingCopyManager manager = new WorkingCopyManager();
@@ -46,7 +46,7 @@ public class WorkingCopyPreferencesTestCase {
 		manager.applyChanges();
 
 		// see if our change was applied
-		assertNull("3.0", eNode.get(key, null));
+		assertNull(eNode.get(key, null), "3.0");
 	}
 
 	@Test
@@ -56,7 +56,7 @@ public class WorkingCopyPreferencesTestCase {
 		String value = "value";
 		IEclipsePreferences eNode = InstanceScope.INSTANCE.getNode("working.copy.tests.testRemoveKey");
 		eNode.put(key, value);
-		assertEquals("1.0", value, eNode.get(key, null));
+		assertEquals(value, eNode.get(key, null), "1.0");
 
 		// create a working copy
 		WorkingCopyManager manager = new WorkingCopyManager();

@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.preferences;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.eclipse.jface.preference.IPreferenceNode;
 import org.eclipse.jface.preference.IPreferencePage;
@@ -27,9 +27,9 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.internal.dialogs.FilteredPreferenceDialog;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Added as a result of the bug 226547:
@@ -44,12 +44,12 @@ public class PreferencesDialogTest {
 
 	public Shell shell;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		shell = new Shell();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		if (shell != null) {
 			shell.dispose();

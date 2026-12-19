@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.datatransfer;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -44,21 +44,18 @@ import org.eclipse.ui.internal.wizards.datatransfer.ArchiveFileExportOperation;
 import org.eclipse.ui.internal.wizards.datatransfer.TarEntry;
 import org.eclipse.ui.internal.wizards.datatransfer.TarException;
 import org.eclipse.ui.internal.wizards.datatransfer.TarFile;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.FileUtil;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TestName;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(CloseTestWindowsExtension.class)
 public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 
-	@Rule
-	public final CloseTestWindowsRule closeTestWindowsRule = new CloseTestWindowsRule();
-
-	@Rule
-	public final TestName testName = new TestName();
+	private String testName;
 
 	private static final String FILE_NAME = "test";
 	private static final String ZIP_FILE_EXT = "zip";
@@ -165,7 +162,7 @@ public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 			while (entries.hasMoreElements()) {
 				ZipEntry entry = entries.nextElement();
 				String name = entry.getName();
-				assertTrue(name, name.startsWith(project.getName() + "/"));
+				assertTrue(name.startsWith(project.getName() + "/"), name);
 			}
 		}
 
@@ -325,9 +322,10 @@ public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 
 	}
 
-	@Before
-	public final void setUp() throws Exception {
-		project = FileUtil.createProject("Export" + testName.getMethodName());
+	@BeforeEach
+	public final void setUp(TestInfo testInfo) throws Exception {
+		testName = testInfo.getTestMethod().orElseThrow().getName();
+		project = FileUtil.createProject("Export" + testName);
 		File destination =
 			new File(FileSystemHelper.getRandomLocation(FileSystemHelper.getTempDir())
 				.toOSString());
@@ -338,7 +336,7 @@ public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 		excludeProjectPath = false;
 	}
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		// delete exported data
 		File root = new File(localDirectory);
@@ -346,7 +344,7 @@ public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 			File[] files = root.listFiles();
 			if (files != null){
 				for (File file : files) {
-					assertTrue("Could not delete " + file.getAbsolutePath(), file.delete());
+					assertTrue(file.delete(), "Could not delete " + file.getAbsolutePath());
 				}
 			}
 			root.delete();
@@ -402,7 +400,7 @@ public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 				fileName = file.getName();
 			}
 		}
-		assertTrue(fileName + " does not appear to be compressed.", compressed);
+		assertTrue(compressed, fileName + " does not appear to be compressed.");
 	}
 
 	private void verifyFolders(int folderCount, String type) throws IOException, TarException {
@@ -458,9 +456,8 @@ public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 		if (!flattenPaths && !excludeProjectPath) {
 			folderCount++;
 		}
-		assertTrue(
-				"Number of folders expected and found not equal: expected=" + folderCount + ", actual=" + count,
-				folderCount == count);
+		assertTrue(folderCount == count,
+				"Number of folders expected and found not equal: expected=" + folderCount + ", actual=" + count);
 
 	}
 
@@ -474,10 +471,11 @@ public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 		if (entryName.equals("org.eclipse.core.resources.prefs")) {
 			return;
 		}
-		assertTrue("Could not find file named: " + entryName, Arrays.stream(fileNames).anyMatch(fileName -> {
+		assertTrue(Arrays.stream(fileNames).anyMatch(fileName -> {
 			boolean dotProjectFileShouldBePresent = ".project".equals(entryName) && !flattenPaths && !excludeProjectPath;
 			return fileName.equals(entryName) || dotProjectFileShouldBePresent;
-		}));
+		}),
+				"Could not find file named: " + entryName);
 	}
 
 	private void verifyFolders(Set<String> folderNames) {
@@ -486,8 +484,8 @@ public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 				continue;
 			}
 			if (!isDirectory(folderName)){
-				assertFalse(folderName + " is not an expected folder",
-						flattenPaths || !project.getName().equals(folderName));
+				assertFalse(flattenPaths || !project.getName().equals(folderName),
+						folderName + " is not an expected folder");
 			}
 		}
 	}

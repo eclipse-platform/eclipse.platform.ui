@@ -21,10 +21,10 @@ import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.eclipse.ui.tests.datatransfer.ImportTestUtils.restoreWorkspaceConfiguration;
 import static org.eclipse.ui.tests.datatransfer.ImportTestUtils.setWorkspaceAutoBuild;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
@@ -63,17 +63,18 @@ import org.eclipse.ui.internal.wizards.datatransfer.WizardProjectsImportPage;
 import org.eclipse.ui.internal.wizards.datatransfer.WizardProjectsImportPage.ProjectRecord;
 import org.eclipse.ui.tests.TestPlugin;
 import org.eclipse.ui.tests.datatransfer.ImportTestUtils.TestBuilder;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.FileUtil;
 import org.eclipse.ui.wizards.datatransfer.ExternalProjectImportWizard;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.FixMethodOrder;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runners.MethodSorters;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.extension.ExtendWith;
 
-@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+@TestMethodOrder(MethodOrderer.MethodName.class)
+@ExtendWith(CloseTestWindowsExtension.class)
 public class ImportExistingProjectsWizardTest {
 
 	private static final String DATA_PATH_PREFIX = "data/org.eclipse.datatransferArchives/";
@@ -96,14 +97,11 @@ public class ImportExistingProjectsWizardTest {
 
 	private boolean originalRefreshSetting;
 
-	@Rule
-	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
-
 	private Shell getShell() {
 		return getWorkbench().getActiveWorkbenchWindow().getShell();
 	}
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		originalRefreshSetting = ResourcesPlugin.getPlugin()
 				.getPluginPreferences().getBoolean(
@@ -113,7 +111,7 @@ public class ImportExistingProjectsWizardTest {
 		setWorkspaceAutoBuild(true);
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		if (dialog != null) {
 			dialog.close();
@@ -186,7 +184,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in zip", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in zip");
 	}
 
 	@Test
@@ -211,7 +209,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in tar", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in tar");
 	}
 
 	@Test
@@ -231,7 +229,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in directory", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in directory");
 	}
 
 	@Test
@@ -282,7 +280,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in zip", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in zip");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -330,7 +328,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in zip", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in zip");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -378,7 +376,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in tar", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in tar");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -425,7 +423,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in tar", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in tar");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -467,7 +465,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in directory", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in directory");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -514,7 +512,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in zip", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in zip");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -560,7 +558,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in zip", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in zip");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -583,7 +581,7 @@ public class ImportExistingProjectsWizardTest {
 		for (IProject workspaceProject : workspaceProjects) {
 			workspaceProject.delete(false, true, null);
 		}
-		assertEquals("Test project not deleted successfully.", 0, root.getProjects().length);
+		assertEquals(0, root.getProjects().length, "Test project not deleted successfully.");
 
 		// perform same test again, but this time import from this workspace
 		final WizardProjectsImportPage wpip2 = getNewWizard();
@@ -596,14 +594,14 @@ public class ImportExistingProjectsWizardTest {
 
 		wpip2.updateProjectsList(wsPath.toOSString());
 		ProjectRecord[] selectedProjects2 = wpip2.getProjectRecords();
-		assertEquals("Not all projects were found correctly in zip (2).", 1, selectedProjects2.length);
+		assertEquals(1, selectedProjects2.length, "Not all projects were found correctly in zip (2).");
 
 		ArrayList<String> projectNames2 = new ArrayList<>();
 		for (ProjectRecord element : selectedProjects2) {
 			projectNames2.add(element.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in zip (2)", projectNames2.containsAll(projects2));
+		assertTrue(projectNames2.containsAll(projects2), "Not all projects were found correctly in zip (2)");
 
 		CheckboxTreeViewer projects2List = wpip2.getProjectsList();
 		projects2List.setCheckedElements(selectedProjects2);
@@ -650,7 +648,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in zip", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in zip");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -673,7 +671,7 @@ public class ImportExistingProjectsWizardTest {
 		for (IProject workspaceProject : workspaceProjects) {
 			workspaceProject.delete(true, true, null);
 		}
-		assertEquals("Test project not deleted successfully.", 0, root.getProjects().length);
+		assertEquals(0, root.getProjects().length, "Test project not deleted successfully.");
 
 		// import again
 		IProject[] workspaceProjects2 = root.getProjects();
@@ -699,7 +697,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames2.add(element.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in zip (2)", projectNames2.containsAll(projects2));
+		assertTrue(projectNames2.containsAll(projects2), "Not all projects were found correctly in zip (2)");
 
 		CheckboxTreeViewer projectsList2 = wpip2.getProjectsList();
 		projectsList2.setCheckedElements(selectedProjects2);
@@ -746,7 +744,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in directory", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in directory");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -799,9 +797,7 @@ public class ImportExistingProjectsWizardTest {
 			}
 
 			Set<String> projects = Set.of("HelloWorld","WorldHello");
-			assertTrue("Not all projects were found correctly in zip",
-
-			projectNames.containsAll(projects));
+			assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in zip");
 
 			// no initial value, no projects
 			wpip = getExternalImportWizard(null);
@@ -836,7 +832,7 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Not all projects were found correctly in zip", projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects), "Not all projects were found correctly in zip");
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -895,9 +891,8 @@ public class ImportExistingProjectsWizardTest {
 				filesNotImported.append(res.getName() + ", ");
 			}
 		}
-		assertEquals(
-				"Files expected but not in workspace for project \"" + project.getName() + "\": " + filesNotImported, 0,
-				filesNotImported.length());
+		assertEquals(0, filesNotImported.length(),
+				"Files expected but not in workspace for project \"" + project.getName() + "\": " + filesNotImported);
 	}
 
 
@@ -950,12 +945,12 @@ public class ImportExistingProjectsWizardTest {
 
 		List<String> projectNames = getNonConflictingProjectsFromArchive(projectsArchive);
 
-		assertTrue("Not all projects were found correctly in zip", projectNames.containsAll(expectedNames));
+		assertTrue(projectNames.containsAll(expectedNames), "Not all projects were found correctly in zip");
 
 		FileUtil.createProject("Project1");
 		projectNames = getNonConflictingProjectsFromArchive(projectsArchive);
 
-		assertFalse("Conflict flag is not set on the projects correctly", projectNames.contains("Project1"));
+		assertFalse(projectNames.contains("Project1"), "Conflict flag is not set on the projects correctly");
 
 	}
 
@@ -986,15 +981,15 @@ public class ImportExistingProjectsWizardTest {
 		verify(newWizard).setMessage(DataTransferMessages.WizardProjectsImportPage_projectsInvalid, WARNING);
 
 		List<String> invalidProjectNames = getInvalidProjects(projectRecords);
-		assertEquals("Expected to find invalid projects", 2, invalidProjectNames.size());
-		assertEquals("Expected pseudo name for first invalid project",
-				DataTransferMessages.WizardProjectsImportPage_invalidProjectName, invalidProjectNames.get(0));
-		assertEquals("Expected pseudo name for second invalid project",
-				DataTransferMessages.WizardProjectsImportPage_invalidProjectName, invalidProjectNames.get(1));
+		assertEquals(2, invalidProjectNames.size(), "Expected to find invalid projects");
+		assertEquals(DataTransferMessages.WizardProjectsImportPage_invalidProjectName, invalidProjectNames.get(0),
+				"Expected pseudo name for first invalid project");
+		assertEquals(DataTransferMessages.WizardProjectsImportPage_invalidProjectName, invalidProjectNames.get(1),
+				"Expected pseudo name for second invalid project");
 
 		List<String> validProjectNames = getValidProjects(projectRecords);
-		assertEquals("Expected to find only one valid project", 1, validProjectNames.size());
-		assertEquals("Expected to find valid project", "Project1", validProjectNames.get(0));
+		assertEquals(1, validProjectNames.size(), "Expected to find only one valid project");
+		assertEquals("Project1", validProjectNames.get(0), "Expected to find valid project");
 
 	}
 
@@ -1012,15 +1007,15 @@ public class ImportExistingProjectsWizardTest {
 				WARNING);
 
 		List<String> invalidProjectNames = getInvalidProjects(projectRecords);
-		assertEquals("Expected to find invalid projects", 2, invalidProjectNames.size());
+		assertEquals(2, invalidProjectNames.size(), "Expected to find invalid projects");
 
 		List<String> validProjectNames = getValidProjects(projectRecords);
-		assertEquals("Expected to find one valid project", 1, validProjectNames.size());
-		assertEquals("Expected to find valid project", "Project1", validProjectNames.get(0));
+		assertEquals(1, validProjectNames.size(), "Expected to find one valid project");
+		assertEquals("Project1", validProjectNames.get(0), "Expected to find valid project");
 
 		List<String> conflictingProjectNames = getProjectsWithConflicts(projectRecords);
-		assertEquals("Expected to find one existing project", 1, conflictingProjectNames.size());
-		assertEquals("Expected to find existing project", "Project1", conflictingProjectNames.get(0));
+		assertEquals(1, conflictingProjectNames.size(), "Expected to find one existing project");
+		assertEquals("Project1", conflictingProjectNames.get(0), "Expected to find existing project");
 
 	}
 
@@ -1031,13 +1026,13 @@ public class ImportExistingProjectsWizardTest {
 
 		try (AutoCloseable _ = setPageSetting(wpip, "WizardProjectsImportPage.STORE_CLOSE_CREATED_PROJECTS_ID", true)) {
 			useDataLocationProject(wpip, "ImportExistingProjectsWizardTestRebuildProject");
-			assertTrue("Failed to import project", wpip.createProjects());
+			assertTrue(wpip.createProjects(), "Failed to import project");
 
 			IProject testProject = ResourcesPlugin.getWorkspace().getRoot()
 					.getProject("ImportExistingProjectsWizardTestRebuildProject");
-			assertTrue("Failed to import test project", testProject.exists());
-			assertFalse("Expected imported project to be closed due to setting dialog option checkbox",
-					testProject.isOpen());
+			assertTrue(testProject.exists(), "Failed to import test project");
+			assertFalse(testProject.isOpen(),
+					"Expected imported project to be closed due to setting dialog option checkbox");
 		}
 	}
 
@@ -1047,7 +1042,7 @@ public class ImportExistingProjectsWizardTest {
 				"ImportExistingProjectsWizardTestRebuildProject");
 
 		ImportTestUtils.TestBuilder.resetCallCount();
-		assertTrue("Failed to import project", wpip.createProjects());
+		assertTrue(wpip.createProjects(), "Failed to import project");
 		processEvents();
 		ImportTestUtils.waitForBuild();
 
@@ -1060,7 +1055,7 @@ public class ImportExistingProjectsWizardTest {
 				"ImportExistingProjectsWizardTestRebuildProject"); // located in data/workspaces/
 
 		ImportTestUtils.TestBuilder.resetCallCount();
-		assertTrue("Failed to import project", wpip.createProjects());
+		assertTrue(wpip.createProjects(), "Failed to import project");
 		processEvents();
 		ImportTestUtils.waitForBuild();
 
@@ -1076,7 +1071,7 @@ public class ImportExistingProjectsWizardTest {
 			useDataLocationProject(wpip, "ImportExistingProjectsWizardTestRebuildProject");
 
 			ImportTestUtils.TestBuilder.resetCallCount();
-			assertTrue("Failed to import project", wpip.createProjects());
+			assertTrue(wpip.createProjects(), "Failed to import project");
 			processEvents();
 			ImportTestUtils.waitForBuild();
 
@@ -1124,8 +1119,8 @@ public class ImportExistingProjectsWizardTest {
 			projectNames.add(selectedProject.getProjectName());
 		}
 
-		assertTrue("Expected import wizard to find projects: " + projects + ", instead it detects: " + projectNames,
-				projectNames.containsAll(projects));
+		assertTrue(projectNames.containsAll(projects),
+				"Expected import wizard to find projects: " + projects + ", instead it detects: " + projectNames);
 
 		CheckboxTreeViewer projectsList = wpip.getProjectsList();
 		projectsList.setCheckedElements(selectedProjects);
@@ -1252,8 +1247,8 @@ public class ImportExistingProjectsWizardTest {
 			for (ProjectRecord record : selectedProjects) {
 				projectNames.add(record.getProjectName());
 			}
-			assertTrue("normalProject should be found", projectNames.contains("normalProject"));
-			assertFalse("hiddenProject inside .git should be skipped", projectNames.contains("hiddenProject"));
+			assertTrue(projectNames.contains("normalProject"), "normalProject should be found");
+			assertFalse(projectNames.contains("hiddenProject"), "hiddenProject inside .git should be skipped");
 		} finally {
 			FileSystemHelper.clear(tempDir);
 		}
@@ -1289,9 +1284,9 @@ public class ImportExistingProjectsWizardTest {
 			for (ProjectRecord record : selectedProjects) {
 				projectNames.add(record.getProjectName());
 			}
-			assertTrue("normalProject should be found", projectNames.contains("normalProject"));
-			assertTrue("hiddenProject inside .git should be found when skip is disabled",
-					projectNames.contains("hiddenProject"));
+			assertTrue(projectNames.contains("normalProject"), "normalProject should be found");
+			assertTrue(projectNames.contains("hiddenProject"),
+					"hiddenProject inside .git should be found when skip is disabled");
 		} finally {
 			FileSystemHelper.clear(tempDir);
 		}

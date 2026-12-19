@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.preferences;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.preference.PreferenceConverter;
@@ -23,8 +23,8 @@ import org.eclipse.swt.graphics.FontData;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * The FontPreferenceTestCase tests adding fonts to the preference store and
@@ -40,7 +40,7 @@ public class DeprecatedFontPreferenceTestCase {
 
 	private IPreferenceStore preferenceStore;
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		AbstractUIPlugin plugin = WorkbenchPlugin.getDefault();
 		preferenceStore = plugin.getPreferenceStore();

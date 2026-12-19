@@ -14,7 +14,7 @@
 package org.eclipse.ui.tests.commands;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.Collection;
 import java.util.Objects;
@@ -37,10 +37,10 @@ import org.eclipse.ui.contexts.IContextService;
 import org.eclipse.ui.handlers.RegistryToggleState;
 import org.eclipse.ui.menus.IMenuService;
 import org.eclipse.ui.tests.menus.HandlerWithStateMock;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.5
@@ -73,21 +73,21 @@ public class WorkbenchStateTest {
 
 	private final Command command = commandService.getCommand("org.eclipse.ui.tests.commandWithState");
 
-	@Before
+	@BeforeEach
 	public final void before() {
 		testWindow = openTestWindow();
 		IViewPart view = testWindow.getActivePage().findView(VIEW_ID);
-		Assert.assertNull(view);
-		Assert.assertFalse(
+		Assertions.assertNull(view);
+		Assertions.assertFalse(
 				((Collection<String>) contextService.getActiveContextIds()).contains("org.eclipse.ui.tests.issue925"));
 		command.getState(OBJECT_STATE_ID).setValue(OBJECT_INITIAL);
 		command.getState(RegistryToggleState.STATE_ID).setValue(false);
-		Assert.assertFalse(command.isEnabled());
-		Assert.assertFalse(command.isHandled());
-		Assert.assertNull(getHandlerState());
+		Assertions.assertFalse(command.isEnabled());
+		Assertions.assertFalse(command.isHandled());
+		Assertions.assertNull(getHandlerState());
 	}
 
-	@After
+	@AfterEach
 	public final void after() {
 		testWindow.close();
 	}
@@ -101,20 +101,20 @@ public class WorkbenchStateTest {
 		IContextActivation contextActivation = contextService.activateContext(CONTEXT_ID);
 		try {
 			// side effect: handler reassociation
-			Assert.assertTrue("Command should be handled once context activates", command.isHandled());
-			assertSame("The initial state was not correct", OBJECT_INITIAL,
-					command.getState(OBJECT_STATE_ID).getValue());
-			assertSame("Handler state should match command state", command.getState(OBJECT_STATE_ID).getValue(),
-					getHandlerState());
+			Assertions.assertTrue(command.isHandled(), "Command should be handled once context activates");
+			assertSame(OBJECT_INITIAL, command.getState(OBJECT_STATE_ID).getValue(),
+					"The initial state was not correct");
+			assertSame(command.getState(OBJECT_STATE_ID).getValue(), getHandlerState(),
+					"Handler state should match command state");
 			HandlerWithStateMock.INSTANCE.getState(OBJECT_STATE_ID).setValue(OBJECT_CHANGED);
-			assertSame("Handler state should match command state", command.getState(OBJECT_STATE_ID).getValue(),
-					getHandlerState());
+			assertSame(command.getState(OBJECT_STATE_ID).getValue(), getHandlerState(),
+					"Handler state should match command state");
 		} finally {
 			contextService.deactivateContext(contextActivation);
 		}
 		// side effect: handler reassociation
-		Assert.assertFalse("Command should not be handled outside of context", command.isHandled());
-		Assert.assertNull("Handler should have states removed when context exits", getHandlerState());
+		Assertions.assertFalse(command.isHandled(), "Command should not be handled outside of context");
+		Assertions.assertNull(getHandlerState(), "Handler should have states removed when context exits");
 	}
 
 	@Test
@@ -168,8 +168,7 @@ public class WorkbenchStateTest {
 
 		testWindow.getActivePage().showView(VIEW_ID);
 
-		Assert.assertNull("Handler should not be initialized with states, until context is activated",
-				getHandlerState());
+		Assertions.assertNull(getHandlerState(), "Handler should not be initialized with states, until context is activated");
 
 		IContextActivation contextActivation = contextService.activateContext(CONTEXT_ID);
 		try {
@@ -181,7 +180,7 @@ public class WorkbenchStateTest {
 
 			HandlerWithStateMock.INSTANCE.getState(OBJECT_STATE_ID).setValue(OBJECT_CHANGED);
 
-			assertSame("Command state should match handler state", OBJECT_CHANGED, getCommandState());
+			assertSame(OBJECT_CHANGED, getCommandState(), "Command state should match handler state");
 
 		} finally {
 			contextService.deactivateContext(contextActivation);
@@ -199,8 +198,7 @@ public class WorkbenchStateTest {
 		final ToolBarManager toolbarManager = new ToolBarManager(new ToolBar(testWindow.getShell(), 0));
 		menus.populateContributionManager(toolbarManager, "toolbar:org.eclipse.ui.tests.commands.WorkbenchStateTest");
 		try {
-			Assert.assertNull("Handler should not be initialized with states, until context is activated",
-					getHandlerState());
+			Assertions.assertNull(getHandlerState(), "Handler should not be initialized with states, until context is activated");
 
 			IContextActivation contextActivation = contextService.activateContext(CONTEXT_ID);
 			try {
@@ -212,7 +210,7 @@ public class WorkbenchStateTest {
 
 				HandlerWithStateMock.INSTANCE.getState(OBJECT_STATE_ID).setValue(OBJECT_CHANGED);
 
-				assertSame("Command state should match handler state", OBJECT_CHANGED, getCommandState());
+				assertSame(OBJECT_CHANGED, getCommandState(), "Command state should match handler state");
 
 			} finally {
 				contextService.deactivateContext(contextActivation);
@@ -262,7 +260,7 @@ public class WorkbenchStateTest {
 			}
 			Thread.yield();
 		}
-		Assert.fail(message);
+		Assertions.fail(message);
 	}
 
 	private static BooleanSupplier not(BooleanSupplier isChecked) {
