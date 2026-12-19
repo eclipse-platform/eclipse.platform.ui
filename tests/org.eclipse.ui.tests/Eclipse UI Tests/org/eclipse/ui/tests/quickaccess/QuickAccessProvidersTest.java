@@ -14,8 +14,8 @@
 
 package org.eclipse.ui.tests.quickaccess;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -28,7 +28,7 @@ import org.eclipse.ui.internal.WorkbenchWindow;
 import org.eclipse.ui.internal.quickaccess.providers.ActionProvider;
 import org.eclipse.ui.internal.quickaccess.providers.CommandProvider;
 import org.eclipse.ui.quickaccess.QuickAccessElement;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests the quick access providers.
@@ -92,7 +92,7 @@ public class QuickAccessProvidersTest {
 				break;
 			}
 		}
-		assertFalse("Action present", present);
+		assertFalse(present, "Action present");
 
 	}
 
@@ -104,7 +104,7 @@ public class QuickAccessProvidersTest {
 				break;
 			}
 		}
-		assertTrue("Action absent", present);
+		assertTrue(present, "Action absent");
 
 	}
 
@@ -116,7 +116,7 @@ public class QuickAccessProvidersTest {
 				break;
 			}
 		}
-		assertFalse("command present", present);
+		assertFalse(present, "command present");
 	}
 
 	private void assertCommandPresent(QuickAccessElement[] elementsAfter) {
@@ -127,6 +127,6 @@ public class QuickAccessProvidersTest {
 				break;
 			}
 		}
-		assertTrue("command absent", present);
+		assertTrue(present, "command absent");
 	}
 }

@@ -14,8 +14,8 @@
 
 package org.eclipse.ui.tests.operations;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.commands.operations.IOperationHistory;
 import org.eclipse.core.commands.operations.IUndoContext;
@@ -23,9 +23,9 @@ import org.eclipse.core.commands.operations.IUndoableOperation;
 import org.eclipse.core.commands.operations.ObjectUndoContext;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.ui.PlatformUI;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests the Operations Framework API.
@@ -40,7 +40,7 @@ public class WorkbenchOperationHistoryTests {
 	IUndoableOperation op1, op2, op3, op4, op5, op6;
 
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		history = PlatformUI.getWorkbench().getOperationSupport().getOperationHistory();
 		context = PlatformUI.getWorkbench().getOperationSupport().getUndoContext();
@@ -69,7 +69,7 @@ public class WorkbenchOperationHistoryTests {
 
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		history.dispose(IOperationHistory.GLOBAL_UNDO_CONTEXT, true, true, true);
 	}
@@ -77,7 +77,7 @@ public class WorkbenchOperationHistoryTests {
 	@Test
 	public void testWorkspaceAdapter() {
 		IUndoContext workspaceContext = ResourcesPlugin.getWorkspace().getAdapter(IUndoContext.class);
-		assertTrue("Should have context registered on workspace", workspaceContext == context);
+		assertTrue(workspaceContext == context, "Should have context registered on workspace");
 	}
 
 	@Test

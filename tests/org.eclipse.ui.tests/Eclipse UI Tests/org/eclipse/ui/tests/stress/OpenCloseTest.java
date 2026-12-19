@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.stress;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.HashMap;
 
@@ -41,12 +41,14 @@ import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.handlers.IHandlerService;
 import org.eclipse.ui.intro.IIntroPart;
 import org.eclipse.ui.part.FileEditorInput;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.FileUtil;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.BeforeEachCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 /**
  * Test opening and closing of items.
@@ -69,10 +71,15 @@ public class OpenCloseTest {
 	private Thread watchdog;
 	private volatile boolean deadlineExceeded;
 
-	@Rule
-	public CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
+	private ExtensionContext extensionContext;
 
-	@Before
+	@RegisterExtension
+	public final BeforeEachCallback storeExtensionContext = context -> extensionContext = context;
+
+	@RegisterExtension
+	public final CloseTestWindowsExtension closeTestWindows = new CloseTestWindowsExtension();
+
+	@BeforeEach
 	public void setup() {
 		armWatchdog();
 		workbench = PlatformUI.getWorkbench();
@@ -92,7 +99,7 @@ public class OpenCloseTest {
 		assertNotNull(page);
 	}
 
-	@After
+	@AfterEach
 	public void disarmWatchdog() {
 		if (watchdog != null) {
 			watchdog.interrupt();
@@ -181,7 +188,7 @@ public class OpenCloseTest {
 	public void testOpenClosePerspective() {
 		// Reopening the perspective will create a new popup shell that would be
 		// detected as leak
-		closeTestWindows.disableLeakChecks();
+		closeTestWindows.disableLeakChecks(extensionContext);
 		ICommandService commandService = workbench.getService(ICommandService.class);
 		Command command = commandService.getCommand("org.eclipse.ui.window.closePerspective");
 

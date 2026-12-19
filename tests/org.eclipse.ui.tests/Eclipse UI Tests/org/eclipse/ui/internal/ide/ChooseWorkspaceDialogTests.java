@@ -13,13 +13,13 @@
  *******************************************************************************/
 package org.eclipse.ui.internal.ide;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ChooseWorkspaceDialogTests {
 
@@ -47,8 +47,8 @@ public class ChooseWorkspaceDialogTests {
 		adoptToWindows(testPaths);
 		adoptToWindows(expectedFilteredPaths);
 		List<String> actualFilteredPaths = ChooseWorkspaceDialog.filterDuplicatedPaths(testPaths);
-		assertEquals("Non-unique paths were not filtered as expected", Arrays.asList(expectedFilteredPaths),
-				actualFilteredPaths);
+		assertEquals(Arrays.asList(expectedFilteredPaths), actualFilteredPaths,
+				"Non-unique paths were not filtered as expected");
 	}
 
 	static void adoptToWindows(String[] paths) {

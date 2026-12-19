@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.internal.ide;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -62,8 +62,8 @@ public class DirectoryProposalContentAssistTestCase extends AbstractFieldAssistT
 		Event event = new Event();
 		event.type = SWT.KeyUp;
 		event.character = character;
-		assertTrue("unable to post event to display queue for test case",
-				getFieldAssistWindow().getDisplay().post(event));
+		assertTrue(getFieldAssistWindow().getDisplay().post(event),
+				"unable to post event to display queue for test case");
 		spinEventLoop();
 	}
 
@@ -77,8 +77,8 @@ public class DirectoryProposalContentAssistTestCase extends AbstractFieldAssistT
 		Event event = new Event();
 		event.type = SWT.KeyDown;
 		event.keyCode = keyStroke.getNaturalKey();
-		assertTrue("unable to post event to display queue for test case",
-				getFieldAssistWindow().getDisplay().post(event));
+		assertTrue(getFieldAssistWindow().getDisplay().post(event),
+				"unable to post event to display queue for test case");
 		spinEventLoop();
 	}
 
@@ -86,10 +86,10 @@ public class DirectoryProposalContentAssistTestCase extends AbstractFieldAssistT
 		Shell[] shells = getFieldAssistWindow().getDisplay().getShells();
 		Optional<Table> tableOptional = Arrays.stream(shells).map(this::retrieveTable)
 				.filter(Objects::nonNull).findFirst();
-		assertTrue("Couldn't assert pop-up proposal size - pop-up seems closed.", tableOptional.isPresent());
+		assertTrue(tableOptional.isPresent(), "Couldn't assert pop-up proposal size - pop-up seems closed.");
 		TableItem[] proposals = tableOptional.get().getItems();
 
-		assertEquals("Proposal size must be " + size, size, proposals.length);
+		assertEquals(size, proposals.length, "Proposal size must be " + size);
 	}
 
 	private Table retrieveTable(Shell shell) {

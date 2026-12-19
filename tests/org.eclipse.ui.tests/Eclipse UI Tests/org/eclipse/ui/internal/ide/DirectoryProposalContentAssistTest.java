@@ -15,17 +15,16 @@ package org.eclipse.ui.internal.ide;
 
 import java.io.File;
 
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 public class DirectoryProposalContentAssistTest extends DirectoryProposalContentAssistTestCase {
 
-	@Rule
-	public TemporaryFolder folder = new TemporaryFolder();
+	@TempDir
+	File folder;
 
-	@Ignore // see Bug 540441 and Bug 275393
+	@Disabled // see Bug 540441 and Bug 275393
 	@Test
 	public void fileSeparatorOpensProposalPopup() throws Exception {
 		getFieldAssistWindow().open();
@@ -37,16 +36,16 @@ public class DirectoryProposalContentAssistTest extends DirectoryProposalContent
 		assertTwoShellsUp();
 	}
 
-	@Ignore // see Bug 540441 and Bug 275393
+	@Disabled // see Bug 540441 and Bug 275393
 	@Test
 	public void opensProposalPopupWithSubfoldersAsProposals() throws Exception {
-		folder.newFolder("foo");
-		folder.newFolder("bar");
+		new File(folder, "foo").mkdir();
+		new File(folder, "bar").mkdir();
 
 		getFieldAssistWindow().open();
 		sendFocusInToControl();
 
-		setControlContent(folder.getRoot().getAbsolutePath());
+		setControlContent(folder.getAbsolutePath());
 		sendKeyEventToControl(File.separatorChar);
 		waitForDirectoryContentAssist();
 

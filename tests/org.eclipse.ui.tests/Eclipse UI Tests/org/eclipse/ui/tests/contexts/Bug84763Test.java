@@ -14,8 +14,8 @@
 
 package org.eclipse.ui.tests.contexts;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -34,9 +34,9 @@ import org.eclipse.jface.bindings.keys.KeyBinding;
 import org.eclipse.jface.bindings.keys.KeySequence;
 import org.eclipse.jface.bindings.keys.ParseException;
 import org.eclipse.jface.contexts.IContextIds;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * A test case covering the scenario described in Bug 84763. The problem was
@@ -78,7 +78,7 @@ public final class Bug84763Test {
 	 * Creates a new context manager and a binding manager for use in the test
 	 * cases.
 	 */
-	@Before
+	@BeforeEach
 	public void doSetUp() {
 		contextManager = new ContextManager();
 		contextManagerListener = contextManagerEvent -> {
@@ -94,7 +94,7 @@ public final class Bug84763Test {
 	/**
 	 * Releases the context manager and binding manager for garbage collection.
 	 */
-	@After
+	@AfterEach
 	public void doTearDown() {
 		contextManager = null;
 		contextManagerListener = null;
@@ -168,15 +168,13 @@ public final class Bug84763Test {
 		 * Check to see what the listener got as the list of previously active
 		 * context identifiers.
 		 */
-		assertEquals("There should have been 3 context ids active previously",
-				3, previousContextIds.size());
-		assertTrue("The previous contexts should include the dialog context",
-				previousContextIds.contains(IContextIds.CONTEXT_ID_DIALOG));
-		assertTrue("The previous contexts should include the dialog context",
-				previousContextIds
-						.contains(IContextIds.CONTEXT_ID_DIALOG_AND_WINDOW));
-		assertTrue("The previous contexts should include the dialog context",
-				previousContextIds.contains(windowChildContext.getId()));
+		assertEquals(3, previousContextIds.size(), "There should have been 3 context ids active previously");
+		assertTrue(previousContextIds.contains(IContextIds.CONTEXT_ID_DIALOG),
+				"The previous contexts should include the dialog context");
+		assertTrue(previousContextIds.contains(IContextIds.CONTEXT_ID_DIALOG_AND_WINDOW),
+				"The previous contexts should include the dialog context");
+		assertTrue(previousContextIds.contains(windowChildContext.getId()),
+				"The previous contexts should include the dialog context");
 		System.out.println("testSiblingContext");
 	}
 }
