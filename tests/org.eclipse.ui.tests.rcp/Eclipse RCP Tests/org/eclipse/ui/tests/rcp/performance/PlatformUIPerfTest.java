@@ -13,17 +13,22 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.rcp.performance;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.test.performance.PerformanceTestCase;
+import org.eclipse.test.performance.PerformanceTestCaseJunit5;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.tests.rcp.util.WorkbenchAdvisorObserver;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.1
  */
-public class PlatformUIPerfTest extends PerformanceTestCase {
+class PlatformUIPerfTest extends PerformanceTestCaseJunit5 {
 
-	public void testCreateAndDisposeDisplayX100() {
+	@Test
+	void testCreateAndDisposeDisplayX100() {
 		for (int i = 0; i < 10; ++i ) {
 			startMeasuring();
 			for (int j = 0; j < 100; ++j) {
@@ -38,7 +43,8 @@ public class PlatformUIPerfTest extends PerformanceTestCase {
 		assertPerformance();
 	}
 
-	public void testRunAndShutdownWorkbench() {
+	@Test
+	void testRunAndShutdownWorkbench() {
 		Display display = PlatformUI.createDisplay();
 
 		for (int i = 0; i < 10; ++i ) {
