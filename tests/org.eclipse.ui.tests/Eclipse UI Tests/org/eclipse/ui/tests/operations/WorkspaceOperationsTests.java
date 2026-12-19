@@ -16,12 +16,12 @@
 
 package org.eclipse.ui.tests.operations;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
@@ -71,9 +71,9 @@ import org.eclipse.ui.ide.undo.MoveProjectOperation;
 import org.eclipse.ui.ide.undo.MoveResourcesOperation;
 import org.eclipse.ui.ide.undo.UpdateMarkersOperation;
 import org.eclipse.ui.internal.operations.AdvancedValidationUserApprover;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests the undo of various workspace operations. Uses the following workspace
@@ -358,7 +358,7 @@ public class WorkspaceOperationsTests {
 		}
 	}
 
-	@Before
+	@BeforeEach
 	public void doSetUp() throws Exception {
 		// Suppress validation UI
 		AdvancedValidationUserApprover.AUTOMATED_MODE = true;
@@ -421,7 +421,7 @@ public class WorkspaceOperationsTests {
 
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		testProject = (IProject) getWorkspaceRoot().findMember(
 				TEST_PROJECT_NAME);
@@ -596,52 +596,50 @@ public class WorkspaceOperationsTests {
 	private void execute(AbstractWorkspaceOperation operation)
 			throws ExecutionException {
 		operation.setQuietCompute(true);
-		assertTrue("Operation can be executed", operation.canExecute());
+		assertTrue(operation.canExecute(), "Operation can be executed");
 		IStatus status = history.execute(operation, getMonitor(), null);
-		assertTrue("Execution should be OK status", status.isOK());
+		assertTrue(status.isOK(), "Execution should be OK status");
 	}
 
 	private void executeExpectFail(AbstractWorkspaceOperation operation)
 			throws ExecutionException {
 		operation.setQuietCompute(true);
 		IStatus status = history.execute(operation, getMonitor(), null);
-		assertFalse("Execution should not have OK status", status.isOK());
+		assertFalse(status.isOK(), "Execution should not have OK status");
 	}
 
 	private void undo() throws ExecutionException {
-		assertTrue("Operation can be undone", history.canUndo(context));
+		assertTrue(history.canUndo(context), "Operation can be undone");
 		IStatus status = history.undo(context, getMonitor(), null);
-		assertTrue("Undo should be OK status", status.isOK());
+		assertTrue(status.isOK(), "Undo should be OK status");
 	}
 
 	private void undoExpectFail(AbstractWorkspaceOperation operation)
 			throws ExecutionException {
 		operation.setQuietCompute(true);
 		IStatus status = history.undo(context, getMonitor(), null);
-		assertFalse("Undo should not have OK status", status.isOK());
+		assertFalse(status.isOK(), "Undo should not have OK status");
 	}
 
 	private void redo() throws ExecutionException {
-		assertTrue("Operation can be redone", history.canRedo(context));
+		assertTrue(history.canRedo(context), "Operation can be redone");
 		IStatus status = history.redo(context, getMonitor(), null);
-		assertTrue("Redo should be OK status", status.isOK());
+		assertTrue(status.isOK(), "Redo should be OK status");
 	}
 
 	private void validateCreatedMarkers(int expectedCount, IMarker[] markers,
 			Map[] expectedAttributes, String[] expectedTypes)
 			throws CoreException {
 
-		assertTrue(MessageFormat.format("{0} markers should have been created",
-				Integer.valueOf(expectedCount)),
-				markers.length == expectedCount);
+		assertTrue(markers.length == expectedCount,
+				MessageFormat.format("{0} markers should have been created", Integer.valueOf(expectedCount)));
 
 		for (int i = 0; i < markers.length; i++) {
 			IMarker createdMarker = markers[i];
-			assertTrue("Marker should exist", createdMarker.exists());
-			assertTrue("Marker should have expected attributes", createdMarker
-					.getAttributes().equals(expectedAttributes[i]));
-			assertTrue("Marker should have expected type", createdMarker
-					.getType().equals(expectedTypes[i]));
+			assertTrue(createdMarker.exists(), "Marker should exist");
+			assertTrue(createdMarker.getAttributes().equals(expectedAttributes[i]),
+					"Marker should have expected attributes");
+			assertTrue(createdMarker.getType().equals(expectedTypes[i]), "Marker should have expected type");
 		}
 	}
 
@@ -657,7 +655,7 @@ public class WorkspaceOperationsTests {
 		IMarker[] markers = op.getMarkers();
 		validateCreatedMarkers(1, markers, attrs, types);
 		undo();
-		assertFalse("Marker should no longer exist", markers[0].exists());
+		assertFalse(markers[0].exists(), "Marker should no longer exist");
 		redo();
 		markers = op.getMarkers();
 		validateCreatedMarkers(1, markers, attrs, types);
@@ -679,7 +677,7 @@ public class WorkspaceOperationsTests {
 		validateCreatedMarkers(3, markers, attrs, types);
 		undo();
 		for (IMarker createdMarker : markers) {
-			assertFalse("Marker should no longer exist", createdMarker.exists());
+			assertFalse(createdMarker.exists(), "Marker should no longer exist");
 		}
 		redo();
 		markers = op.getMarkers();
@@ -702,7 +700,7 @@ public class WorkspaceOperationsTests {
 		validateCreatedMarkers(3, markers, attrs, types);
 		undo();
 		for (IMarker createdMarker : markers) {
-			assertFalse("Marker should no longer exist", createdMarker.exists());
+			assertFalse(createdMarker.exists(), "Marker should no longer exist");
 		}
 		redo();
 		markers = op.getMarkers();
@@ -831,14 +829,14 @@ public class WorkspaceOperationsTests {
 				"Delete Markers Test");
 		execute(deleteOp);
 		for (IMarker createdMarker : markers) {
-			assertFalse("Marker should no longer exist", createdMarker.exists());
+			assertFalse(createdMarker.exists(), "Marker should no longer exist");
 		}
 		undo();
 		markers = deleteOp.getMarkers();
 		validateCreatedMarkers(3, markers, attrs, types);
 		redo();
 		for (IMarker createdMarker : markers) {
-			assertFalse("Marker should no longer exist", createdMarker.exists());
+			assertFalse(createdMarker.exists(), "Marker should no longer exist");
 		}
 	}
 
@@ -863,8 +861,7 @@ public class WorkspaceOperationsTests {
 		// validations in canUndo(). However we should remember the validity
 		// once we've computed the status.
 		op.computeUndoableStatus(null);
-		assertFalse("Undo should be invalid, marker no longer exists", op
-				.canUndo());
+		assertFalse(op.canUndo(), "Undo should be invalid, marker no longer exists");
 	}
 
 	/*
@@ -887,8 +884,7 @@ public class WorkspaceOperationsTests {
 		// validations in canUndo(). However we should remember the validity
 		// once we've computed the status.
 		op.computeUndoableStatus(null);
-		assertFalse("Undo should be invalid, resource no longer exists", op
-				.canUndo());
+		assertFalse(op.canUndo(), "Undo should be invalid, resource no longer exists");
 	}
 
 	@Test
@@ -914,8 +910,7 @@ public class WorkspaceOperationsTests {
 		// once we've computed the status.
 		updateOp.computeUndoableStatus(null);
 
-		assertFalse("Undo should be invalid, marker no longer exists", updateOp
-				.canUndo());
+		assertFalse(updateOp.canUndo(), "Undo should be invalid, marker no longer exists");
 	}
 
 	@Test
@@ -940,8 +935,7 @@ public class WorkspaceOperationsTests {
 		// once we've computed the status.
 		updateOp.computeUndoableStatus(null);
 
-		assertFalse("Undo should be invalid, marker no longer exists", updateOp
-				.canUndo());
+		assertFalse(updateOp.canUndo(), "Undo should be invalid, marker no longer exists");
 	}
 
 	@Test
@@ -951,13 +945,13 @@ public class WorkspaceOperationsTests {
 				getNewProjectDescription(), "testProjectCreate");
 		execute(op);
 		IProject project = getWorkspaceRoot().getProject(TEST_NEWPROJECT_NAME);
-		assertTrue("Project creation failed", project.exists());
+		assertTrue(project.exists(), "Project creation failed");
 		ProjectSnapshot snap = new ProjectSnapshot(project);
 		undo();
-		assertFalse("Project deletion failed", project.exists());
+		assertFalse(project.exists(), "Project deletion failed");
 		redo();
-		assertTrue("Project recreation failed", project.exists());
-		assertTrue("Project not restored properly", snap.isValid());
+		assertTrue(project.exists(), "Project recreation failed");
+		assertTrue(snap.isValid(), "Project not restored properly");
 	}
 
 	@Test
@@ -969,17 +963,14 @@ public class WorkspaceOperationsTests {
 				projectTargetLocation, "testProjectMove");
 		ProjectSnapshot snap = new ProjectSnapshot(testProject);
 		execute(op);
-		assertNotNull("Project move failed", testProject.getDescription()
-				.getLocationURI());
-		assertTrue("Project contents were altered", snap.isValid());
+		assertNotNull(testProject.getDescription().getLocationURI(), "Project move failed");
+		assertTrue(snap.isValid(), "Project contents were altered");
 		undo();
-		assertNull("Project move undo failed", testProject.getDescription()
-				.getLocationURI());
-		assertTrue("Project contents were altered", snap.isValid());
+		assertNull(testProject.getDescription().getLocationURI(), "Project move undo failed");
+		assertTrue(snap.isValid(), "Project contents were altered");
 		redo();
-		assertEquals("Project move redo failed", testProject.getDescription()
-				.getLocationURI(), projectTargetLocation);
-		assertTrue("Project contents were altered", snap.isValid());
+		assertEquals(testProject.getDescription().getLocationURI(), projectTargetLocation, "Project move redo failed");
+		assertTrue(snap.isValid(), "Project contents were altered");
 	}
 
 	@Test
@@ -1001,16 +992,16 @@ public class WorkspaceOperationsTests {
 		execute(op);
 		IProject copiedProject = getWorkspaceRoot().getProject(
 				TEST_NEWPROJECT_NAME);
-		assertTrue("Project copy failed", copiedProject.exists());
-		assertTrue("Source project was altered", snap.isValid());
+		assertTrue(copiedProject.exists(), "Project copy failed");
+		assertTrue(snap.isValid(), "Source project was altered");
 		snap.name = TEST_NEWPROJECT_NAME;
-		assertTrue("Project copy does not match", snap.isValid());
+		assertTrue(snap.isValid(), "Project copy does not match");
 		undo();
-		assertFalse("Copy undo failed", copiedProject.exists());
+		assertFalse(copiedProject.exists(), "Copy undo failed");
 		redo();
-		assertTrue("Project not restored properly on redo", snap.isValid());
+		assertTrue(snap.isValid(), "Project not restored properly on redo");
 		snap.name = TEST_PROJECT_NAME;
-		assertTrue("Source project was altered", snap.isValid());
+		assertTrue(snap.isValid(), "Source project was altered");
 	}
 
 	@Test
@@ -1032,20 +1023,20 @@ public class WorkspaceOperationsTests {
 		execute(op);
 		IProject copiedProject = getWorkspaceRoot().getProject(
 				TEST_NEWPROJECT_NAME);
-		assertTrue("Project copy failed", copiedProject.exists());
-		assertEquals("Project location copy failed", copiedProject
-				.getDescription().getLocationURI(), projectTargetLocation);
-		assertTrue("Source project was altered", snap.isValid());
+		assertTrue(copiedProject.exists(), "Project copy failed");
+		assertEquals(copiedProject.getDescription().getLocationURI(), projectTargetLocation,
+				"Project location copy failed");
+		assertTrue(snap.isValid(), "Source project was altered");
 		snap.name = TEST_NEWPROJECT_NAME;
-		assertTrue("Project copy does not match", snap.isValid());
+		assertTrue(snap.isValid(), "Project copy does not match");
 		undo();
-		assertFalse("Copy undo failed", copiedProject.exists());
+		assertFalse(copiedProject.exists(), "Copy undo failed");
 		redo();
-		assertTrue("Project not restored properly on redo", snap.isValid());
-		assertEquals("Project location not restored properly", copiedProject
-				.getDescription().getLocationURI(), projectTargetLocation);
+		assertTrue(snap.isValid(), "Project not restored properly on redo");
+		assertEquals(copiedProject.getDescription().getLocationURI(), projectTargetLocation,
+				"Project location not restored properly");
 		snap.name = TEST_PROJECT_NAME;
-		assertTrue("Source project was altered", snap.isValid());
+		assertTrue(snap.isValid(), "Source project was altered");
 	}
 
 	@Test
@@ -1074,16 +1065,16 @@ public class WorkspaceOperationsTests {
 		execute(op);
 		IProject renamedProject = getWorkspaceRoot().getProject(
 				TEST_NEWPROJECT_NAME);
-		assertTrue("Project rename failed", renamedProject.exists());
+		assertTrue(renamedProject.exists(), "Project rename failed");
 		snap.name = TEST_NEWPROJECT_NAME;
-		assertTrue("Project content was altered on rename", snap.isValid());
+		assertTrue(snap.isValid(), "Project content was altered on rename");
 		undo();
 		snap.name = TEST_PROJECT_NAME;
-		assertTrue("Project content was altered on undo rename", snap.isValid());
-		assertFalse("Undo rename failed", renamedProject.exists());
+		assertTrue(snap.isValid(), "Project content was altered on undo rename");
+		assertFalse(renamedProject.exists(), "Undo rename failed");
 		redo();
 		snap.name = TEST_NEWPROJECT_NAME;
-		assertTrue("Project content was altered on redo rename", snap.isValid());
+		assertTrue(snap.isValid(), "Project content was altered on redo rename");
 	}
 
 	@Test
@@ -1093,16 +1084,16 @@ public class WorkspaceOperationsTests {
 		DeleteResourcesOperation op = new DeleteResourcesOperation(
 				new IResource[] { testProject }, "testProjectDelete", false);
 		execute(op);
-		assertFalse("Project delete failed", testProject.exists());
+		assertFalse(testProject.exists(), "Project delete failed");
 		undo();
-		assertTrue("Project recreation failed", testProject.exists());
+		assertTrue(testProject.exists(), "Project recreation failed");
 		// force a refresh so that the project is in sync with the file system.  Normally the
 		// project opens in the background, so without this refresh we may or may not have
 		// the contents yet.
 		testProject.refreshLocal(IResource.DEPTH_INFINITE, getMonitor());
-		assertTrue("Project content was altered on undo", snap.isValid());
+		assertTrue(snap.isValid(), "Project content was altered on undo");
 		redo();
-		assertFalse("Redo delete failed", testProject.exists());
+		assertFalse(testProject.exists(), "Redo delete failed");
 		// We undo again so that the project will exist during teardown and
 		// get cleaned up. Otherwise some content is left on disk.
 		undo();
@@ -1119,11 +1110,13 @@ public class WorkspaceOperationsTests {
 		DeleteResourcesOperation op = new DeleteResourcesOperation(
 				new IResource[] { testProject }, "testProjectDelete", false);
 		execute(op);
-		assertFalse("Project delete failed", testProject.exists());
+		assertFalse(testProject.exists(), "Project delete failed");
 		undo();
-		assertTrue("Project recreation failed", testProject.exists());
-		assertTrue("Marker should not exist at project level", testProject.findMarkers(IMarker.BOOKMARK, false, IResource.DEPTH_ZERO).length == 0);
-		assertTrue("Marker should have been restored in child file", testFileWithContent.findMarkers(IMarker.BOOKMARK, false, IResource.DEPTH_ZERO).length == 1);
+		assertTrue(testProject.exists(), "Project recreation failed");
+		assertTrue(testProject.findMarkers(IMarker.BOOKMARK, false, IResource.DEPTH_ZERO).length == 0,
+				"Marker should not exist at project level");
+		assertTrue(testFileWithContent.findMarkers(IMarker.BOOKMARK, false, IResource.DEPTH_ZERO).length == 1,
+				"Marker should have been restored in child file");
 	}
 
 	@Test
@@ -1134,10 +1127,10 @@ public class WorkspaceOperationsTests {
 		DeleteResourcesOperation op = new DeleteResourcesOperation(
 				new IResource[] { testProject }, "testProjectDelete", false);
 		execute(op);
-		assertFalse("Project delete failed", testProject.exists());
+		assertFalse(testProject.exists(), "Project delete failed");
 		undo();
-		assertTrue("Project recreation failed", testProject.exists());
-		assertEquals("Character set not restored", testProject.getDefaultCharset(), utf8);
+		assertTrue(testProject.exists(), "Project recreation failed");
+		assertEquals(testProject.getDefaultCharset(), utf8, "Character set not restored");
 	}
 
 	@Test
@@ -1154,11 +1147,11 @@ public class WorkspaceOperationsTests {
 				new IResource[] { testProject }, "testProjectDelete", true);
 		// we don't snapshot since content will be deleted
 		execute(op);
-		assertFalse("Project delete failed", testProject.exists());
+		assertFalse(testProject.exists(), "Project delete failed");
 		undo();
-		assertTrue("Project was recreated", testProject.exists());
+		assertTrue(testProject.exists(), "Project was recreated");
 		redo();
-		assertFalse("Redo delete failed", testProject.exists());
+		assertFalse(testProject.exists(), "Redo delete failed");
 	}
 
 	@Test
@@ -1174,14 +1167,13 @@ public class WorkspaceOperationsTests {
 				testProject.getFullPath().append(TEST_NEWFOLDER_NAME));
 		CreateFolderOperation op = new CreateFolderOperation(folder, null,
 				"testFolderCreateLeaf");
-		assertFalse("Folder should not exist before test is run", folder
-				.exists());
+		assertFalse(folder.exists(), "Folder should not exist before test is run");
 		execute(op);
-		assertTrue("Folder creation failed", folder.exists());
+		assertTrue(folder.exists(), "Folder creation failed");
 		undo();
-		assertFalse("Folder deletion failed", folder.exists());
+		assertFalse(folder.exists(), "Folder deletion failed");
 		redo();
-		assertTrue("Folder recreation failed", folder.exists());
+		assertTrue(folder.exists(), "Folder recreation failed");
 	}
 
 	@Test
@@ -1192,21 +1184,20 @@ public class WorkspaceOperationsTests {
 				testProject.getFullPath().append(TEST_NEWNESTEDFOLDER_NAME));
 		CreateFolderOperation op = new CreateFolderOperation(folder, null,
 				"testFolderCreateNested");
-		assertFalse("Folder should not exist before test is run", folder
-				.exists());
+		assertFalse(folder.exists(), "Folder should not exist before test is run");
 		execute(op);
-		assertTrue("Folder creation failed", folder.exists());
+		assertTrue(folder.exists(), "Folder creation failed");
 		undo();
-		assertFalse("Folder deletion failed", folder.exists());
+		assertFalse(folder.exists(), "Folder deletion failed");
 		// Ensure all created parents are gone, too
 		IPath path = IPath.fromOSString(TEST_NEWNESTEDFOLDER_NAME);
 		path.removeLastSegments(path.segmentCount() - 1);
 		IFolder parent = getWorkspaceRoot().getFolder(
 				testProject.getFullPath().append(path));
-		assertFalse("Deletion of created parents failed", parent.exists());
+		assertFalse(parent.exists(), "Deletion of created parents failed");
 
 		redo();
-		assertTrue("Folder recreation failed", folder.exists());
+		assertTrue(folder.exists(), "Folder recreation failed");
 	}
 
 	@Test
@@ -1218,22 +1209,21 @@ public class WorkspaceOperationsTests {
 				testFolder.getFullPath().append(TEST_NEWNESTEDFOLDER_NAME));
 		CreateFolderOperation op = new CreateFolderOperation(folder, null,
 				"testFolderCreateNestedInFolder");
-		assertFalse("Folder should not exist before test is run", folder
-				.exists());
+		assertFalse(folder.exists(), "Folder should not exist before test is run");
 		execute(op);
-		assertTrue("Folder creation failed", folder.exists());
+		assertTrue(folder.exists(), "Folder creation failed");
 
 		undo();
-		assertFalse("Folder deletion failed", folder.exists());
+		assertFalse(folder.exists(), "Folder deletion failed");
 		// Ensure all created parents are gone, too
 		IPath path = IPath.fromOSString(TEST_NEWNESTEDFOLDER_NAME);
 		path.removeLastSegments(path.segmentCount() - 1);
 		IFolder parent = getWorkspaceRoot().getFolder(
 				testFolder.getFullPath().append(path));
-		assertFalse("Deletion of created parents failed", parent.exists());
+		assertFalse(parent.exists(), "Deletion of created parents failed");
 
 		redo();
-		assertTrue("Folder recreation failed", folder.exists());
+		assertTrue(folder.exists(), "Folder recreation failed");
 	}
 
 	@Test
@@ -1249,20 +1239,20 @@ public class WorkspaceOperationsTests {
 		AbstractWorkspaceOperation op = new CreateFolderOperation(folder, null,
 				"testFolderCreateNestedInFolder");
 		execute(op);
-		assertTrue("Folder creation failed", folder.exists());
-		assertTrue("Folder creation failed", parent.exists());
-		assertTrue("Folder creation failed", root.exists());
+		assertTrue(folder.exists(), "Folder creation failed");
+		assertTrue(parent.exists(), "Folder creation failed");
+		assertTrue(root.exists(), "Folder creation failed");
 
 		op = new DeleteResourcesOperation(new IResource[] {folder, parent, root}, "testDeleteNestedResourcesUndoRedo", true);
 		execute(op);
-		assertFalse("Folder deletion failed", folder.exists());
-		assertFalse("Folder deletion failed", parent.exists());
-		assertFalse("Folder deletion failed", root.exists());
+		assertFalse(folder.exists(), "Folder deletion failed");
+		assertFalse(parent.exists(), "Folder deletion failed");
+		assertFalse(root.exists(), "Folder deletion failed");
 
 		undo();
-		assertTrue("Folder creation failed", folder.exists());
-		assertTrue("Folder creation failed", parent.exists());
-		assertTrue("Folder creation failed", root.exists());
+		assertTrue(folder.exists(), "Folder creation failed");
+		assertTrue(parent.exists(), "Folder creation failed");
+		assertTrue(root.exists(), "Folder creation failed");
 
 	}
 
@@ -1272,16 +1262,15 @@ public class WorkspaceOperationsTests {
 				testProject.getFullPath().append(TEST_NEWFOLDER_NAME));
 		CreateFolderOperation op = new CreateFolderOperation(folder,
 				testSubFolder.getLocationURI(), "testFolderCreateLink");
-		assertFalse("Folder should not exist before test is run", folder
-				.exists());
+		assertFalse(folder.exists(), "Folder should not exist before test is run");
 		execute(op);
-		assertTrue("Folder creation failed", folder.exists());
-		assertTrue("Folder was not created as a link", folder.isLinked());
+		assertTrue(folder.exists(), "Folder creation failed");
+		assertTrue(folder.isLinked(), "Folder was not created as a link");
 		undo();
-		assertFalse("Folder deletion failed", folder.exists());
+		assertFalse(folder.exists(), "Folder deletion failed");
 		redo();
-		assertTrue("Folder recreation failed", folder.exists());
-		assertTrue("Folder was not recreated as a link", folder.isLinked());
+		assertTrue(folder.exists(), "Folder recreation failed");
+		assertTrue(folder.isLinked(), "Folder was not recreated as a link");
 	}
 
 	@Test
@@ -1292,23 +1281,22 @@ public class WorkspaceOperationsTests {
 				testProject.getFullPath().append(TEST_NEWNESTEDFOLDER_NAME));
 		CreateFolderOperation op = new CreateFolderOperation(folder,
 				testSubFolder.getLocationURI(), "testFolderCreateNestedLink");
-		assertFalse("Folder should not exist before test is run", folder
-				.exists());
+		assertFalse(folder.exists(), "Folder should not exist before test is run");
 		execute(op);
-		assertTrue("Folder creation failed", folder.exists());
-		assertTrue("Folder was not created as a link", folder.isLinked());
+		assertTrue(folder.exists(), "Folder creation failed");
+		assertTrue(folder.isLinked(), "Folder was not created as a link");
 		undo();
-		assertFalse("Folder deletion failed", folder.exists());
+		assertFalse(folder.exists(), "Folder deletion failed");
 		// Ensure all created parents are gone, too
 		IPath path = IPath.fromOSString(TEST_NEWNESTEDFOLDER_NAME);
 		path.removeLastSegments(path.segmentCount() - 1);
 		IFolder parent = getWorkspaceRoot().getFolder(
 				testProject.getFullPath().append(path));
-		assertFalse("Parents should have been removed", parent.exists());
+		assertFalse(parent.exists(), "Parents should have been removed");
 		// Redo
 		redo();
-		assertTrue("Folder recreation failed", folder.exists());
-		assertTrue("Folder was not recreated as a link", folder.isLinked());
+		assertTrue(folder.exists(), "Folder recreation failed");
+		assertTrue(folder.isLinked(), "Folder was not recreated as a link");
 	}
 
 	@Test
@@ -1321,19 +1309,18 @@ public class WorkspaceOperationsTests {
 		FolderSnapshot snap = new FolderSnapshot(testFolder);
 		execute(op);
 		IFolder movedFolder = getWorkspaceRoot().getFolder(targetPath);
-		assertTrue("Folder move failed", movedFolder.exists());
-		assertTrue("Folder content was altered", snap.isValid(targetProject));
+		assertTrue(movedFolder.exists(), "Folder move failed");
+		assertTrue(snap.isValid(targetProject), "Folder content was altered");
 
 		undo();
 		movedFolder = getWorkspaceRoot().getFolder(targetPath);
-		assertFalse("Move undo failed", movedFolder.exists());
-		assertTrue("Folder content was altered on undo", snap
-				.isValid(testProject));
+		assertFalse(movedFolder.exists(), "Move undo failed");
+		assertTrue(snap.isValid(testProject), "Folder content was altered on undo");
 
 		redo();
 		movedFolder = getWorkspaceRoot().getFolder(targetPath);
-		assertTrue("Folder move failed", movedFolder.exists());
-		assertTrue("Folder content was altered", snap.isValid(targetProject));
+		assertTrue(movedFolder.exists(), "Folder move failed");
+		assertTrue(snap.isValid(targetProject), "Folder content was altered");
 	}
 
 	@Test
@@ -1347,19 +1334,18 @@ public class WorkspaceOperationsTests {
 		FolderSnapshot snap = new FolderSnapshot(testFolder);
 		execute(op);
 		IFolder movedFolder = getWorkspaceRoot().getFolder(targetPathWithName);
-		assertTrue("Folder move failed", movedFolder.exists());
-		assertTrue("Folder content was altered", snap.isValid(targetProject));
+		assertTrue(movedFolder.exists(), "Folder move failed");
+		assertTrue(snap.isValid(targetProject), "Folder content was altered");
 
 		undo();
 		movedFolder = getWorkspaceRoot().getFolder(targetPathWithName);
-		assertFalse("Move undo failed", movedFolder.exists());
-		assertTrue("Folder content was altered on undo", snap
-				.isValid(testProject));
+		assertFalse(movedFolder.exists(), "Move undo failed");
+		assertTrue(snap.isValid(testProject), "Folder content was altered on undo");
 
 		redo();
 		movedFolder = getWorkspaceRoot().getFolder(targetPathWithName);
-		assertTrue("Folder move failed", movedFolder.exists());
-		assertTrue("Folder content was altered", snap.isValid(targetProject));
+		assertTrue(movedFolder.exists(), "Folder move failed");
+		assertTrue(snap.isValid(targetProject), "Folder content was altered");
 	}
 
 	@Test
@@ -1373,19 +1359,18 @@ public class WorkspaceOperationsTests {
 		FolderSnapshot snap = new FolderSnapshot(testFolder);
 		execute(op);
 		IFolder movedFolder = getWorkspaceRoot().getFolder(targetPathWithName);
-		assertTrue("Folder move failed", movedFolder.exists());
-		assertTrue("Folder content was altered", snap.isValid(targetProject));
+		assertTrue(movedFolder.exists(), "Folder move failed");
+		assertTrue(snap.isValid(targetProject), "Folder content was altered");
 
 		undo();
 		movedFolder = getWorkspaceRoot().getFolder(targetPathWithName);
-		assertFalse("Move undo failed", movedFolder.exists());
-		assertTrue("Folder content was altered on undo", snap
-				.isValid(testProject));
+		assertFalse(movedFolder.exists(), "Move undo failed");
+		assertTrue(snap.isValid(testProject), "Folder content was altered on undo");
 
 		redo();
 		movedFolder = getWorkspaceRoot().getFolder(targetPathWithName);
-		assertTrue("Folder move failed", movedFolder.exists());
-		assertTrue("Folder content was altered", snap.isValid(targetProject));
+		assertTrue(movedFolder.exists(), "Folder move failed");
+		assertTrue(snap.isValid(targetProject), "Folder content was altered");
 	}
 
 	@Test
@@ -1398,17 +1383,16 @@ public class WorkspaceOperationsTests {
 		FolderSnapshot snap = new FolderSnapshot(testFolder);
 		execute(op);
 		IFolder copiedFolder = targetProject.getFolder(testFolder.getName());
-		assertTrue("Folder copy failed", copiedFolder.exists());
-		assertTrue("Source folder was altered", snap.isValid(testProject));
-		assertTrue("Folder copy does not match", snap.isValid(targetProject));
+		assertTrue(copiedFolder.exists(), "Folder copy failed");
+		assertTrue(snap.isValid(testProject), "Source folder was altered");
+		assertTrue(snap.isValid(targetProject), "Folder copy does not match");
 
 		undo();
-		assertFalse("Copy undo failed", copiedFolder.exists());
+		assertFalse(copiedFolder.exists(), "Copy undo failed");
 
 		redo();
-		assertTrue("Folder not restored properly on redo", snap
-				.isValid(targetProject));
-		assertTrue("Source folder was altered", snap.isValid(testProject));
+		assertTrue(snap.isValid(targetProject), "Folder not restored properly on redo");
+		assertTrue(snap.isValid(testProject), "Source folder was altered");
 	}
 
 	@Test
@@ -1422,17 +1406,16 @@ public class WorkspaceOperationsTests {
 		execute(op);
 		IFolder copiedFolder = targetProject.getFolder(testLinkedFolder
 				.getName());
-		assertTrue("Folder copy failed", copiedFolder.exists());
-		assertTrue("Source folder was altered", snap.isValid(testFolder));
-		assertTrue("Folder copy does not match", snap.isValid(targetProject));
+		assertTrue(copiedFolder.exists(), "Folder copy failed");
+		assertTrue(snap.isValid(testFolder), "Source folder was altered");
+		assertTrue(snap.isValid(targetProject), "Folder copy does not match");
 
 		undo();
-		assertFalse("Copy undo failed", copiedFolder.exists());
+		assertFalse(copiedFolder.exists(), "Copy undo failed");
 
 		redo();
-		assertTrue("Folder not restored properly on redo", snap
-				.isValid(targetProject));
-		assertTrue("Source folder was altered", snap.isValid(testFolder));
+		assertTrue(snap.isValid(targetProject), "Folder not restored properly on redo");
+		assertTrue(snap.isValid(testFolder), "Source folder was altered");
 	}
 
 	@Test
@@ -1446,19 +1429,18 @@ public class WorkspaceOperationsTests {
 		execute(op);
 
 		IFolder copiedFolder = testProject.getFolder(TEST_NEWFOLDER_NAME);
-		assertTrue("Folder copy failed", copiedFolder.exists());
-		assertTrue("Source folder was altered", snap.isValid(testProject));
+		assertTrue(copiedFolder.exists(), "Folder copy failed");
+		assertTrue(snap.isValid(testProject), "Source folder was altered");
 		snap.name = TEST_NEWFOLDER_NAME;
-		assertTrue("Folder copy does not match", snap.isValid(testProject));
+		assertTrue(snap.isValid(testProject), "Folder copy does not match");
 
 		undo();
-		assertFalse("Copy undo failed", copiedFolder.exists());
+		assertFalse(copiedFolder.exists(), "Copy undo failed");
 
 		redo();
-		assertTrue("Folder not restored properly on redo", snap
-				.isValid(testProject));
+		assertTrue(snap.isValid(testProject), "Folder not restored properly on redo");
 		snap.name = TEST_FOLDER_NAME;
-		assertTrue("Source folder was altered", snap.isValid(testProject));
+		assertTrue(snap.isValid(testProject), "Source folder was altered");
 
 	}
 
@@ -1471,21 +1453,18 @@ public class WorkspaceOperationsTests {
 		FolderSnapshot snap = new FolderSnapshot(testFolder);
 		execute(op);
 		IFolder renamedFolder = testProject.getFolder(TEST_NEWFOLDER_NAME);
-		assertTrue("Project rename failed", renamedFolder.exists());
+		assertTrue(renamedFolder.exists(), "Project rename failed");
 		snap.name = TEST_NEWFOLDER_NAME;
-		assertTrue("Folder content was altered on rename", snap
-				.isValid(testProject));
+		assertTrue(snap.isValid(testProject), "Folder content was altered on rename");
 
 		undo();
 		snap.name = TEST_FOLDER_NAME;
-		assertTrue("Folder content was altered on undo rename", snap
-				.isValid(testProject));
-		assertFalse("Undo rename failed", renamedFolder.exists());
+		assertTrue(snap.isValid(testProject), "Folder content was altered on undo rename");
+		assertFalse(renamedFolder.exists(), "Undo rename failed");
 
 		redo();
 		snap.name = TEST_NEWFOLDER_NAME;
-		assertTrue("Folder content was altered on redo rename", snap
-				.isValid(testProject));
+		assertTrue(snap.isValid(testProject), "Folder content was altered on redo rename");
 	}
 
 	@Test
@@ -1495,13 +1474,12 @@ public class WorkspaceOperationsTests {
 				new IResource[] { testSubFolder }, "testFolderDelete", false);
 		FolderSnapshot snap = new FolderSnapshot(testSubFolder);
 		execute(op);
-		assertFalse("Folder delete failed", testSubFolder.exists());
+		assertFalse(testSubFolder.exists(), "Folder delete failed");
 		undo();
-		assertTrue("Folder recreation failed", testSubFolder.exists());
-		assertTrue("Folder content was altered on undo", snap
-				.isValid(testSubFolder.getParent()));
+		assertTrue(testSubFolder.exists(), "Folder recreation failed");
+		assertTrue(snap.isValid(testSubFolder.getParent()), "Folder content was altered on undo");
 		redo();
-		assertFalse("Redo delete failed", testSubFolder.exists());
+		assertFalse(testSubFolder.exists(), "Redo delete failed");
 	}
 
 	@Test
@@ -1512,14 +1490,13 @@ public class WorkspaceOperationsTests {
 				"testNestedRedundantFolderDelete", false);
 		FolderSnapshot snap = new FolderSnapshot(testFolder);
 		execute(op);
-		assertFalse("Folder delete failed", testFolder.exists());
+		assertFalse(testFolder.exists(), "Folder delete failed");
 		undo();
-		assertTrue("Folder recreation failed", testFolder.exists());
-		assertTrue("SubFolder recreation failed", testSubFolder.exists());
-		assertTrue("Folder content was altered on undo", snap
-				.isValid(testFolder.getParent()));
+		assertTrue(testFolder.exists(), "Folder recreation failed");
+		assertTrue(testSubFolder.exists(), "SubFolder recreation failed");
+		assertTrue(snap.isValid(testFolder.getParent()), "Folder content was altered on undo");
 		redo();
-		assertFalse("Redo delete failed", testFolder.exists());
+		assertFalse(testFolder.exists(), "Redo delete failed");
 	}
 
 	@Test
@@ -1530,15 +1507,14 @@ public class WorkspaceOperationsTests {
 				"testNestedRedundantFileDelete", false);
 		FolderSnapshot snap = new FolderSnapshot(testFolder);
 		execute(op);
-		assertFalse("Folder delete failed", testFolder.exists());
+		assertFalse(testFolder.exists(), "Folder delete failed");
 		undo();
-		assertTrue("Folder recreation failed", testFolder.exists());
-		assertTrue("SubFolder recreation failed", testSubFolder.exists());
-		assertTrue("File recreation failed", testFileWithContent.exists());
-		assertTrue("Folder content was altered on undo", snap
-				.isValid(testFolder.getParent()));
+		assertTrue(testFolder.exists(), "Folder recreation failed");
+		assertTrue(testSubFolder.exists(), "SubFolder recreation failed");
+		assertTrue(testFileWithContent.exists(), "File recreation failed");
+		assertTrue(snap.isValid(testFolder.getParent()), "Folder content was altered on undo");
 		redo();
-		assertFalse("Redo delete failed", testFolder.exists());
+		assertFalse(testFolder.exists(), "Redo delete failed");
 	}
 
 	@Test
@@ -1549,13 +1525,12 @@ public class WorkspaceOperationsTests {
 				false);
 		FolderSnapshot snap = new FolderSnapshot(testLinkedFolder);
 		execute(op);
-		assertFalse("Folder delete failed", testLinkedFolder.exists());
+		assertFalse(testLinkedFolder.exists(), "Folder delete failed");
 		undo();
-		assertTrue("Folder recreation failed", testLinkedFolder.exists());
-		assertTrue("Folder content was altered on undo", snap
-				.isValid(testLinkedFolder.getParent()));
+		assertTrue(testLinkedFolder.exists(), "Folder recreation failed");
+		assertTrue(snap.isValid(testLinkedFolder.getParent()), "Folder content was altered on undo");
 		redo();
-		assertFalse("Redo delete failed", testLinkedFolder.exists());
+		assertFalse(testLinkedFolder.exists(), "Redo delete failed");
 	}
 
 	@Test
@@ -1565,16 +1540,15 @@ public class WorkspaceOperationsTests {
 				testProject.getFullPath().append(TEST_NEWFILE_NAME));
 		CreateFileOperation op = new CreateFileOperation(file, null,
 				getContents(getRandomString()), "testFileCreateLeaf");
-		assertFalse("File should not exist before test is run", file.exists());
+		assertFalse(file.exists(), "File should not exist before test is run");
 		execute(op);
-		assertTrue("File creation failed", file.exists());
+		assertTrue(file.exists(), "File creation failed");
 		FileSnapshot snapshot = new FileSnapshot(file);
 		undo();
-		assertFalse("File deletion failed", file.exists());
+		assertFalse(file.exists(), "File deletion failed");
 		redo();
-		assertTrue("File recreation failed", file.exists());
-		assertTrue("File content improperly restored", snapshot.isValid(file
-				.getParent()));
+		assertTrue(file.exists(), "File recreation failed");
+		assertTrue(snapshot.isValid(file.getParent()), "File content improperly restored");
 	}
 
 	@Test
@@ -1585,24 +1559,23 @@ public class WorkspaceOperationsTests {
 				testProject.getFullPath().append(TEST_NEWNESTEDFILE_NAME));
 		CreateFileOperation op = new CreateFileOperation(file, null,
 				getContents(getRandomString()), "testFileCreateNestedInProject");
-		assertFalse("File should not exist before test is run", file.exists());
+		assertFalse(file.exists(), "File should not exist before test is run");
 		execute(op);
-		assertTrue("File creation failed", file.exists());
+		assertTrue(file.exists(), "File creation failed");
 		FileSnapshot snapshot = new FileSnapshot(file);
 
 		undo();
-		assertFalse("File deletion failed", file.exists());
+		assertFalse(file.exists(), "File deletion failed");
 		// Ensure all created parents are gone, too
 		IPath path = IPath.fromOSString(TEST_NEWNESTEDFILE_NAME);
 		path.removeLastSegments(path.segmentCount() - 1);
 		IFolder parent = getWorkspaceRoot().getFolder(
 				testProject.getFullPath().append(path));
-		assertFalse("Deletion of created parents failed", parent.exists());
+		assertFalse(parent.exists(), "Deletion of created parents failed");
 
 		redo();
-		assertTrue("File recreation failed", file.exists());
-		assertTrue("File content improperly restored", snapshot.isValid(file
-				.getParent()));
+		assertTrue(file.exists(), "File recreation failed");
+		assertTrue(snapshot.isValid(file.getParent()), "File content improperly restored");
 	}
 
 	@Test
@@ -1615,24 +1588,23 @@ public class WorkspaceOperationsTests {
 		CreateFileOperation op = new CreateFileOperation(file, null,
 				getContents(getRandomString()),
 				"testFileCreateNestedInSubfolder");
-		assertFalse("File should not exist before test is run", file.exists());
+		assertFalse(file.exists(), "File should not exist before test is run");
 		execute(op);
-		assertTrue("File creation failed", file.exists());
+		assertTrue(file.exists(), "File creation failed");
 		FileSnapshot snapshot = new FileSnapshot(file);
 
 		undo();
-		assertFalse("File deletion failed", file.exists());
+		assertFalse(file.exists(), "File deletion failed");
 		// Ensure all created parents are gone, too
 		IPath path = IPath.fromOSString(TEST_NEWNESTEDFILE_NAME);
 		path.removeLastSegments(path.segmentCount() - 1);
 		IFolder parent = getWorkspaceRoot().getFolder(
 				testSubFolder.getFullPath().append(path));
-		assertFalse("Deletion of created parents failed", parent.exists());
+		assertFalse(parent.exists(), "Deletion of created parents failed");
 
 		redo();
-		assertTrue("File recreation failed", file.exists());
-		assertTrue("File content improperly restored", snapshot.isValid(file
-				.getParent()));
+		assertTrue(file.exists(), "File recreation failed");
+		assertTrue(snapshot.isValid(file.getParent()), "File content improperly restored");
 	}
 
 	@Test
@@ -1643,21 +1615,19 @@ public class WorkspaceOperationsTests {
 		CreateFileOperation op = new CreateFileOperation(file,
 				testFileWithContent.getLocationURI(), null,
 				"testFileCreateLink");
-		assertFalse("File should not exist before test is run", file.exists());
+		assertFalse(file.exists(), "File should not exist before test is run");
 
 		execute(op);
-		assertTrue("File creation failed", file.exists());
-		assertTrue("File was not created as link", file.isLinked());
-		assertEquals("Linked content not equal", readContent(file),
-				readContent(testFileWithContent));
+		assertTrue(file.exists(), "File creation failed");
+		assertTrue(file.isLinked(), "File was not created as link");
+		assertEquals(readContent(file), readContent(testFileWithContent), "Linked content not equal");
 
 		undo();
-		assertFalse("File deletion failed", file.exists());
+		assertFalse(file.exists(), "File deletion failed");
 
 		redo();
-		assertTrue("File was not created as link", file.isLinked());
-		assertEquals("Linked content not equal", readContent(file),
-				readContent(testFileWithContent));
+		assertTrue(file.isLinked(), "File was not created as link");
+		assertEquals(readContent(file), readContent(testFileWithContent), "Linked content not equal");
 	}
 
 	@Test
@@ -1668,27 +1638,25 @@ public class WorkspaceOperationsTests {
 		CreateFileOperation op = new CreateFileOperation(file,
 				testFileWithContent.getLocationURI(), null,
 				"testFileCreateLinkNested");
-		assertFalse("File should not exist before test is run", file.exists());
+		assertFalse(file.exists(), "File should not exist before test is run");
 
 		execute(op);
-		assertTrue("File creation failed", file.exists());
-		assertTrue("File was not created as link", file.isLinked());
-		assertEquals("Linked content not equal", readContent(file),
-				readContent(testFileWithContent));
+		assertTrue(file.exists(), "File creation failed");
+		assertTrue(file.isLinked(), "File was not created as link");
+		assertEquals(readContent(file), readContent(testFileWithContent), "Linked content not equal");
 
 		undo();
-		assertFalse("File deletion failed", file.exists());
+		assertFalse(file.exists(), "File deletion failed");
 		// Ensure all created parents are gone, too
 		IPath path = IPath.fromOSString(TEST_NEWNESTEDFILE_NAME);
 		path.removeLastSegments(path.segmentCount() - 1);
 		IFolder parent = getWorkspaceRoot().getFolder(
 				testProject.getFullPath().append(path));
-		assertFalse("Deletion of created parents failed", parent.exists());
+		assertFalse(parent.exists(), "Deletion of created parents failed");
 
 		redo();
-		assertTrue("File was not created as link", file.isLinked());
-		assertEquals("Linked content not equal", readContent(file),
-				readContent(testFileWithContent));
+		assertTrue(file.isLinked(), "File was not created as link");
+		assertEquals(readContent(file), readContent(testFileWithContent), "Linked content not equal");
 	}
 
 	@Test
@@ -1702,18 +1670,18 @@ public class WorkspaceOperationsTests {
 		FileSnapshot snap = new FileSnapshot(testFileWithContent);
 		execute(op);
 		IFile movedFile = getWorkspaceRoot().getFile(targetPath);
-		assertTrue("File move failed", movedFile.exists());
-		assertTrue("File content was altered", snap.isValid(targetProject));
+		assertTrue(movedFile.exists(), "File move failed");
+		assertTrue(snap.isValid(targetProject), "File content was altered");
 
 		undo();
 		movedFile = getWorkspaceRoot().getFile(targetPath);
-		assertFalse("Move undo failed", movedFile.exists());
-		assertTrue("File content was altered on undo", snap.isValid(testFolder));
+		assertFalse(movedFile.exists(), "Move undo failed");
+		assertTrue(snap.isValid(testFolder), "File content was altered on undo");
 
 		redo();
 		movedFile = getWorkspaceRoot().getFile(targetPath);
-		assertTrue("File move failed", movedFile.exists());
-		assertTrue("File content was altered", snap.isValid(targetProject));
+		assertTrue(movedFile.exists(), "File move failed");
+		assertTrue(snap.isValid(targetProject), "File content was altered");
 	}
 
 	@Test
@@ -1729,25 +1697,21 @@ public class WorkspaceOperationsTests {
 		FileSnapshot overwritten = new FileSnapshot(testFileWithContent);
 		execute(op);
 		IFile sourceFile = getWorkspaceRoot().getFile(sourcePath);
-		assertFalse("File move failed", sourceFile.exists());
+		assertFalse(sourceFile.exists(), "File move failed");
 		source.name = TEST_RANDOMFILE_NAME;
-		assertTrue("Source content was altered at target", source
-				.isValid(testFolder));
+		assertTrue(source.isValid(testFolder), "Source content was altered at target");
 
 		undo();
-		assertTrue("File restore failed", sourceFile.exists());
-		assertTrue("Overwritten file was not restored", overwritten
-				.isValid(testFolder));
+		assertTrue(sourceFile.exists(), "File restore failed");
+		assertTrue(overwritten.isValid(testFolder), "Overwritten file was not restored");
 		source.name = TEST_EMPTYFILE_NAME;
-		assertTrue("Source file content was not restored", source
-				.isValid(testFolder));
+		assertTrue(source.isValid(testFolder), "Source file content was not restored");
 
 		redo();
 		sourceFile = getWorkspaceRoot().getFile(sourcePath);
-		assertFalse("File move failed", sourceFile.exists());
+		assertFalse(sourceFile.exists(), "File move failed");
 		source.name = TEST_RANDOMFILE_NAME;
-		assertTrue("Source content was altered at target", source
-				.isValid(testFolder));
+		assertTrue(source.isValid(testFolder), "Source content was altered at target");
 	}
 
 	@Test
@@ -1759,17 +1723,16 @@ public class WorkspaceOperationsTests {
 		FileSnapshot snap = new FileSnapshot(testFileWithContent);
 		execute(op);
 		IFile copiedFile = targetProject.getFile(testFileWithContent.getName());
-		assertTrue("File copy failed", copiedFile.exists());
-		assertTrue("Source file was altered", snap.isValid(testFolder));
-		assertTrue("File copy does not match", snap.isValid(targetProject));
+		assertTrue(copiedFile.exists(), "File copy failed");
+		assertTrue(snap.isValid(testFolder), "Source file was altered");
+		assertTrue(snap.isValid(targetProject), "File copy does not match");
 
 		undo();
-		assertFalse("Copy undo failed", copiedFile.exists());
+		assertFalse(copiedFile.exists(), "Copy undo failed");
 
 		redo();
-		assertTrue("File not restored properly on redo", snap
-				.isValid(targetProject));
-		assertTrue("Source file was altered", snap.isValid(testFolder));
+		assertTrue(snap.isValid(targetProject), "File not restored properly on redo");
+		assertTrue(snap.isValid(testFolder), "Source file was altered");
 	}
 
 	@Test
@@ -1782,17 +1745,16 @@ public class WorkspaceOperationsTests {
 		FileSnapshot snap = new FileSnapshot(testLinkedFile);
 		execute(op);
 		IFile copiedFile = targetProject.getFile(testLinkedFile.getName());
-		assertTrue("File copy failed", copiedFile.exists());
-		assertTrue("Source file was altered", snap.isValid(testFolder));
-		assertTrue("File copy does not match", snap.isValid(targetProject));
+		assertTrue(copiedFile.exists(), "File copy failed");
+		assertTrue(snap.isValid(testFolder), "Source file was altered");
+		assertTrue(snap.isValid(targetProject), "File copy does not match");
 
 		undo();
-		assertFalse("Copy undo failed", copiedFile.exists());
+		assertFalse(copiedFile.exists(), "Copy undo failed");
 
 		redo();
-		assertTrue("File not restored properly on redo", snap
-				.isValid(targetProject));
-		assertTrue("Source file was altered", snap.isValid(testFolder));
+		assertTrue(snap.isValid(targetProject), "File not restored properly on redo");
+		assertTrue(snap.isValid(testFolder), "Source file was altered");
 	}
 
 	@Test
@@ -1806,19 +1768,18 @@ public class WorkspaceOperationsTests {
 		execute(op);
 
 		IFile copiedFile = testProject.getFile(TEST_NEWFILE_NAME);
-		assertTrue("File copy failed", copiedFile.exists());
-		assertTrue("Source folder was altered", snap.isValid(testFolder));
+		assertTrue(copiedFile.exists(), "File copy failed");
+		assertTrue(snap.isValid(testFolder), "Source folder was altered");
 		snap.name = TEST_NEWFILE_NAME;
-		assertTrue("File copy does not match", snap.isValid(testProject));
+		assertTrue(snap.isValid(testProject), "File copy does not match");
 
 		undo();
-		assertFalse("Copy undo failed", copiedFile.exists());
+		assertFalse(copiedFile.exists(), "Copy undo failed");
 
 		redo();
-		assertTrue("File not restored properly on redo", snap
-				.isValid(testProject));
+		assertTrue(snap.isValid(testProject), "File not restored properly on redo");
 		snap.name = TEST_RANDOMFILE_NAME;
-		assertTrue("Source folder was altered", snap.isValid(testFolder));
+		assertTrue(snap.isValid(testFolder), "Source folder was altered");
 	}
 
 	@Test
@@ -1832,22 +1793,18 @@ public class WorkspaceOperationsTests {
 		FileSnapshot source = new FileSnapshot(emptyTestFile);
 		FileSnapshot overwritten = new FileSnapshot(testFileWithContent);
 		execute(op);
-		assertTrue("Source content was altered", source.isValid(testFolder));
+		assertTrue(source.isValid(testFolder), "Source content was altered");
 		source.name = TEST_RANDOMFILE_NAME;
-		assertTrue("Source content was altered at target", source
-				.isValid(testFolder));
+		assertTrue(source.isValid(testFolder), "Source content was altered at target");
 
 		undo();
-		assertTrue("Overwritten file was not restored", overwritten
-				.isValid(testFolder));
+		assertTrue(overwritten.isValid(testFolder), "Overwritten file was not restored");
 		source.name = TEST_EMPTYFILE_NAME;
-		assertTrue("Source file content was not restored", source
-				.isValid(testFolder));
+		assertTrue(source.isValid(testFolder), "Source file content was not restored");
 
 		redo();
 		source.name = TEST_RANDOMFILE_NAME;
-		assertTrue("Source content was altered at target", source
-				.isValid(testFolder));
+		assertTrue(source.isValid(testFolder), "Source content was altered at target");
 	}
 
 	@Test
@@ -1859,21 +1816,18 @@ public class WorkspaceOperationsTests {
 		FileSnapshot snap = new FileSnapshot(testFileInProject);
 		execute(op);
 		IFile renamedFile = testProject.getFile(TEST_NEWFILE_NAME);
-		assertTrue("File rename failed", renamedFile.exists());
+		assertTrue(renamedFile.exists(), "File rename failed");
 		snap.name = TEST_NEWFILE_NAME;
-		assertTrue("File content was altered on rename", snap
-				.isValid(testProject));
+		assertTrue(snap.isValid(testProject), "File content was altered on rename");
 
 		undo();
 		snap.name = TEST_FILEINPROJECT_NAME;
-		assertTrue("File content was altered on undo rename", snap
-				.isValid(testProject));
-		assertFalse("Undo rename failed", renamedFile.exists());
+		assertTrue(snap.isValid(testProject), "File content was altered on undo rename");
+		assertFalse(renamedFile.exists(), "Undo rename failed");
 
 		redo();
 		snap.name = TEST_NEWFILE_NAME;
-		assertTrue("File content was altered on redo rename", snap
-				.isValid(testProject));
+		assertTrue(snap.isValid(testProject), "File content was altered on redo rename");
 	}
 
 	@Test
@@ -1884,13 +1838,12 @@ public class WorkspaceOperationsTests {
 				false);
 		FileSnapshot snap = new FileSnapshot(testFileWithContent);
 		execute(op);
-		assertFalse("File delete failed", testFileWithContent.exists());
+		assertFalse(testFileWithContent.exists(), "File delete failed");
 		undo();
-		assertTrue("File recreation failed", testFileWithContent.exists());
-		assertTrue("File content was altered on undo", snap
-				.isValid(testFileWithContent.getParent()));
+		assertTrue(testFileWithContent.exists(), "File recreation failed");
+		assertTrue(snap.isValid(testFileWithContent.getParent()), "File content was altered on undo");
 		redo();
-		assertFalse("Redo delete failed", testFileWithContent.exists());
+		assertFalse(testFileWithContent.exists(), "Redo delete failed");
 	}
 
 	@Test
@@ -1901,13 +1854,12 @@ public class WorkspaceOperationsTests {
 				false);
 		FileSnapshot snap = new FileSnapshot(testLinkedFile);
 		execute(op);
-		assertFalse("File delete failed", testLinkedFile.exists());
+		assertFalse(testLinkedFile.exists(), "File delete failed");
 		undo();
-		assertTrue("File recreation failed", testLinkedFile.exists());
-		assertTrue("File content was altered on undo", snap
-				.isValid(testLinkedFile.getParent()));
+		assertTrue(testLinkedFile.exists(), "File recreation failed");
+		assertTrue(snap.isValid(testLinkedFile.getParent()), "File content was altered on undo");
 		redo();
-		assertFalse("Redo delete failed", testLinkedFile.exists());
+		assertFalse(testLinkedFile.exists(), "Redo delete failed");
 	}
 
 	@Test
@@ -1922,36 +1874,32 @@ public class WorkspaceOperationsTests {
 		execute(op);
 		IFolder movedFolder = getWorkspaceRoot().getFolder(
 				targetPath.append(TEST_SUBFOLDER_NAME));
-		assertTrue("Folder move failed", movedFolder.exists());
-		assertTrue("Folder content was altered", snapFolder
-				.isValid(targetProject));
+		assertTrue(movedFolder.exists(), "Folder move failed");
+		assertTrue(snapFolder.isValid(targetProject), "Folder content was altered");
 		IFile movedFile = getWorkspaceRoot().getFile(
 				targetPath.append(TEST_RANDOMFILE_NAME));
-		assertTrue("File move failed", movedFile.exists());
-		assertTrue("File content was altered", snapFile.isValid(targetProject));
+		assertTrue(movedFile.exists(), "File move failed");
+		assertTrue(snapFile.isValid(targetProject), "File content was altered");
 
 		undo();
 		movedFolder = getWorkspaceRoot().getFolder(
 				targetPath.append(TEST_SUBFOLDER_NAME));
-		assertFalse("Move undo failed", movedFolder.exists());
-		assertTrue("Folder content was altered on undo", snapFolder
-				.isValid(testFolder));
+		assertFalse(movedFolder.exists(), "Move undo failed");
+		assertTrue(snapFolder.isValid(testFolder), "Folder content was altered on undo");
 		movedFile = getWorkspaceRoot().getFile(
 				targetPath.append(TEST_RANDOMFILE_NAME));
-		assertFalse("Move undo failed", movedFolder.exists());
-		assertTrue("File content was altered on undo", snapFile
-				.isValid(testFolder));
+		assertFalse(movedFolder.exists(), "Move undo failed");
+		assertTrue(snapFile.isValid(testFolder), "File content was altered on undo");
 
 		redo();
 		movedFolder = getWorkspaceRoot().getFolder(
 				targetPath.append(TEST_SUBFOLDER_NAME));
-		assertTrue("Folder move failed", movedFolder.exists());
-		assertTrue("Folder content was altered", snapFolder
-				.isValid(targetProject));
+		assertTrue(movedFolder.exists(), "Folder move failed");
+		assertTrue(snapFolder.isValid(targetProject), "Folder content was altered");
 		movedFile = getWorkspaceRoot().getFile(
 				targetPath.append(TEST_RANDOMFILE_NAME));
-		assertTrue("File move failed", movedFile.exists());
-		assertTrue("File content was altered", snapFile.isValid(targetProject));
+		assertTrue(movedFile.exists(), "File move failed");
+		assertTrue(snapFile.isValid(targetProject), "File content was altered");
 	}
 
 	@Test
@@ -1970,35 +1918,28 @@ public class WorkspaceOperationsTests {
 		FileSnapshot snapFile = new FileSnapshot(testFileWithContent);
 		execute(op);
 		IFolder copiedFolder = testProject.getFolder(TEST_NEWFOLDER_NAME);
-		assertTrue("Folder copy failed", copiedFolder.exists());
-		assertTrue("Source folder was altered", snapFolder.isValid(testFolder));
+		assertTrue(copiedFolder.exists(), "Folder copy failed");
+		assertTrue(snapFolder.isValid(testFolder), "Source folder was altered");
 		snapFolder.name = TEST_NEWFOLDER_NAME;
-		assertTrue("Folder copy does not match", snapFolder
-				.isValid(testProject));
+		assertTrue(snapFolder.isValid(testProject), "Folder copy does not match");
 		IFile copiedFile = targetProject.getFile(testFileWithContent.getName());
-		assertTrue("File copy failed", copiedFile.exists());
-		assertTrue("Source file was altered", snapFile.isValid(testFolder));
-		assertTrue("File copy does not match", snapFile.isValid(targetProject));
+		assertTrue(copiedFile.exists(), "File copy failed");
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered");
+		assertTrue(snapFile.isValid(targetProject), "File copy does not match");
 
 		undo();
-		assertFalse("Copy folder undo failed", copiedFolder.exists());
-		assertFalse("Copy file undo failed", copiedFile.exists());
+		assertFalse(copiedFolder.exists(), "Copy folder undo failed");
+		assertFalse(copiedFile.exists(), "Copy file undo failed");
 		snapFolder.name = testSubFolder.getName();
-		assertTrue("Source file was altered during undo", snapFile
-				.isValid(testFolder));
-		assertTrue("Source folder was altered during undo", snapFolder
-				.isValid(testFolder));
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered during undo");
+		assertTrue(snapFolder.isValid(testFolder), "Source folder was altered during undo");
 
 		redo();
-		assertTrue("Source folder was altered during redo", snapFolder
-				.isValid(testFolder));
+		assertTrue(snapFolder.isValid(testFolder), "Source folder was altered during redo");
 		snapFolder.name = TEST_NEWFOLDER_NAME;
-		assertTrue("Folder copy does not match on redo", snapFolder
-				.isValid(testProject));
-		assertTrue("Source file was altered during redo", snapFile
-				.isValid(testFolder));
-		assertTrue("File copy does not match on redo", snapFile
-				.isValid(targetProject));
+		assertTrue(snapFolder.isValid(testProject), "Folder copy does not match on redo");
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered during redo");
+		assertTrue(snapFile.isValid(targetProject), "File copy does not match on redo");
 	}
 
 	@Test
@@ -2015,38 +1956,31 @@ public class WorkspaceOperationsTests {
 		FileSnapshot snapFile = new FileSnapshot(testFileWithContent);
 		execute(op);
 		IFolder copiedFolder = targetProject.getFolder(TEST_NEWFOLDER_NAME);
-		assertTrue("Folder copy failed", copiedFolder.exists());
-		assertTrue("Source folder was altered", snapFolder.isValid(testFolder));
+		assertTrue(copiedFolder.exists(), "Folder copy failed");
+		assertTrue(snapFolder.isValid(testFolder), "Source folder was altered");
 		snapFolder.name = TEST_NEWFOLDER_NAME;
-		assertTrue("Folder copy does not match", snapFolder
-				.isValid(targetProject));
+		assertTrue(snapFolder.isValid(targetProject), "Folder copy does not match");
 		IFile copiedFile = targetProject.getFile(TEST_NEWFILE_NAME);
-		assertTrue("File copy failed", copiedFile.exists());
-		assertTrue("Source file was altered", snapFile.isValid(testFolder));
+		assertTrue(copiedFile.exists(), "File copy failed");
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered");
 		snapFile.name = TEST_NEWFILE_NAME;
-		assertTrue("File copy does not match", snapFile.isValid(targetProject));
+		assertTrue(snapFile.isValid(targetProject), "File copy does not match");
 
 		undo();
-		assertFalse("Copy folder undo failed", copiedFolder.exists());
-		assertFalse("Copy file undo failed", copiedFile.exists());
+		assertFalse(copiedFolder.exists(), "Copy folder undo failed");
+		assertFalse(copiedFile.exists(), "Copy file undo failed");
 		snapFolder.name = testSubFolder.getName();
-		assertTrue("Source file was altered during undo", snapFolder
-				.isValid(testFolder));
+		assertTrue(snapFolder.isValid(testFolder), "Source file was altered during undo");
 		snapFile.name = testFileWithContent.getName();
-		assertTrue("Source folder was altered during undo", snapFile
-				.isValid(testFolder));
+		assertTrue(snapFile.isValid(testFolder), "Source folder was altered during undo");
 
 		redo();
-		assertTrue("Source folder was altered during redo", snapFolder
-				.isValid(testFolder));
+		assertTrue(snapFolder.isValid(testFolder), "Source folder was altered during redo");
 		snapFolder.name = TEST_NEWFOLDER_NAME;
-		assertTrue("Folder copy does not match on redo", snapFolder
-				.isValid(targetProject));
-		assertTrue("Source file was altered during redo", snapFile
-				.isValid(testFolder));
+		assertTrue(snapFolder.isValid(targetProject), "Folder copy does not match on redo");
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered during redo");
 		snapFile.name = TEST_NEWFILE_NAME;
-		assertTrue("File copy does not match on redo", snapFile
-				.isValid(targetProject));
+		assertTrue(snapFile.isValid(targetProject), "File copy does not match on redo");
 	}
 
 	@Test
@@ -2061,32 +1995,24 @@ public class WorkspaceOperationsTests {
 		FileSnapshot snapFile = new FileSnapshot(testFileWithContent);
 		execute(op);
 		IFolder copiedFolder = targetProject.getFolder(testFolder.getName());
-		assertTrue("Folder copy failed", copiedFolder.exists());
-		assertTrue("Source folder was altered", snapFolder.isValid(testProject));
-		assertTrue("Folder copy does not match", snapFolder
-				.isValid(targetProject));
+		assertTrue(copiedFolder.exists(), "Folder copy failed");
+		assertTrue(snapFolder.isValid(testProject), "Source folder was altered");
+		assertTrue(snapFolder.isValid(targetProject), "Folder copy does not match");
 		IFile copiedFile = targetProject.getFile(testFileWithContent.getName());
-		assertFalse("Nested file should not have been copied to new location",
-				copiedFile.exists());
+		assertFalse(copiedFile.exists(), "Nested file should not have been copied to new location");
 		copiedFile = testFolder.getFile(testFileWithContent.getName());
-		assertTrue("Nested file should have been copied to existing parent",
-				copiedFile.exists());
-		assertTrue("Source file was altered", snapFile.isValid(testFolder));
+		assertTrue(copiedFile.exists(), "Nested file should have been copied to existing parent");
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered");
 
 		undo();
-		assertFalse("Copy folder undo failed", copiedFolder.exists());
-		assertTrue("Source file was altered during undo", snapFile
-				.isValid(testFolder));
-		assertTrue("Source folder was altered during undo", snapFolder
-				.isValid(testProject));
+		assertFalse(copiedFolder.exists(), "Copy folder undo failed");
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered during undo");
+		assertTrue(snapFolder.isValid(testProject), "Source folder was altered during undo");
 
 		redo();
-		assertTrue("Source folder was altered during redo", snapFolder
-				.isValid(testProject));
-		assertTrue("Folder copy does not match on redo", snapFolder
-				.isValid(targetProject));
-		assertTrue("Source file was altered during redo", snapFile
-				.isValid(testFolder));
+		assertTrue(snapFolder.isValid(testProject), "Source folder was altered during redo");
+		assertTrue(snapFolder.isValid(targetProject), "Folder copy does not match on redo");
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered during redo");
 	}
 
 	@Test
@@ -2100,32 +2026,25 @@ public class WorkspaceOperationsTests {
 		FileSnapshot snapFile = new FileSnapshot(testFileWithContent);
 		execute(op);
 		IFolder copiedFolder = targetProject.getFolder(testSubFolder.getName());
-		assertTrue("Folder copy failed", copiedFolder.exists());
-		assertTrue("Source folder was altered", snapFolder.isValid(testFolder));
-		assertTrue("Folder copy does not match", snapFolder
-				.isValid(targetProject));
+		assertTrue(copiedFolder.exists(), "Folder copy failed");
+		assertTrue(snapFolder.isValid(testFolder), "Source folder was altered");
+		assertTrue(snapFolder.isValid(targetProject), "Folder copy does not match");
 		IFile copiedFile = targetProject.getFile(testFileWithContent.getName());
-		assertTrue("File copy failed", copiedFile.exists());
-		assertTrue("Source file was altered", snapFile.isValid(testFolder));
-		assertTrue("File copy does not match", snapFile.isValid(targetProject));
+		assertTrue(copiedFile.exists(), "File copy failed");
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered");
+		assertTrue(snapFile.isValid(targetProject), "File copy does not match");
 
 		undo();
-		assertFalse("Copy folder undo failed", copiedFolder.exists());
-		assertFalse("Copy file undo failed", copiedFile.exists());
-		assertTrue("Source file was altered during undo", snapFile
-				.isValid(testFolder));
-		assertTrue("Source folder was altered during undo", snapFolder
-				.isValid(testFolder));
+		assertFalse(copiedFolder.exists(), "Copy folder undo failed");
+		assertFalse(copiedFile.exists(), "Copy file undo failed");
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered during undo");
+		assertTrue(snapFolder.isValid(testFolder), "Source folder was altered during undo");
 
 		redo();
-		assertTrue("Source folder was altered during redo", snapFolder
-				.isValid(testFolder));
-		assertTrue("Folder copy does not match on redo", snapFolder
-				.isValid(targetProject));
-		assertTrue("Source file was altered during redo", snapFile
-				.isValid(testFolder));
-		assertTrue("File copy does not match on redo", snapFile
-				.isValid(targetProject));
+		assertTrue(snapFolder.isValid(testFolder), "Source folder was altered during redo");
+		assertTrue(snapFolder.isValid(targetProject), "Folder copy does not match on redo");
+		assertTrue(snapFile.isValid(testFolder), "Source file was altered during redo");
+		assertTrue(snapFile.isValid(targetProject), "File copy does not match on redo");
 	}
 
 	@Test
@@ -2143,7 +2062,7 @@ public class WorkspaceOperationsTests {
 		CreateFileOperation op2 = new CreateFileOperation(file, null,
 				getContents(getRandomString()), "testFileCreateLeaf");
 		execute(op2);
-		assertTrue("Operation should be valid", op2.canUndo());
+		assertTrue(op2.canUndo(), "Operation should be valid");
 		int changes = 0;
 		// back door delete the new file
 		file.delete(true, getMonitor());
@@ -2156,7 +2075,7 @@ public class WorkspaceOperationsTests {
 		}
 		// op still doesn't know it's invalid because undo monitor hasn't
 		// had changes to force checking it.
-		assertTrue("Operation should be valid", op2.canUndo());
+		assertTrue(op2.canUndo(), "Operation should be valid");
 
 		// Now perform a bunch of changes
 		emptyTestFile.delete(true, getMonitor());
@@ -2190,9 +2109,8 @@ public class WorkspaceOperationsTests {
 				getMonitor());
 		changes++;
 
-		assertTrue("Need to make at least the minimum number of changes",
-				changes >= NUM_CHANGES);
-		assertFalse("Operation should be invalid", op2.canUndo());
+		assertTrue(changes >= NUM_CHANGES, "Need to make at least the minimum number of changes");
+		assertFalse(op2.canUndo(), "Operation should be invalid");
 	}
 
 	@Test
@@ -2213,13 +2131,13 @@ public class WorkspaceOperationsTests {
 		DeleteResourcesOperation op = new DeleteResourcesOperation(
 				new IResource[] { testProject }, "testProjectDelete", false);
 		execute(op);
-		assertFalse("Project delete failed", testProject.exists());
+		assertFalse(testProject.exists(), "Project delete failed");
 
 		// recreate outside the scope of undo
 		testProject = getWorkspace().getRoot().getProject(TEST_PROJECT_NAME);
 		testProject.create(getMonitor());
 		testProject.open(getMonitor());
-		assertTrue("Project creation failed", testProject.exists());
+		assertTrue(testProject.exists(), "Project creation failed");
 
 		// Now that project exists again, the undo should fail.
 		undoExpectFail(op);
@@ -2231,17 +2149,16 @@ public class WorkspaceOperationsTests {
 				testProject.getFullPath().append(TEST_NEWFOLDER_NAME));
 		CreateFolderOperation op = new CreateFolderOperation(folder, null,
 				"testFolderCreateLeaf");
-		assertFalse("Folder should not exist before test is run", folder
-				.exists());
+		assertFalse(folder.exists(), "Folder should not exist before test is run");
 		IFile file = getWorkspaceRoot().getFile(folder.getFullPath().append(TEST_NEWFILE_NAME));
 		CreateFileOperation fileOp = new CreateFileOperation(file, null, null, "file operation");
-		assertFalse("File should not exist yet", file.exists());
-		assertTrue("op state is valid", op.computeExecutionStatus(getMonitor()).isOK());
-		assertTrue("op state is valid", fileOp.computeExecutionStatus(getMonitor()).isOK());
+		assertFalse(file.exists(), "File should not exist yet");
+		assertTrue(op.computeExecutionStatus(getMonitor()).isOK(), "op state is valid");
+		assertTrue(fileOp.computeExecutionStatus(getMonitor()).isOK(), "op state is valid");
 		execute(op);
-		assertTrue("Folder should exist", folder.exists());
+		assertTrue(folder.exists(), "Folder should exist");
 		// Now that the folder is created, the file op which also was to create the container
 		// should be invalid
-		assertFalse("op state should be invalid", fileOp.computeExecutionStatus(getMonitor()).isOK());
+		assertFalse(fileOp.computeExecutionStatus(getMonitor()).isOK(), "op state should be invalid");
 	}
 }

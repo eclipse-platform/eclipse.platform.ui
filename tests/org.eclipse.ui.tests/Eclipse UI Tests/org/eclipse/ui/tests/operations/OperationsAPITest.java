@@ -14,12 +14,12 @@
 
 package org.eclipse.ui.tests.operations;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.commands.operations.AbstractOperation;
@@ -42,9 +42,9 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.ui.tests.internal.ForcedException;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests the Operations Framework API.
@@ -65,7 +65,7 @@ public class OperationsAPITest {
 	int preExec, postExec, preUndo, postUndo, preRedo, postRedo, add, remove, notOK, changed = 0;
 	IOperationHistoryListener listener;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		history = new DefaultOperationHistory();
 		contextA = new ObjectUndoContext("A");
@@ -133,7 +133,7 @@ public class OperationsAPITest {
 
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		history.removeOperationHistoryListener(listener);
 		history.dispose(IOperationHistory.GLOBAL_UNDO_CONTEXT, true, true, false);
@@ -165,11 +165,11 @@ public class OperationsAPITest {
 		assertSame(history.getUndoOperation(contextB), op5);
 		assertSame(history.getUndoOperation(contextC), op6);
 		IStatus status = history.undo(contextC, null, null);
-		assertTrue("Status should be ok", status.isOK());
+		assertTrue(status.isOK(), "Status should be ok");
 		assertSame(history.getRedoOperation(contextC), op6);
 		assertSame(history.getUndoOperation(contextC), op3);
-		assertTrue("Should be able to redo in c3", history.canRedo(contextC));
-		assertTrue("Should be able to redo in c1", history.canRedo(contextA));
+		assertTrue(history.canRedo(contextC), "Should be able to redo in c3");
+		assertTrue(history.canRedo(contextA), "Should be able to redo in c1");
 		history.redo(contextA, null, null);
 		assertSame(history.getUndoOperation(contextC), op6);
 		assertSame(history.getUndoOperation(contextA), op6);
@@ -225,12 +225,12 @@ public class OperationsAPITest {
 		history.add(op2);
 		history.execute(op3, null, null);
 		IUndoableOperation op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("no operations should be in history yet", op == null);
+		assertTrue(op == null, "no operations should be in history yet");
 		history.closeOperation(true, true, IOperationHistory.EXECUTE);
 		op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("Operation should be batching", op == batch);
+		assertTrue(op == batch, "Operation should be batching");
 		op.removeContext(contextB);
-		assertFalse("Operation should not have context", op.hasContext(contextB));
+		assertFalse(op.hasContext(contextB), "Operation should not have context");
 	}
 
 	@Test
@@ -287,8 +287,8 @@ public class OperationsAPITest {
 		history.add(op1);
 		history.closeOperation(true, true, IOperationHistory.EXECUTE);
 		IUndoableOperation op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("Operation should be batching", op == batch);
-		assertFalse("Operation should not have context", op.hasContext(contextA));
+		assertTrue(op == batch, "Operation should be batching");
+		assertFalse(op.hasContext(contextA), "Operation should not have context");
 	}
 
 	@Test
@@ -305,7 +305,7 @@ public class OperationsAPITest {
 		history.add(op1);
 		history.closeOperation(true, true, IOperationHistory.EXECUTE);
 		IUndoableOperation op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("Operation should not have been added", op == null);
+		assertTrue(op == null, "Operation should not have been added");
 	}
 
 	/*
@@ -318,10 +318,10 @@ public class OperationsAPITest {
 		UnredoableTestOperation op = new UnredoableTestOperation("troubled op");
 		op.addContext(contextA);
 		history.execute(op, null, null);
-		assertTrue("Operation should be undoable", history.canUndo(contextA));
+		assertTrue(history.canUndo(contextA), "Operation should be undoable");
 		history.undo(contextA, null, null);
-		assertTrue("Operation should still be in redo history", history.getRedoOperation(contextA) == op);
-		assertFalse("Operation should not be disposed", op.disposed);
+		assertTrue(history.getRedoOperation(contextA) == op, "Operation should still be in redo history");
+		assertFalse(op.disposed, "Operation should not be disposed");
 	}
 
 	/*
@@ -334,8 +334,8 @@ public class OperationsAPITest {
 		op.addContext(contextA);
 		history.setLimit(contextA, 0);
 		history.execute(op, null, null);
-		assertFalse("Should be nothing to undo", history.canUndo(contextA));
-		assertTrue("Operation should be disposed", op.disposed);
+		assertFalse(history.canUndo(contextA), "Should be nothing to undo");
+		assertTrue(op.disposed, "Operation should be disposed");
 	}
 
 
@@ -350,13 +350,13 @@ public class OperationsAPITest {
 		history.add(op2);
 		history.execute(op3, null, null);
 		IUndoableOperation op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("no operations should be in history yet", op == null);
+		assertTrue(op == null, "no operations should be in history yet");
 		history.closeOperation(false, true, IOperationHistory.EXECUTE);
 		op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertNull("Unsuccessful operation should not be added to history", op);
-		assertTrue("NOT_OK notification should have been received", notOK == 1);
-		assertTrue("DONE should not be sent while batching", postExec == 0);
-		assertTrue("ADDED should not have been sent while batching", add == 0);
+		assertNull(op, "Unsuccessful operation should not be added to history");
+		assertTrue(notOK == 1, "NOT_OK notification should have been received");
+		assertTrue(postExec == 0, "DONE should not be sent while batching");
+		assertTrue(add == 0, "ADDED should not have been sent while batching");
 	}
 
 	@Test
@@ -370,12 +370,12 @@ public class OperationsAPITest {
 		history.add(op2);
 		history.execute(op3, null, null);
 		IUndoableOperation op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("no operations should be in history yet", op == null);
+		assertTrue(op == null, "no operations should be in history yet");
 		history.closeOperation(true, false, IOperationHistory.EXECUTE);
 		op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertNull("Operation should not be added to history", op);
-		assertTrue("DONE notification should have been received", postExec == 1);
-		assertTrue("ADDED should not have occurred or be sent while batching", add == 0);
+		assertNull(op, "Operation should not be added to history");
+		assertTrue(postExec == 1, "DONE notification should have been received");
+		assertTrue(add == 0, "ADDED should not have occurred or be sent while batching");
 	}
 
 	@Test
@@ -395,12 +395,12 @@ public class OperationsAPITest {
 		} catch (IllegalStateException e) {
 			failure = true;
 		}
-		assertTrue("Exception should have been thrown for second open operation", failure);
+		assertTrue(failure, "Exception should have been thrown for second open operation");
 		IUndoableOperation op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertNull("Unexpected nested open should not add original", op);
+		assertNull(op, "Unexpected nested open should not add original");
 		history.closeOperation(true, true, IOperationHistory.EXECUTE);
 		op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertSame("First operation should be closed", op, comp1);
+		assertSame(op, comp1, "First operation should be closed");
 	}
 
 	@Test
@@ -416,7 +416,7 @@ public class OperationsAPITest {
 		// should really have no effect
 		history.closeOperation(true, true, IOperationHistory.EXECUTE);
 		IUndoableOperation op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("Open operation should be flushed", op == op3);
+		assertTrue(op == op3, "Open operation should be flushed");
 	}
 
 	@Test
@@ -521,9 +521,9 @@ public class OperationsAPITest {
 		history.undo(contextA, null, null);
 		assertTrue(preUndo == 3);
 		assertTrue(postUndo == 3);
-		assertFalse("Shouldn't be able to undo in c1", history.canUndo(contextA));
-		assertTrue("Should be able to undo in c2", history.canUndo(contextB));
-		assertTrue("Should be able to undo in c3", history.canUndo(contextC));
+		assertFalse(history.canUndo(contextA), "Shouldn't be able to undo in c1");
+		assertTrue(history.canUndo(contextB), "Should be able to undo in c2");
+		assertTrue(history.canUndo(contextC), "Should be able to undo in c3");
 	}
 
 	@Test
@@ -537,7 +537,7 @@ public class OperationsAPITest {
 		history.operationChanged(op1);
 		history.operationChanged(op2);
 		history.operationChanged(new TestOperation("New op"));
-		assertTrue("should not notify about changes if not in the history", changed == 2);
+		assertTrue(changed == 2, "should not notify about changes if not in the history");
 	}
 
 	// the setup for the infamous (local conflict on top of composite and composite gets pruned) case
@@ -593,33 +593,33 @@ public class OperationsAPITest {
 
 		// check setup
 		op = history.getUndoOperation(contextA);
-		assertTrue("Refactoring should be next op for context A", op == refactor);
+		assertTrue(op == refactor, "Refactoring should be next op for context A");
 		op = history.getUndoOperation(contextB);
-		assertTrue("Refactoring should be next op for context B", op == refactor);
+		assertTrue(op == refactor, "Refactoring should be next op for context B");
 		op = history.getUndoOperation(contextW);
-		assertTrue("Refactoring should be next op for context W", op == refactor);
+		assertTrue(op == refactor, "Refactoring should be next op for context W");
 		op = history.getUndoOperation(contextC);
-		assertFalse("Refactoring should not be next op for context C", op == refactor);
+		assertFalse(op == refactor, "Refactoring should not be next op for context C");
 
 		// try a bogus undo
 		IStatus status = history.undo(contextW, null, null);
-		assertFalse("Undo should not be permitted due to linear conflict", status.isOK());
+		assertFalse(status.isOK(), "Undo should not be permitted due to linear conflict");
 
 		// prune the history for contextW
 		history.dispose(contextW, true, true, false);
 
 		// refactoring op should have been broken up into pieces
 		op = history.getUndoOperation(contextA);
-		assertTrue("Local edit A should be atomic", op == localA);
+		assertTrue(op == localA, "Local edit A should be atomic");
 		op = history.getUndoOperation(contextB);
-		assertTrue("Local edit B should be atomic", op == localB);
+		assertTrue(op == localB, "Local edit B should be atomic");
 		op = history.getUndoOperation(contextC);
-		assertFalse("Local edit C should not be refactoring edit", op == localC);
+		assertFalse(op == localC, "Local edit C should not be refactoring edit");
 
 		// now the refactoring C edit should be the next one
 		history.undo(contextC, null, null);
 		op = history.getUndoOperation(contextC);
-		assertTrue("Local edit C should be refactoring edit", op == localC);
+		assertTrue(op == localC, "Local edit C should be refactoring edit");
 	}
 
 	@Test
@@ -635,38 +635,38 @@ public class OperationsAPITest {
 
 		// check that there are no new operations in the undo list for A, B, C
 		op = history.getUndoOperation(contextC);
-		assertTrue("Local edit C should be original edit", op.getLabel().equals("op1c"));
+		assertTrue(op.getLabel().equals("op1c"), "Local edit C should be original edit");
 
 		op = history.getUndoOperation(contextB);
-		assertTrue("Local edit B should be original edit", op.getLabel().equals("op1b"));
+		assertTrue(op.getLabel().equals("op1b"), "Local edit B should be original edit");
 
 		op = history.getUndoOperation(contextA);
-		assertTrue("Local edit A should be original edit", op.getLabel().equals("op1a"));
+		assertTrue(op.getLabel().equals("op1a"), "Local edit A should be original edit");
 
 		// test that the redo operation has all contexts
 		op = history.getRedoOperation(contextW);
-		assertTrue("operation should have context A", op.hasContext(contextA));
-		assertTrue("operation should have context B", op.hasContext(contextB));
-		assertTrue("operation should have context C", op.hasContext(contextC));
+		assertTrue(op.hasContext(contextA), "operation should have context A");
+		assertTrue(op.hasContext(contextB), "operation should have context B");
+		assertTrue(op.hasContext(contextC), "operation should have context C");
 
 		// now redo the operation
 		history.redo(contextA, null, null);
 
 		// test that the next undo is our refactoring operation
 		op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("operation should have context W", op.hasContext(contextW));
+		assertTrue(op.hasContext(contextW), "operation should have context W");
 
 		// undo again and check that no side effect ops were left on the undo stack
 		history.undo(contextW, null, null);
 
 		op = history.getUndoOperation(contextC);
-		assertTrue("Local edit C should be original edit", op.getLabel().equals("op1c"));
+		assertTrue(op.getLabel().equals("op1c"), "Local edit C should be original edit");
 
 		op = history.getUndoOperation(contextB);
-		assertTrue("Local edit B should be original edit", op.getLabel().equals("op1b"));
+		assertTrue(op.getLabel().equals("op1b"), "Local edit B should be original edit");
 
 		op = history.getUndoOperation(contextA);
-		assertTrue("Local edit A should be original edit", op.getLabel().equals("op1a"));
+		assertTrue(op.getLabel().equals("op1a"), "Local edit A should be original edit");
 
 	}
 
@@ -714,21 +714,21 @@ public class OperationsAPITest {
 		history.add(op2);
 		history.execute(op3, null, null);
 		IUndoableOperation op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("no operations should be in history yet", op == null);
+		assertTrue(op == null, "no operations should be in history yet");
 		history.closeOperation(true, true, IOperationHistory.EXECUTE);
 		op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("Operation should be batching", op == batch);
+		assertTrue(op == batch, "Operation should be batching");
 		IUndoContext contextD = new ObjectUndoContext("D");
 		batch.replaceContext(contextC, contextD);
-		assertFalse("Operation should not have context", batch.hasContext(contextC));
-		assertFalse("Operation should not have context", op1.hasContext(contextC));
-		assertFalse("Operation should not have context", op2.hasContext(contextC));
-		assertFalse("Operation should not have context", op3.hasContext(contextC));
+		assertFalse(batch.hasContext(contextC), "Operation should not have context");
+		assertFalse(op1.hasContext(contextC), "Operation should not have context");
+		assertFalse(op2.hasContext(contextC), "Operation should not have context");
+		assertFalse(op3.hasContext(contextC), "Operation should not have context");
 		batch.replaceContext(contextD, contextC);
-		assertTrue("Operation should have context", batch.hasContext(contextC));
-		assertFalse("Operation should not have context", op1.hasContext(contextC));
-		assertTrue("Operation should have context", op2.hasContext(contextC));
-		assertTrue("Operation should have context", op3.hasContext(contextC));
+		assertTrue(batch.hasContext(contextC), "Operation should have context");
+		assertFalse(op1.hasContext(contextC), "Operation should not have context");
+		assertTrue(op2.hasContext(contextC), "Operation should have context");
+		assertTrue(op3.hasContext(contextC), "Operation should have context");
 
 	}
 
@@ -741,7 +741,7 @@ public class OperationsAPITest {
 		ICompositeOperation batch = new TriggeredOperations(op1, history);
 		IUndoContext context = new ObjectUndoContext("test");
 		batch.addContext(context);
-		assertTrue("Operation should have newly added context", batch.hasContext(context));
+		assertTrue(batch.hasContext(context), "Operation should have newly added context");
 		history.openOperation(batch, IOperationHistory.EXECUTE);
 		op1.execute(null, null);
 		op2.execute(null, null);
@@ -749,10 +749,10 @@ public class OperationsAPITest {
 		history.execute(op3, null, null);
 		history.closeOperation(true, true, IOperationHistory.EXECUTE);
 		IUndoableOperation op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("Operation should be the composite", op == batch);
-		assertTrue("Operation should have top level context", op.hasContext(context));
+		assertTrue(op == batch, "Operation should be the composite");
+		assertTrue(op.hasContext(context), "Operation should have top level context");
 		op.removeContext(context);
-		assertFalse("Operation should have removed top level context", op.hasContext(context));
+		assertFalse(op.hasContext(context), "Operation should have removed top level context");
 	}
 
 	// See https://bugs.eclipse.org/bugs/show_bug.cgi?id=128117
@@ -764,7 +764,7 @@ public class OperationsAPITest {
 		ICompositeOperation batch = new TriggeredOperations(op1, history);
 		IUndoContext context = new ObjectUndoContext("test");
 		batch.addContext(context);
-		assertTrue("Operation should have top level context", batch.hasContext(context));
+		assertTrue(batch.hasContext(context), "Operation should have top level context");
 		history.openOperation(batch, IOperationHistory.EXECUTE);
 		op1.execute(null, null);
 		op2.execute(null, null);
@@ -772,12 +772,12 @@ public class OperationsAPITest {
 		history.execute(op3, null, null);
 		history.closeOperation(true, true, IOperationHistory.EXECUTE);
 		IUndoableOperation op = history.getUndoOperation(IOperationHistory.GLOBAL_UNDO_CONTEXT);
-		assertTrue("Operation should be the composite", op == batch);
+		assertTrue(op == batch, "Operation should be the composite");
 		op.removeContext(contextB);
-		assertFalse("Operation should have removed child context", op.hasContext(contextB));
-		assertTrue("Operation should have top level context", op.hasContext(context));
+		assertFalse(op.hasContext(contextB), "Operation should have removed child context");
+		assertTrue(op.hasContext(context), "Operation should have top level context");
 		op.removeContext(context);
-		assertFalse("Operation should have removed top level context", op.hasContext(context));
+		assertFalse(op.hasContext(context), "Operation should have removed top level context");
 	}
 
 	@Test
@@ -820,15 +820,15 @@ public class OperationsAPITest {
 		history.addOperationApprover(approver);
 		history.undo(contextB, null, null);
 		// approval should have only run once for linear undo
-		assertTrue("Operation approver should run only once for linear undo", approvalCount[0] == 1);
+		assertTrue(approvalCount[0] == 1, "Operation approver should run only once for linear undo");
 		history.redo(contextB, null, null);
-		assertTrue("Operation approver should run only once for linear redo", approvalCount[0] == 0);
+		assertTrue(approvalCount[0] == 0, "Operation approver should run only once for linear redo");
 
 		// approval should have only run once for direct undo
 		history.undoOperation(op5, null, null);
-		assertTrue("Operation approver should run only once for direct undo", approvalCount[0]== 1);
+		assertTrue(approvalCount[0]== 1, "Operation approver should run only once for direct undo");
 		history.redoOperation(op5, null, null);
-		assertTrue("Operation approver should run only once for direct redo", approvalCount[0] == 0);
+		assertTrue(approvalCount[0] == 0, "Operation approver should run only once for direct redo");
 
 		// cleanup
 		history.removeOperationApprover(approver);
