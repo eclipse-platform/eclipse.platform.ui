@@ -13,11 +13,11 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
@@ -33,15 +33,15 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.internal.WorkbenchImages;
 import org.eclipse.ui.internal.WorkbenchWindow;
 import org.eclipse.ui.tests.harness.util.ArrayUtil;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 public class IPerspectiveRegistryTest {
 
 	private IPerspectiveRegistry fReg;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		fReg = PlatformUI.getWorkbench().getPerspectiveRegistry();
 	}
@@ -60,7 +60,7 @@ public class IPerspectiveRegistryTest {
 		assertNull(suspect);
 	}
 
-	@Ignore
+	@Disabled
 	@Test
 	public void testFindPerspectiveWithLabel() {
 		IPerspectiveDescriptor pers = (IPerspectiveDescriptor) ArrayUtil.pickRandom(fReg.getPerspectives());
@@ -111,7 +111,7 @@ public class IPerspectiveRegistryTest {
 		EModelService modelService = window.getService(EModelService.class);
 
 		List<MPerspectiveStack> stacks = modelService.findElements(window.getModel(), null, MPerspectiveStack.class);
-		assertFalse("expected a perspective stack in the active window", stacks.isEmpty());
+		assertFalse(stacks.isEmpty(), "expected a perspective stack in the active window");
 		MPerspectiveStack stack = stacks.get(0);
 
 		String id = "org.eclipse.ui.tests.modelContributedPerspective";
@@ -124,12 +124,12 @@ public class IPerspectiveRegistryTest {
 
 		try {
 			// It must appear in the list backing the "Open Perspective" dialog.
-			assertTrue("the model-contributed perspective should be listed in the registry",
-					Arrays.stream(fReg.getPerspectives()).anyMatch(d -> id.equals(d.getId())));
+			assertTrue(Arrays.stream(fReg.getPerspectives()).anyMatch(d -> id.equals(d.getId())),
+					"the model-contributed perspective should be listed in the registry");
 
 			// It must be resolvable by id so that opening it actually works.
 			IPerspectiveDescriptor descriptor = fReg.findPerspectiveWithId(id);
-			assertNotNull("model-contributed perspective must be resolvable by id", descriptor);
+			assertNotNull(descriptor, "model-contributed perspective must be resolvable by id");
 			assertEquals(id, descriptor.getId());
 			assertEquals(label, descriptor.getLabel());
 		} finally {
@@ -151,7 +151,7 @@ public class IPerspectiveRegistryTest {
 		EModelService modelService = window.getService(EModelService.class);
 
 		List<MPerspectiveStack> stacks = modelService.findElements(window.getModel(), null, MPerspectiveStack.class);
-		assertFalse("expected a perspective stack in the active window", stacks.isEmpty());
+		assertFalse(stacks.isEmpty(), "expected a perspective stack in the active window");
 		MPerspectiveStack stack = stacks.get(0);
 
 		String id = "org.eclipse.ui.tests.perspectiveWithUninstalledIconBundle";
@@ -165,10 +165,9 @@ public class IPerspectiveRegistryTest {
 		try {
 			fReg.getPerspectives(); // registers perspectives added to the model
 			IPerspectiveDescriptor descriptor = fReg.findPerspectiveWithId(id);
-			assertNotNull("model-contributed perspective must be resolvable by id", descriptor);
-			assertEquals("the default perspective icon must be used for an uninstalled bundle",
-					WorkbenchImages.getImageDescriptor(ISharedImages.IMG_ETOOL_DEF_PERSPECTIVE),
-					descriptor.getImageDescriptor());
+			assertNotNull(descriptor, "model-contributed perspective must be resolvable by id");
+			assertEquals(WorkbenchImages.getImageDescriptor(ISharedImages.IMG_ETOOL_DEF_PERSPECTIVE), descriptor.getImageDescriptor(),
+					"the default perspective icon must be used for an uninstalled bundle");
 		} finally {
 			stack.getChildren().remove(perspective);
 			IPerspectiveDescriptor descriptor = fReg.findPerspectiveWithId(id);
@@ -179,7 +178,7 @@ public class IPerspectiveRegistryTest {
 	}
 
 	@Test
-	@Ignore
+	@Disabled
 	public void XXXtestDeleteClonedPerspective() {
 		IWorkbenchPage page = PlatformUI.getWorkbench()
 				.getActiveWorkbenchWindow().getActivePage();

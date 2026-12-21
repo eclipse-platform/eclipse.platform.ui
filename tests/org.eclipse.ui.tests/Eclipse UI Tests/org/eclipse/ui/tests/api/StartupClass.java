@@ -16,7 +16,7 @@ package org.eclipse.ui.tests.api;
 
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IStartup;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 
 public class StartupClass implements IStartup {
 
@@ -35,7 +35,7 @@ public class StartupClass implements IStartup {
 	@Override
 	public void earlyStartup() {
 		earlyStartupCalled = true;
-		Assert.assertNull("IStartup should run in non-UI thread", Display.getCurrent());
+		Assertions.assertNull(Display.getCurrent(), "IStartup should run in non-UI thread");
 		earlyStartupCompleted = true;
 	}
 

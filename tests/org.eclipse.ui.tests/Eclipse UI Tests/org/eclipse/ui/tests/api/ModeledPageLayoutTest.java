@@ -33,9 +33,9 @@ import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.e4.compatibility.ModeledPageLayout;
 import org.eclipse.ui.internal.registry.ActionSetRegistry;
 import org.hamcrest.CoreMatchers;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class ModeledPageLayoutTest {
 
@@ -45,7 +45,7 @@ public class ModeledPageLayoutTest {
 	private MApplication application;
 	private IEclipseContext context;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		context = createApplicationContext();
 
@@ -62,7 +62,7 @@ public class ModeledPageLayoutTest {
 		pageLayout = new ModeledPageLayout(window, modelService, null, perspective, null, null, false);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		context.remove(ActionSetRegistry.class);
 		context.dispose();

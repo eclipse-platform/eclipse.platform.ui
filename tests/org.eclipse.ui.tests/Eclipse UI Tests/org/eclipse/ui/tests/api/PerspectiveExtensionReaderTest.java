@@ -22,9 +22,9 @@ import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.e4.compatibility.ModeledPageLayout;
 import org.eclipse.ui.internal.registry.ActionSetRegistry;
 import org.eclipse.ui.internal.registry.IWorkbenchRegistryConstants;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class PerspectiveExtensionReaderTest {
 
@@ -39,7 +39,7 @@ public class PerspectiveExtensionReaderTest {
 
 	private IEclipseContext context;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		extensionReader = new PerspectiveExtensionReader();
 
@@ -58,7 +58,7 @@ public class PerspectiveExtensionReaderTest {
 		pageLayout = new ModeledPageLayout(window, modelService, null, perspective, null, null, false);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		context.remove(ActionSetRegistry.class);
 		context.dispose();

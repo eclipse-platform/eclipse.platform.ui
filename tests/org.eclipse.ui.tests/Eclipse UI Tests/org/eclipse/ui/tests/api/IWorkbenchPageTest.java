@@ -22,12 +22,12 @@ import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestPage;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.waitForJobs;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -94,25 +94,23 @@ import org.eclipse.ui.navigator.resources.ProjectExplorer;
 import org.eclipse.ui.part.FileEditorInput;
 import org.eclipse.ui.part.IPage;
 import org.eclipse.ui.tests.harness.util.CallHistory;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.EmptyPerspective;
 import org.eclipse.ui.tests.harness.util.FileUtil;
 import org.eclipse.ui.texteditor.ITextEditor;
 import org.eclipse.ui.views.contentoutline.ContentOutline;
-import org.junit.After;
-import org.junit.Assume;
-import org.junit.Before;
-import org.junit.FixMethodOrder;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runners.MethodSorters;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.extension.ExtendWith;
 
-@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+@TestMethodOrder(MethodOrderer.MethodName.class)
+@ExtendWith(CloseTestWindowsExtension.class)
 public class IWorkbenchPageTest {
-
-	@Rule
-	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
 
 	private IWorkbench fWorkbench;
 
@@ -180,7 +178,7 @@ public class IWorkbenchPageTest {
 		}
 	};
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		fWorkbench = PlatformUI.getWorkbench();
 		fWin = openTestWindow();
@@ -190,7 +188,7 @@ public class IWorkbenchPageTest {
 		Platform.addLogListener(openAndHideListener);
 	}
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		Platform.removeLogListener(openAndHideListener);
 		if (proj != null) {
@@ -947,19 +945,19 @@ public class IWorkbenchPageTest {
 		// open an editor
 		IEditorPart editor = IDE.openEditor(fActivePage, FileUtil.createFile(
 				"a.mock1", proj));
-		assertNotNull("The editor could not be opened", editor); //$NON-NLS-1$
-		assertTrue("The editor is not visible", fActivePage.isPartVisible(editor)); //$NON-NLS-1$
+		assertNotNull(editor, "The editor could not be opened"); //$NON-NLS-1$
+		assertTrue(fActivePage.isPartVisible(editor), "The editor is not visible"); //$NON-NLS-1$
 
 		if (!hasEditors) {
 			// close editors if we don't want them opened for this test
 			fActivePage.closeAllEditors(false);
 			processEvents();
-			assertEquals("All the editors should have been closed", 0, fActivePage.getEditorReferences().length); //$NON-NLS-1$
+			assertEquals(0, fActivePage.getEditorReferences().length, "All the editors should have been closed"); //$NON-NLS-1$
 		}
 
 		// minimize the view we're testing
 		fActivePage.setPartState(fActivePage.getReference(propertiesView), IWorkbenchPage.STATE_MINIMIZED);
-		assertFalse("A minimized view should not be visible", fActivePage.isPartVisible(propertiesView)); //$NON-NLS-1$
+		assertFalse(fActivePage.isPartVisible(propertiesView), "A minimized view should not be visible"); //$NON-NLS-1$
 		processEvents();
 
 		// open another view so that it now becomes the active part container
@@ -969,15 +967,15 @@ public class IWorkbenchPageTest {
 		processEvents();
 		// make sure that we didn't inadvertently bring back the test view by mistake
 		for (IViewPart element : viewStack) {
-			assertFalse("The properties view should not be on the same stack as the project explorer", //$NON-NLS-1$
-					element.getSite().getId().equals(IPageLayout.ID_PROP_SHEET));
+			assertFalse(//$NON-NLS-1$
+					element.getSite().getId().equals(IPageLayout.ID_PROP_SHEET), "The properties view should not be on the same stack as the project explorer");
 		}
 
 		// bring the test view back from its minimized state
 		fActivePage.bringToTop(propertiesView);
 		// the view should be visible
-		assertTrue("Invoking bringToTop(IWorkbenchPart) should cause the part to be visible", //$NON-NLS-1$
-				fActivePage.isPartVisible(propertiesView));
+		assertTrue(//$NON-NLS-1$
+				fActivePage.isPartVisible(propertiesView), "Invoking bringToTop(IWorkbenchPart) should cause the part to be visible");
 	}
 
 	@Test
@@ -1155,7 +1153,7 @@ public class IWorkbenchPageTest {
 		boolean activeShell = forceActive(fWin.getShell());
 
 		final AtomicBoolean shellIsActive = new AtomicBoolean(activeShell);
-		Assume.assumeTrue(shellIsActive.get());
+		Assumptions.assumeTrue(shellIsActive.get());
 
 		ShellListener shellListener = new ShellStateListener(shellIsActive);
 		fWin.getShell().addShellListener(shellListener);
@@ -1170,13 +1168,13 @@ public class IWorkbenchPageTest {
 		assertNull(fActivePage.findViewReference(MockViewPart.ID2));
 		assertNotNull(fActivePage.findViewReference(MockViewPart.ID));
 
-		Assume.assumeTrue(forceActive(fWin.getShell()));
+		Assumptions.assumeTrue(forceActive(fWin.getShell()));
 
 		showViewViaCommand(MockViewPart.ID2);
 
-		Assume.assumeTrue(fWin.getShell().isVisible());
-		Assume.assumeTrue(getWorkbench().getActiveWorkbenchWindow() == fWin);
-		Assume.assumeTrue(shellIsActive.get());
+		Assumptions.assumeTrue(fWin.getShell().isVisible());
+		Assumptions.assumeTrue(getWorkbench().getActiveWorkbenchWindow() == fWin);
+		Assumptions.assumeTrue(shellIsActive.get());
 
 		assertNotNull(fActivePage.findView(MockViewPart.ID2));
 		assertNotNull(fActivePage.findViewReference(MockViewPart.ID2));
@@ -1208,7 +1206,7 @@ public class IWorkbenchPageTest {
 		boolean activeShell = forceActive(fWin.getShell());
 
 		final AtomicBoolean shellIsActive = new AtomicBoolean(activeShell);
-		Assume.assumeTrue(shellIsActive.get());
+		Assumptions.assumeTrue(shellIsActive.get());
 
 		ShellListener shellListener = new ShellStateListener(shellIsActive);
 		fWin.getShell().addShellListener(shellListener);
@@ -1225,12 +1223,12 @@ public class IWorkbenchPageTest {
 		assertNull(fActivePage.findViewReference(historyView));
 		assertNotNull(fActivePage.findViewReference(MockViewPart.ID));
 
-		Assume.assumeTrue(forceActive(fWin.getShell()));
+		Assumptions.assumeTrue(forceActive(fWin.getShell()));
 		showViewViaCommand(historyView);
 
-		Assume.assumeTrue(fWin.getShell().isVisible());
-		Assume.assumeTrue(getWorkbench().getActiveWorkbenchWindow() == fWin);
-		Assume.assumeTrue(shellIsActive.get());
+		Assumptions.assumeTrue(fWin.getShell().isVisible());
+		Assumptions.assumeTrue(getWorkbench().getActiveWorkbenchWindow() == fWin);
+		Assumptions.assumeTrue(shellIsActive.get());
 
 		assertNotNull(fActivePage.findView(historyView));
 		assertNotNull(fActivePage.findViewReference(historyView));
@@ -1462,12 +1460,8 @@ public class IWorkbenchPageTest {
 
 			assertTrue(callTrace.contains("isDirty"));
 			assertTrue(call2.contains("isDirty"));
-			assertTrue("At least one should call doSave", callTrace
-					.contains("doSave")
-					|| call2.contains("doSave"));
-			assertFalse("Both should not call doSave", callTrace
-					.contains("doSave")
-					&& call2.contains("doSave"));
+			assertTrue(callTrace.contains("doSave") || call2.contains("doSave"), "At least one should call doSave");
+			assertFalse(callTrace.contains("doSave") && call2.contains("doSave"), "Both should not call doSave");
 
 			// The MPart pertaining to the view needs to be set to not dirty as only the
 			// view is set as not dirty and the MPart associated is still dirty
@@ -1910,7 +1904,7 @@ public class IWorkbenchPageTest {
 				found = true;
 			}
 		}
-		assertTrue("Failed for " + id,  found);
+		assertTrue(found, "Failed for " + id);
 
 
 		// check that the method does not add an invalid action set to itself
@@ -1924,7 +1918,7 @@ public class IWorkbenchPageTest {
 				found = true;
 			}
 		}
-		assertFalse("Failed for " + id,  found);
+		assertFalse(found, "Failed for " + id);
 		assertEquals(sets.length, totalBefore + 1);
 	}
 
@@ -1946,7 +1940,7 @@ public class IWorkbenchPageTest {
 				found = true;
 			}
 		}
-		assertFalse("Failed for " + id,  found);
+		assertFalse(found, "Failed for " + id);
 
 	}
 
@@ -2157,7 +2151,7 @@ public class IWorkbenchPageTest {
 	 * @since 3.1
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenPerspectiveWithMultiViewPlaceholdersAtTopLevel() throws WorkbenchException {
 
 		fWin.getWorkbench().showPerspective(PerspectiveWithMultiViewPlaceholdersAtTopLevel.PERSP_ID, fWin);
@@ -2182,7 +2176,7 @@ public class IWorkbenchPageTest {
 	 * @since 3.1
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenPerspectiveWithMultiViewPlaceholdersInPlaceholderFolder() throws WorkbenchException {
 
 		fWin.getWorkbench().showPerspective(PerspectiveWithMultiViewPlaceholdersInPlaceholderFolder.PERSP_ID, fWin);
@@ -2206,7 +2200,7 @@ public class IWorkbenchPageTest {
 	 * @since 3.1
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenPerspectiveWithMultiViewPlaceholdersInFolder() throws WorkbenchException {
 		fWin.getWorkbench().showPerspective(PerspectiveWithMultiViewPlaceholdersInFolder.PERSP_ID, fWin);
 
@@ -2432,8 +2426,7 @@ public class IWorkbenchPageTest {
 			editor.setDirty(false);
 			// the editor should have been closed when the perspective was
 			// closed
-			assertFalse("The editor should've been closed", fActivePage
-					.isPartVisible(editor));
+			assertFalse(fActivePage.isPartVisible(editor), "The editor should've been closed");
 
 			// set the page to the 'Resource' perspective
 			fActivePage.setPerspective(resourcePersp);
@@ -2452,8 +2445,7 @@ public class IWorkbenchPageTest {
 			// dirty for the same reasons
 			view.setDirty(false);
 			// the view should have been hidden when the perspective was closed
-			assertFalse("The view should be hidden", fActivePage
-					.isPartVisible(view));
+			assertFalse(fActivePage.isPartVisible(view), "The view should be hidden");
 		} finally {
 			APITestUtils.saveableHelperSetAutomatedResponse(-1);
 		}
@@ -2539,8 +2531,7 @@ public class IWorkbenchPageTest {
 			editor.setDirty(false);
 			// the editor should have been closed when the perspective was
 			// closed
-			assertFalse("The editor should've been closed", fActivePage
-					.isPartVisible(editor));
+			assertFalse(fActivePage.isPartVisible(editor), "The editor should've been closed");
 
 			// set the page to the 'Resource' perspective
 			fActivePage.setPerspective(resourcePersp);
@@ -2559,8 +2550,7 @@ public class IWorkbenchPageTest {
 			// dirty for the same reasons
 			view.setDirty(false);
 			// the view should have been hidden when the perspective was closed
-			assertFalse("The view should be hidden", fActivePage
-					.isPartVisible(view));
+			assertFalse(fActivePage.isPartVisible(view), "The view should be hidden");
 		} finally {
 			APITestUtils.saveableHelperSetAutomatedResponse(-1);
 		}
@@ -2616,17 +2606,17 @@ public class IWorkbenchPageTest {
 
 		// default view which should be shown
 		view = activePage.findView(MockViewPart.ID);
-		assertNotNull("View should be there", view);
-		assertTrue("View should be visible", fActivePage.isPartVisible(view));
+		assertNotNull(view, "View should be there");
+		assertTrue(fActivePage.isPartVisible(view), "View should be visible");
 
 		// relative view with property 'visible=true' specified via xml
 		view = activePage.findView("org.eclipse.ui.tests.api.MockViewPartVisibleByDefault");
-		assertTrue("Relative 'visible' view should be visible even if the relative does not exist", //$NON-NLS-1$
-				fActivePage.isPartVisible(view));
+		assertTrue(//$NON-NLS-1$
+				fActivePage.isPartVisible(view), "Relative 'visible' view should be visible even if the relative does not exist");
 
 		// relative view with property 'visible=false' specified via xml
 		view = activePage.findView("org.eclipse.ui.tests.api.MockViewPartInvisibleByDefault");
-		assertNull("Relative 'invisible' part should not be visible if the relative does not exist", view);
+		assertNull(view, "Relative 'invisible' part should not be visible if the relative does not exist");
 	}
 
 	/**
@@ -2688,7 +2678,7 @@ public class IWorkbenchPageTest {
 	 * @since 3.2
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndFindEditorWithMatchFlags() throws Exception {
 		IWorkbenchPage page = fActivePage;
 		proj = FileUtil.createProject("testOpenEditorMatchFlags");
@@ -2799,7 +2789,7 @@ public class IWorkbenchPageTest {
 	 * editor references.  Check that close still works.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndHideEditor1() throws Exception {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a.mock1", proj);
@@ -2813,7 +2803,7 @@ public class IWorkbenchPageTest {
 		assertEquals(1, fActivePage.getEditorReferences().length);
 		fActivePage.closeAllEditors(true);
 		assertEquals(0, fActivePage.getEditorReferences().length);
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 	}
 
 	/**
@@ -2822,7 +2812,7 @@ public class IWorkbenchPageTest {
 	 * close still works.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndHideEditor2() throws Exception {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a.mock1", proj);
@@ -2859,7 +2849,7 @@ public class IWorkbenchPageTest {
 		fActivePage.closeAllEditors(true);
 		refs = fActivePage.getEditorReferences();
 		assertEquals(0, refs.length);
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 	}
 
 	/**
@@ -2868,7 +2858,7 @@ public class IWorkbenchPageTest {
 	 * generate a log message and not effect the list of editors.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndHideEditor3() throws Exception {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a.mock1", proj);
@@ -2891,7 +2881,7 @@ public class IWorkbenchPageTest {
 		assertEquals(1, refs.length);
 		fActivePage.showEditor(editorRef2);
 		assertEquals(1, refs.length);
-		assertEquals(getMessage(), 1, logCount);
+		assertEquals(1, logCount, getMessage());
 		assertNotNull(getMessage());
 		assertTrue(getMessage().startsWith("adding a disposed part"));
 	}
@@ -2901,7 +2891,7 @@ public class IWorkbenchPageTest {
 	 * add it a second time should not effect the list of editor references.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndHideEditor4() throws Exception {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a.mock1", proj);
@@ -2924,7 +2914,7 @@ public class IWorkbenchPageTest {
 		fActivePage.showEditor(editorRef2);
 		refs = fActivePage.getEditorReferences();
 		assertEquals(2, refs.length);
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 	}
 
 	/**
@@ -2933,7 +2923,7 @@ public class IWorkbenchPageTest {
 	 * outline view.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndHideEditor5() throws Exception {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a1.java", proj);
@@ -2952,19 +2942,19 @@ public class IWorkbenchPageTest {
 		IPage page = outline.getCurrentPage();
 		assertFalse(page2==page);
 
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 
 		fActivePage.hideEditor(editorRef);
 		assertEquals(page2, outline.getCurrentPage());
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 
 		fActivePage.showEditor(editorRef);
 		assertEquals(page2, outline.getCurrentPage());
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 
 		fActivePage.activate(editor);
 		assertEquals(page, outline.getCurrentPage());
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 	}
 
 	/**
@@ -2973,7 +2963,7 @@ public class IWorkbenchPageTest {
 	 * reflects the default page.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndHideEditor6() throws Exception {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a1.java", proj);
@@ -2990,7 +2980,7 @@ public class IWorkbenchPageTest {
 		IPage page = outline.getCurrentPage();
 		assertFalse(defaultPage==page);
 
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 		assertEquals(0, partHiddenCount);
 		fActivePage.addPartListener(partListener2);
 		fActivePage.hideEditor(editorRef);
@@ -3001,19 +2991,19 @@ public class IWorkbenchPageTest {
 
 		assertEquals(defaultPage, outline.getCurrentPage());
 		//assertEquals(page, outline.getCurrentPage());
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 
 		assertEquals(0, partVisibleCount);
 		fActivePage.showEditor(editorRef);
 		processEvents();
 		assertEquals(page, outline.getCurrentPage());
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 		assertEquals(1, partVisibleCount);
 		assertEquals(editorRef, partVisibleRef);
 
 		fActivePage.activate(editor);
 		assertEquals(page, outline.getCurrentPage());
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 	}
 
 	/**
@@ -3021,7 +3011,7 @@ public class IWorkbenchPageTest {
 	 * the window title.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndHideEditor7() throws Exception {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a1.java", proj);
@@ -3034,7 +3024,7 @@ public class IWorkbenchPageTest {
 
 		String firstTitle = fWin.getShell().getText();
 
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 		assertEquals(0, partHiddenCount);
 		fActivePage.addPartListener(partListener2);
 		fActivePage.hideEditor(editorRef);
@@ -3054,14 +3044,14 @@ public class IWorkbenchPageTest {
 		assertEquals(0, partVisibleCount);
 		fActivePage.showEditor(editorRef);
 		processEvents();
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 		assertEquals(1, partVisibleCount);
 		assertEquals(editorRef, partVisibleRef);
 		nextTitle = fWin.getShell().getText();
 		assertEquals(firstTitle, nextTitle);
 
 		fActivePage.activate(editor);
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 	}
 
 	/**
@@ -3069,7 +3059,7 @@ public class IWorkbenchPageTest {
 	 * causes another part to become active.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndHideEditor8() throws Exception {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a1.java", proj);
@@ -3089,7 +3079,7 @@ public class IWorkbenchPageTest {
 
 		partActiveCount = 0;
 		partActiveRef = null;
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 		assertEquals(0, partHiddenCount);
 		fActivePage.addPartListener(partListener2);
 		fActivePage.hideEditor(editorRef);
@@ -3102,7 +3092,7 @@ public class IWorkbenchPageTest {
 
 		fActivePage.showEditor(editorRef);
 
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 	}
 
 	/**
@@ -3110,7 +3100,7 @@ public class IWorkbenchPageTest {
 	 * of some commands.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndHideEditor9() throws Exception {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a1.java", proj);
@@ -3139,7 +3129,7 @@ public class IWorkbenchPageTest {
 		processEvents();
 		assertTrue(undo.isEnabled());
 
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 		fActivePage.hideEditor(editorRef);
 		processEvents();
 
@@ -3149,7 +3139,7 @@ public class IWorkbenchPageTest {
 
 		assertTrue(undo.isEnabled());
 
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 	}
 
 	/**
@@ -3244,7 +3234,7 @@ public class IWorkbenchPageTest {
 	 * openEditors(IWorkbenchPage page, IFile[] inputs)
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenEditorsReuse() throws Throwable {
 		proj = FileUtil.createProject("testOpenEditors");
 
@@ -3315,19 +3305,19 @@ public class IWorkbenchPageTest {
 		processEvents();
 
 		// since it's minimized
-		assertTrue("This view should be minimized", APITestUtils.isViewMinimized(reference));
+		assertTrue(APITestUtils.isViewMinimized(reference), "This view should be minimized");
 		// for whatever reason this view is still active, and active views
 		// aren't recognized
 		// as hidden even if they *are* physically invisible.
-		assertTrue("Minimized but active view should be visible", fActivePage.isPartVisible(view));
+		assertTrue(fActivePage.isPartVisible(view), "Minimized but active view should be visible");
 
 		// try to restore it
 		fActivePage.setPartState(reference, IWorkbenchPage.STATE_RESTORED);
 		processEvents();
 
 		// since it's maximized
-		assertFalse("This view should not be restored", APITestUtils.isViewMinimized(reference));
-		assertTrue("Restored view should be visible", fActivePage.isPartVisible(view));
+		assertFalse(APITestUtils.isViewMinimized(reference), "This view should not be restored");
+		assertTrue(fActivePage.isPartVisible(view), "Restored view should be visible");
 	}
 
 	/**
@@ -3335,7 +3325,7 @@ public class IWorkbenchPageTest {
 	 * Make sure there are no editor errors.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void testOpenAndHideEditor11() throws Exception {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a.mock1", proj);
@@ -3355,7 +3345,7 @@ public class IWorkbenchPageTest {
 		processEvents();
 		window.close();
 		processEvents();
-		assertEquals(getMessage(), 0, logCount);
+		assertEquals(0, logCount, getMessage());
 		assertEquals(0, page.getEditorReferences().length);
 	}
 
@@ -3391,14 +3381,14 @@ public class IWorkbenchPageTest {
 		WorkbenchWindow workbenchWindow = (WorkbenchWindow) window;
 		List<MPerspectiveStack> stacks = modelService.findElements(workbenchWindow.getModel(), null,
 				MPerspectiveStack.class);
-		assertFalse("Perspective stack should exist in the window model", stacks.isEmpty());
+		assertFalse(stacks.isEmpty(), "Perspective stack should exist in the window model");
 		MPerspectiveStack perspectiveStack = stacks.get(0);
 
 		String e4Id = "org.eclipse.ui.tests.internal.e4.perspective.model";
 		String e4Label = "E4ModelPerspective";
 
-		assertNull("e4 perspective ID should not be in perspective registry",
-				PlatformUI.getWorkbench().getPerspectiveRegistry().findPerspectiveWithId(e4Id));
+		assertNull(PlatformUI.getWorkbench().getPerspectiveRegistry().findPerspectiveWithId(e4Id),
+				"e4 perspective ID should not be in perspective registry");
 
 		MPerspective e4Perspective = modelService.createModelElement(MPerspective.class);
 		e4Perspective.setElementId(e4Id);
@@ -3409,7 +3399,7 @@ public class IWorkbenchPageTest {
 		perspectiveStack.setSelectedElement(e4Perspective);
 		processEvents();
 
-		assertEquals("Element ID should not have changed", e4Id, e4Perspective.getElementId());
+		assertEquals(e4Id, e4Perspective.getElementId(), "Element ID should not have changed");
 
 		IPerspectiveDescriptor descriptor = PlatformUI.getWorkbench().getPerspectiveRegistry()
 				.findPerspectiveWithId(e4Id);

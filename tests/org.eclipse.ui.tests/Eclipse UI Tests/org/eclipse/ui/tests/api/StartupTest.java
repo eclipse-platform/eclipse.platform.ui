@@ -13,29 +13,29 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.tests.TestPlugin;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class StartupTest {
 
 	@Test
 	public void testStartup() {
-		assertTrue("Startup - explicit", StartupClass.getEarlyStartupCalled());
-		assertTrue("Startup - implicit", TestPlugin.getEarlyStartupCalled());
-		assertTrue("Startup - completed before tests", StartupClass.getEarlyStartupCompleted());
+		assertTrue(StartupClass.getEarlyStartupCalled(), "Startup - explicit");
+		assertTrue(TestPlugin.getEarlyStartupCalled(), "Startup - implicit");
+		assertTrue(StartupClass.getEarlyStartupCompleted(), "Startup - completed before tests");
 	}
 
-	@Before
+	@BeforeEach
 	public void doSetUp() {
 		PlatformUI.getWorkbench();
 	}
 
-	@After
+	@AfterEach
 	public void doTearDown() throws Exception {
 		// NOTE:  tearDown will run after each test.  Therefore, we
 		// only want one test in this suite (or the values set when
