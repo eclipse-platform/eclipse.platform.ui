@@ -160,7 +160,7 @@ public class DynamicTest {
 				.getIdentifier("org.eclipse.pattern4"); //$NON-NLS-1$
 		Set<String> identifiedActivities = activitiesIdentifier.getActivityIds(); // $NON-NLS-1$
 		assertEquals(1, identifiedActivities.size());
-		assertTrue(identifiedActivities.toArray(String[]::new)[0].equals("org.eclipse.activity4")); //$NON-NLS-1$
+		assertEquals("org.eclipse.activity4", identifiedActivities.toArray(String[]::new)[0]); //$NON-NLS-1$
 		assertFalse(activitiesIdentifier.isEnabled());
 		// Disable Enabled activity
 		listenerType = 0;
@@ -387,13 +387,13 @@ public class DynamicTest {
 		listenerType = 10;
 		fixedModelRegistry.updateCategoryDescription(
 				category_to_listen.getId(), "description_change"); //$NON-NLS-1$
-		assertTrue(category_to_listen.getDescription().equals("description_change")); //$NON-NLS-1$
+		assertEquals("description_change", category_to_listen.getDescription()); //$NON-NLS-1$
 		assertEquals(-1, listenerType);
 		// Change category name
 		listenerType = 7;
 		fixedModelRegistry.updateCategoryName(category_to_listen.getId(),
 				"name_change"); //$NON-NLS-1$
-		assertTrue(category_to_listen.getName().equals("name_change")); //$NON-NLS-1$
+		assertEquals("name_change", category_to_listen.getName()); //$NON-NLS-1$
 		assertEquals(-1, listenerType);
 	}
 

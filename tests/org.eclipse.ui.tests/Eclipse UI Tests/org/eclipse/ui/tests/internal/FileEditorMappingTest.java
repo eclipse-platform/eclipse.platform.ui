@@ -15,6 +15,7 @@ package org.eclipse.ui.tests.internal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,7 +106,7 @@ public class FileEditorMappingTest {
 		assertEquals(textEditor, mappingA.getEditors()[0]);
 
 		FileEditorMapping mappingB = new FileEditorMapping("txt");
-		assertFalse(mappingA.hashCode() == mappingB.hashCode(), "No editor set for B, should not be equal");
+		assertNotEquals(mappingB.hashCode(), mappingA.hashCode(), "No editor set for B, should not be equal");
 
 		mappingA.addEditor(pdeEditor);
 		mappingB.addEditor(textEditor);
@@ -121,7 +122,8 @@ public class FileEditorMappingTest {
 
 		assertEquals(textEditor, mappingA.getDefaultEditor());
 		assertEquals(pdeEditor, mappingB.getDefaultEditor());
-		assertFalse(mappingA.hashCode() == mappingB.hashCode(), "Identical except the default editor, should not be equal");
+		assertNotEquals(mappingB.hashCode(), mappingA.hashCode(),
+				"Identical except the default editor, should not be equal");
 	}
 
 	@Test
@@ -147,7 +149,8 @@ public class FileEditorMappingTest {
 		mappingA.setDefaultEditors(defaultA);
 		mappingB.setDefaultEditors(defaultB);
 
-		assertFalse(mappingA.hashCode() == mappingB.hashCode(), "Identical except the default editor, should not be equal");
+		assertNotEquals(mappingB.hashCode(), mappingA.hashCode(),
+				"Identical except the default editor, should not be equal");
 	}
 
 	@Test

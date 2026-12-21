@@ -16,6 +16,7 @@ package org.eclipse.ui.tests.adaptable;
 import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.internal.propertytester.ResourceMappingPropertyTester;
@@ -58,9 +59,9 @@ public class WorkingSetTestCase {
 	}
 
 	private void assertMatches(ResourceMapping mapping, IResource[] resources) throws CoreException {
-		assertTrue(mapping != null);
+		assertNotNull(mapping);
 		ResourceTraversal[] traversals = mapping.getTraversals(null, null);
-		assertTrue(traversals.length == resources.length);
+		assertEquals(resources.length, traversals.length);
 		for (ResourceTraversal traversal : traversals) {
 			boolean found = false;
 			for (IResource element : resources) {

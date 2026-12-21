@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dynamicplugins;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.commands.common.NamedHandleObject;
 import org.eclipse.core.commands.common.NotDefinedException;
@@ -82,7 +82,7 @@ public final class ActionDefinitionsExtensionDynamicTest extends
 		getBundle();
 
 		NamedHandleObject namedHandleObject2 = service.getCommand("monkey");
-		assertTrue("Monkey".equals(namedHandleObject2.getName()));
+		assertEquals("Monkey", namedHandleObject2.getName());
 
 		removeBundle();
 

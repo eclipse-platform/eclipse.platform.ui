@@ -16,6 +16,7 @@ package org.eclipse.ui.tests.api;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -136,7 +137,7 @@ public class IEditorPartTest extends IWorkbenchPartTest {
 		assertFalse(list == null || list.isEmpty(), "No error reported on accessing shell after part disposal");
 		assertEquals(1, list.size());
 		Throwable ex = list.get(0).getException();
-		assertTrue(ex instanceof IllegalStateException, "Unexpected exception: " + ex);
+		assertInstanceOf(IllegalStateException.class, ex, "Unexpected exception: " + ex);
 		assertTrue(ex.getMessage().contains("IWorkbenchSite.getShell() was called after part disposal"),
 				"Unexpected exception message: " + ex.getMessage());
 	}

@@ -14,7 +14,6 @@
 package org.eclipse.ui.tests.menus;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
@@ -381,7 +380,7 @@ public final class ObjectContributionTest {
 					assertFalse(seenCommands.contains(id) && !removed,
 							name + " item duplicated in the context menu: " + id);
 				} else {
-					assertTrue(!commands.contains(id), name + " item should not be in the context menu");
+					assertFalse(commands.contains(id), name + " item should not be in the context menu");
 				}
 			}
 			assertFalse(existance && !commands.isEmpty(), name + " Missing " + commands + " from context menu.");

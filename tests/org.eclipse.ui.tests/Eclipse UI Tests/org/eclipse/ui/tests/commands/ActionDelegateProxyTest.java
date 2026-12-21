@@ -18,7 +18,9 @@ import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -61,7 +63,7 @@ public class ActionDelegateProxyTest {
 		assertNull(page.findView(VIEW_ID));
 		IViewPart view = page.showView(VIEW_ID);
 		assertNotNull(view);
-		assertTrue(view instanceof MenuContributionHarness);
+		assertInstanceOf(MenuContributionHarness.class, view);
 		MenuContributionHarness mch = (MenuContributionHarness) view;
 		assertEquals(0, mch.getCount());
 		IHandlerService service = window.getService(IHandlerService.class);
@@ -72,10 +74,10 @@ public class ActionDelegateProxyTest {
 
 		page.hideView(view);
 		IViewPart view2 = page.showView(VIEW_ID);
-		assertFalse(view==view2);
+		assertNotSame(view2, view);
 		view = view2;
 		assertNotNull(view);
-		assertTrue(view instanceof MenuContributionHarness);
+		assertInstanceOf(MenuContributionHarness.class, view);
 		mch = (MenuContributionHarness) view;
 		assertEquals(0, mch.getCount());
 		service.executeCommand(INC_COMMAND, null);

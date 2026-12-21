@@ -16,9 +16,9 @@ package org.eclipse.ui.tests.dynamicplugins;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
@@ -116,8 +116,7 @@ public class WorkingSetTests extends DynamicTestCase {
 					event.getProperty());
 			assertEquals(null, event.getOldValue());
 			assertNotNull(event.getNewValue());
-			assertTrue(event.getNewValue().getClass().getName().equals(
-					"org.eclipse.ui.dynamic.DynamicWorkingSetUpdater"));
+			assertEquals("org.eclipse.ui.dynamic.DynamicWorkingSetUpdater", event.getNewValue().getClass().getName());
 			events[0] = null;
 			i = 0;
 			removeBundle();
@@ -139,8 +138,7 @@ public class WorkingSetTests extends DynamicTestCase {
 					event.getProperty());
 			assertEquals(null, event.getNewValue());
 			assertNotNull(event.getOldValue());
-			assertTrue(event.getOldValue().getClass().getName().equals(
-					"org.eclipse.ui.dynamic.DynamicWorkingSetUpdater"));
+			assertEquals("org.eclipse.ui.dynamic.DynamicWorkingSetUpdater", event.getOldValue().getClass().getName());
 		} finally {
 			workingSetManager
 					.removePropertyChangeListener(propertyChangeListener);
@@ -178,14 +176,14 @@ public class WorkingSetTests extends DynamicTestCase {
 		assertEquals(elementsToAdapt, adaptedElements);
 		getBundle();
 		// ensure that the bundle is not already active
-		assertFalse(Bundle.ACTIVE == getBundle().getState(), "Bundle is active too early");
+		assertNotEquals(Bundle.ACTIVE, getBundle().getState(), "Bundle is active too early");
 		adaptedElements = workingSet.adaptElements(elementsToAdapt);
 		assertEquals(1, adaptedElements.length);
 		// ensure that the adapter above has been invoked
 		assertEquals(ResourcesPlugin.getWorkspace().getRoot(),
 				adaptedElements[0]);
 		// ensure that the bundle is still not active
-		assertFalse(Bundle.ACTIVE == getBundle().getState(), "Bundle is active after adapt");
+		assertNotEquals(Bundle.ACTIVE, getBundle().getState(), "Bundle is active after adapt");
 
 		removeBundle();
 		adaptedElements = workingSet.adaptElements(elementsToAdapt);
@@ -225,7 +223,7 @@ public class WorkingSetTests extends DynamicTestCase {
 		assertEquals(elementsToAdapt, adaptedElements);
 		getBundle();
 		// ensure that the bundle is not already active
-		assertFalse(Bundle.ACTIVE == getBundle().getState(), "Bundle is active too early");
+		assertNotEquals(Bundle.ACTIVE, getBundle().getState(), "Bundle is active too early");
 		adaptedElements = workingSet.adaptElements(elementsToAdapt);
 		// ensure that the identity is still returned, confirming that the
 		// bundle has not been activated
@@ -236,7 +234,7 @@ public class WorkingSetTests extends DynamicTestCase {
 		// try the adapt again. The custom element adapter should be used
 		adaptedElements = workingSet.adaptElements(elementsToAdapt);
 		assertEquals(1, adaptedElements.length);
-		assertTrue(adaptedElements[0] instanceof IIntroPart);
+		assertInstanceOf(IIntroPart.class, adaptedElements[0]);
 
 		removeBundle();
 		adaptedElements = workingSet.adaptElements(elementsToAdapt);

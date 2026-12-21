@@ -13,9 +13,9 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.markers;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -59,7 +59,7 @@ public class DeclarativeFilterActivityTest extends DeclarativeFilterTest {
 				assertNull(filter, "Should filter out " + allFilterName);
 			} else{
 			assertNotNull(filter, "No filter for " + allFilterName);
-			assertTrue(filter.isFilteredOutByActivity() == filteredOut, allFilterName + failureMessage);
+			assertEquals(filteredOut, filter.isFilteredOutByActivity(), allFilterName + failureMessage);
 			}
 		}
 

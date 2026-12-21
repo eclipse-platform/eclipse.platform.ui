@@ -18,6 +18,7 @@ import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -148,7 +149,7 @@ public class MultiVariablePageTest {
 
 		MultiVariablePageEditor editor = (MultiVariablePageEditor) part;
 		ISelectionProvider sp = editor.getEditorSite().getSelectionProvider();
-		assertTrue(sp instanceof IPostSelectionProvider);
+		assertInstanceOf(IPostSelectionProvider.class, sp);
 
 		IPostSelectionProvider postProvider = (IPostSelectionProvider) sp;
 
@@ -186,7 +187,7 @@ public class MultiVariablePageTest {
 		// I can't be bothered to use the ID, but this editor has an
 		// extention registered against it.
 		IEditorPart part = IDE.openEditor(page, multiFile);
-		assertTrue(part instanceof MultiVariablePageEditor, "Should have opened our multi variable page editor");
+		assertInstanceOf(MultiVariablePageEditor.class, part, "Should have opened our multi variable page editor");
 		return part;
 	}
 

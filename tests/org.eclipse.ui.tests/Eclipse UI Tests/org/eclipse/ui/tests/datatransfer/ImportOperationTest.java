@@ -15,6 +15,7 @@ package org.eclipse.ui.tests.datatransfer;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
@@ -125,7 +126,7 @@ public class ImportOperationTest implements IOverwriteQuery {
 		ImportOperation operation = new ImportOperation(project.getFullPath(),
 				FileSystemStructureProvider.INSTANCE, this, importElements);
 
-		assertTrue(operation.getStatus().getCode() == IStatus.OK);
+		assertEquals(IStatus.OK, operation.getStatus().getCode());
 	}
 
 	@Test
@@ -193,12 +194,12 @@ public class ImportOperationTest implements IOverwriteQuery {
 		IPath path = IPath.fromOSString(localDirectory);
 		IResource targetFolder = project.findMember(path.lastSegment());
 
-		assertTrue(targetFolder instanceof IContainer, "Import failed");
+		assertInstanceOf(IContainer.class, targetFolder, "Import failed");
 
 		IResource[] resources = ((IContainer) targetFolder).members();
 		assertEquals(directoryNames.length, resources.length, "Import failed to import all directories");
 		for (IResource resource : resources) {
-			assertTrue(resource instanceof IContainer, "Import failed");
+			assertInstanceOf(IContainer.class, resource, "Import failed");
 			verifyFolder((IContainer) resource);
 		}
 	}
@@ -242,12 +243,12 @@ public class ImportOperationTest implements IOverwriteQuery {
 		IPath path = IPath.fromOSString(localDirectory);
 		IResource targetFolder = project.findMember(path.makeRelative());
 
-		assertTrue(targetFolder instanceof IContainer, "Import failed");
+		assertInstanceOf(IContainer.class, targetFolder, "Import failed");
 
 		IResource[] resources = ((IContainer) targetFolder).members();
 		assertEquals(folderCount, resources.length, "Import failed to import all directories");
 		for (IResource resource : resources) {
-			assertTrue(resource instanceof IContainer, "Import failed");
+			assertInstanceOf(IContainer.class, resource, "Import failed");
 			verifyFolder((IContainer) resource);
 		}
 	}

@@ -15,6 +15,7 @@
 package org.eclipse.ui.tests.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -277,7 +278,7 @@ public class StateTest {
 		final Command command = commandService.getCommand(COMMAND_ID);
 		State state = command.getState(TEXT_STATE_ID);
 		state.setValue(TEXT_HELLO);
-		assertTrue(state instanceof PersistentState);
+		assertInstanceOf(PersistentState.class, state);
 		PersistentState pstate = (PersistentState) state;
 		IPreferenceStore preferenceStore = TestPlugin.getDefault().getPreferenceStore();
 		pstate.save(preferenceStore, COMMAND_ID

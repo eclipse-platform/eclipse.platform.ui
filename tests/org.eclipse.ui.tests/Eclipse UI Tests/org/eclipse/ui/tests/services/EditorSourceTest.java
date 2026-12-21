@@ -19,6 +19,7 @@ import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -134,7 +135,7 @@ public class EditorSourceTest {
 		assertEquals(input1, expr.stateInput);
 		assertTrue(listener.currentValue);
 
-		assertTrue(editor1 instanceof IReusableEditor, editor1.getClass().getName());
+		assertInstanceOf(IReusableEditor.class, editor1, editor1.getClass().getName());
 		IReusableEditor reditor1 = (IReusableEditor) editor1;
 		reditor1.setInput(input2);
 

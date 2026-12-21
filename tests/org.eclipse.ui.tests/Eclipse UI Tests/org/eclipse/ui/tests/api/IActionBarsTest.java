@@ -15,6 +15,7 @@ package org.eclipse.ui.tests.api;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -172,7 +173,7 @@ public class IActionBarsTest {
 			ActionUtil.runActionUsingPath(fWindow,
 					IWorkbenchActionConstants.M_FILE + '/' + IWorkbenchActionConstants.QUIT);
 			assertTrue(cut.hasRun);
-			assertTrue(!copy.hasRun);
+			assertFalse(copy.hasRun);
 			assertTrue(undo.hasRun);
 			assertTrue(quit.hasRun);
 
@@ -190,10 +191,10 @@ public class IActionBarsTest {
 			runMatchingCommand(fWindow, ActionFactory.UNDO.getId());
 			ActionUtil.runActionUsingPath(fWindow,
 					IWorkbenchActionConstants.M_FILE + '/' + IWorkbenchActionConstants.QUIT);
-			assertTrue(!cut.hasRun);
-			assertTrue(!copy.hasRun);
-			assertTrue(!undo.hasRun);
-			assertTrue(!quit.hasRun);
+			assertFalse(cut.hasRun);
+			assertFalse(copy.hasRun);
+			assertFalse(undo.hasRun);
+			assertFalse(quit.hasRun);
 
 			// Reactivate test view and run actions again.
 			// This time our global actions should be invoked.
@@ -204,7 +205,7 @@ public class IActionBarsTest {
 			ActionUtil.runActionUsingPath(fWindow,
 					IWorkbenchActionConstants.M_FILE + '/' + IWorkbenchActionConstants.QUIT);
 			assertTrue(cut.hasRun);
-			assertTrue(!copy.hasRun);
+			assertFalse(copy.hasRun);
 			assertTrue(undo.hasRun);
 			assertTrue(quit.hasRun);
 		}

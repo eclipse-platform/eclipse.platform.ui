@@ -16,8 +16,8 @@
 package org.eclipse.ui.tests.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.commands.Command;
 import org.eclipse.core.commands.ExecutionException;
@@ -147,7 +147,7 @@ public class ToggleStateTest {
 	private void assertState(Command command1, boolean expectedValue) {
 		State state = command1.getState(RegistryToggleState.STATE_ID);
 		Object value = state.getValue();
-		assertTrue(value instanceof Boolean);
+		assertInstanceOf(Boolean.class, value);
 		assertEquals(expectedValue, ((Boolean)value).booleanValue());
 	}
 

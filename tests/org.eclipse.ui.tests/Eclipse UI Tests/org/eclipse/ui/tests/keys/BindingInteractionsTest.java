@@ -14,8 +14,7 @@
 package org.eclipse.ui.tests.keys;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.util.HashSet;
 import java.util.Locale;
@@ -105,11 +104,11 @@ public final class BindingInteractionsTest {
 
 		TriggerSequence[] activeBindings = bindingManager
 				.getActiveBindingsFor(binding1.getParameterizedCommand());
-		assertFalse(binding1.equals(binding2));
-		assertTrue(activeBindings.length == 0, "Neither binding should be active");
+		assertNotEquals(binding1, binding2);
+		assertEquals(0, activeBindings.length, "Neither binding should be active");
 		activeBindings = bindingManager.getActiveBindingsFor(binding2
 				.getParameterizedCommand());
-		assertTrue(activeBindings.length == 0, "Neither binding should be active");
+		assertEquals(0, activeBindings.length, "Neither binding should be active");
 	}
 
 	/**
@@ -468,10 +467,10 @@ public final class BindingInteractionsTest {
 		bindingManager.addBinding(childBinding);
 
 		// Test to see that only the child is active.
-		assertTrue(bindingManager.getActiveBindingsFor(parentBinding
-						.getParameterizedCommand()).length == 0, "The parent should not be active");
-		assertTrue(bindingManager.getActiveBindingsFor(childBinding
-						.getParameterizedCommand()).length != 0, "The child should be active");
+		assertEquals(0, bindingManager.getActiveBindingsFor(parentBinding.getParameterizedCommand()).length,
+				"The parent should not be active");
+		assertNotEquals(0, bindingManager.getActiveBindingsFor(childBinding.getParameterizedCommand()).length,
+				"The child should be active");
 	}
 
 	/**

@@ -17,6 +17,7 @@ import static org.eclipse.core.resources.ResourcesPlugin.getWorkspace;
 import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -90,7 +91,7 @@ public class UIEditWorkingSetWizardAuto extends UIWorkingSetWizardsAuto<WorkingS
 	@Test
 	public void testEditPage() throws Throwable {
 		IWizardPage page = getWizardDialog().getCurrentPage();
-		assertTrue(page instanceof IWorkingSetPage);
+		assertInstanceOf(IWorkingSetPage.class, page);
 
 		/*
 		 * Verify that correct working set edit page is displayed

@@ -190,8 +190,8 @@ public class ZoomTestCase {
 		IWorkbenchPart activePart = page.getActivePart();
 
 		// Assert that the part is active
-		Assertions.assertTrue(activePart == part, "Unexpected active part: expected " + partName(part)
-				+ " and found " + partName(activePart));
+		Assertions.assertSame(part, activePart,
+				"Unexpected active part: expected " + partName(part) + " and found " + partName(activePart));
 
 		// If the part is an editor, assert that the editor is active
 		if (part instanceof IEditorPart editorPart) {
@@ -210,8 +210,8 @@ public class ZoomTestCase {
 	protected void assertActiveEditor(IEditorPart part) {
 		IWorkbenchPart activeEditor = page.getActiveEditor();
 
-		Assertions.assertTrue(activeEditor == part, "Unexpected active editor: expected " + partName(part)
-				+ " and found " + partName(activeEditor));
+		Assertions.assertSame(part, activeEditor,
+				"Unexpected active editor: expected " + partName(part) + " and found " + partName(activeEditor));
 	}
 
 	// returns true if the page is not zoomed, false otherwise

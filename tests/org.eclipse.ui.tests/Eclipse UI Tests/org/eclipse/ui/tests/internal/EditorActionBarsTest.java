@@ -15,6 +15,7 @@ package org.eclipse.ui.tests.internal;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -132,10 +133,10 @@ public class EditorActionBarsTest {
 		MockEditorActionBarContributor contributor = (MockEditorActionBarContributor) editor
 				.getEditorSite().getActionBarContributor();
 
-		assertTrue(contributor.getActionBars() instanceof IActionBars2);
+		assertInstanceOf(IActionBars2.class, contributor.getActionBars());
 		IActionBars2 actionBars = (IActionBars2) contributor.getActionBars();
 
-		assertTrue(actionBars.getCoolBarManager() instanceof SubCoolBarManager);
+		assertInstanceOf(SubCoolBarManager.class, actionBars.getCoolBarManager());
 		SubCoolBarManager coolBarManager = (SubCoolBarManager) actionBars.getCoolBarManager();
 		assertTrue(coolBarManager.isVisible(), "Coolbar should be visible");
 	}

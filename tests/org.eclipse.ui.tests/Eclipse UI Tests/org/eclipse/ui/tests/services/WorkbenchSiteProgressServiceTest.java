@@ -16,6 +16,7 @@ package org.eclipse.ui.tests.services;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -150,7 +151,7 @@ public class WorkbenchSiteProgressServiceTest {
 			logTime("after process:    ");
 
 			// we just want the jobWithoutCursor running
-			assertTrue(jobWithCursor.getState() != Job.RUNNING);
+			assertNotEquals(Job.RUNNING, jobWithCursor.getState());
 
 			forceUpdate();
 			logTime("after update:     ");

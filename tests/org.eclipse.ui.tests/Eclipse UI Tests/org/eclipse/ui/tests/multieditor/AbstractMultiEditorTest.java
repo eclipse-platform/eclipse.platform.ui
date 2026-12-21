@@ -15,6 +15,7 @@ package org.eclipse.ui.tests.multieditor;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -84,7 +85,7 @@ public class AbstractMultiEditorTest {
 				AbstractMultiEditorTest.TILED_EDITOR_ID);
 
 		// did we get a multieditor back?
-		assertTrue(editor instanceof ConcreteAbstractMultiEditor);
+		assertInstanceOf(ConcreteAbstractMultiEditor.class, editor);
 		ConcreteAbstractMultiEditor multiEditor = (ConcreteAbstractMultiEditor) editor;
 
 		IEditorPart[] innerEditors = multiEditor.getInnerEditors();

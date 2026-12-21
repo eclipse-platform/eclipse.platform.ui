@@ -15,9 +15,9 @@
 package org.eclipse.ui.tests.statushandlers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -78,7 +78,7 @@ public class SupportTrayTest {
 		dialogState.put(IStatusDialogConstants.ENABLE_DEFAULT_SUPPORT_AREA, Boolean.TRUE);
 		assertNotNull(st.providesSupport(sa));
 
-		assertTrue(st.getSupportProvider() instanceof StackTraceSupportArea);
+		assertInstanceOf(StackTraceSupportArea.class, st.getSupportProvider());
 	}
 
 	@Test

@@ -14,7 +14,7 @@
 package org.eclipse.ui.tests.systeminplaceeditor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -84,7 +84,7 @@ public class OpenSystemInPlaceEditorTest {
 		IEditorPart editor = IDE.openEditorOnFileStore(page, EFS.getStore(file.toURI()));
 
 		assertEquals(IEditorRegistry.SYSTEM_INPLACE_EDITOR_ID, editor.getEditorSite().getId());
-		assertFalse("org.eclipse.ui.internal.ErrorEditorPart".equals(editor.getClass().getName()), "is not error editor");
+		assertNotEquals("org.eclipse.ui.internal.ErrorEditorPart", editor.getClass().getName(), "is not error editor");
 
 		// Custom tear down
 		page.closeEditor(editor, false);

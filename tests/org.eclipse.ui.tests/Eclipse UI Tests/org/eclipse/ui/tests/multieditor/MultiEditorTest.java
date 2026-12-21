@@ -17,6 +17,8 @@ import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -172,7 +174,7 @@ public class MultiEditorTest {
 		IEditorPart editor = openAndValidateEditor(page, input);
 
 		// did we get a multieditor back?
-		assertTrue(editor instanceof MultiEditor);
+		assertInstanceOf(MultiEditor.class, editor);
 		MultiEditor multiEditor = (MultiEditor) editor;
 
 		chewUpEvents();
@@ -220,7 +222,7 @@ public class MultiEditorTest {
 		IEditorPart editor = openAndValidateEditor(page, input);
 
 		// did we get a multieditor back?
-		assertTrue(editor instanceof MultiEditor);
+		assertInstanceOf(MultiEditor.class, editor);
 		MultiEditor multiEditor = (MultiEditor) editor;
 
 		CTabFolder tabFolder = (CTabFolder) ((WorkbenchPartReference) page
@@ -242,7 +244,7 @@ public class MultiEditorTest {
 		prefs.putBoolean(CTabRendering.SHOW_DIRTY_INDICATOR_ON_TABS, false);
 
 		char firstChar = item.getText().charAt(0);
-		assertFalse(firstChar == '*');
+		assertNotEquals('*', firstChar);
 
 		try {
 			editorA.setDirty(true);
@@ -291,7 +293,7 @@ public class MultiEditorTest {
 		IEditorPart editor = openAndValidateEditor(page, input);
 
 		// did we get a multieditor back?
-		assertTrue(editor instanceof MultiEditor);
+		assertInstanceOf(MultiEditor.class, editor);
 		MultiEditor multiEditor = (MultiEditor) editor;
 
 		chewUpEvents();
@@ -345,7 +347,7 @@ public class MultiEditorTest {
 		IEditorPart editor = openAndValidateEditor(page, input);
 
 		// did we get a multieditor back?
-		assertTrue(editor instanceof MultiEditor);
+		assertInstanceOf(MultiEditor.class, editor);
 		MultiEditor multiEditor = (MultiEditor) editor;
 
 		chewUpEvents();
@@ -364,7 +366,7 @@ public class MultiEditorTest {
 		IContributedContentsView view = outline.getAdapter(IContributedContentsView.class);
 		IWorkbenchPart part = view.getContributingPart();
 		assertNotNull(part, "The Outline view has not been updated by the editor");
-		assertTrue(part instanceof IEditorPart, "The Outline view is not talking to an editor");
+		assertInstanceOf(IEditorPart.class, part, "The Outline view is not talking to an editor");
 
 		IEditorPart outlineEditor = (IEditorPart) part;
 

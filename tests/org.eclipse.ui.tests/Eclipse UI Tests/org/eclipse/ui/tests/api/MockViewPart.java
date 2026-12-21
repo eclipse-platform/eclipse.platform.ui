@@ -155,7 +155,8 @@ public class MockViewPart extends MockWorkbenchPart implements IViewPart {
 		// time the part is disposed. (Changing this behavior would be a
 		// breaking change for some
 		// clients).
-		Assertions.assertTrue(getViewSite().getActionBars().getToolBarManager().find(toolbarItem.getId()) == toolbarItem, "Contribution items should not be removed from the site until after the part is disposed");
+		Assertions.assertSame(toolbarItem, getViewSite().getActionBars().getToolBarManager().find(toolbarItem.getId()),
+				"Contribution items should not be removed from the site until after the part is disposed");
 		super.dispose();
 	}
 

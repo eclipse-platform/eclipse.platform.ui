@@ -17,7 +17,7 @@ import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.waitForJobs;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -232,7 +232,7 @@ public class IAggregateWorkingSetTest {
 			assertNotNull(aggregates);
 			assertEquals(4, aggregates.length);
 			for (IWorkingSet aggregate2 : aggregates) {
-				assertFalse("testCycle".equals(aggregate2.getName()));
+				assertNotEquals("testCycle", aggregate2.getName());
 			}
 		} finally {
 			if (aggregateReloaded != null) {

@@ -17,6 +17,7 @@ package org.eclipse.ui.tests.propertysheet;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -142,7 +143,7 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 	public void testDefaultPage() throws PartInitException {
 		PropertySheet propertySheet = (PropertySheet) activePage
 				.showView(IPageLayout.ID_PROP_SHEET);
-		assertTrue(propertySheet.getCurrentPage() instanceof PropertySheetPage);
+		assertInstanceOf(PropertySheetPage.class, propertySheet.getCurrentPage());
 	}
 
 	/**
@@ -153,7 +154,7 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 	public void testDefaultPageAdapter() throws PartInitException {
 		PropertySheet propertySheet = (PropertySheet) activePage
 				.showView(IPageLayout.ID_PROP_SHEET);
-		assertTrue(propertySheet.getCurrentPage() instanceof TestPropertySheetPage);
+		assertInstanceOf(TestPropertySheetPage.class, propertySheet.getCurrentPage());
 	}
 
 	/**
@@ -356,7 +357,7 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 		IViewPart bookmarks = activePage.showView(IPageLayout.ID_BOOKMARKS);
 
 		// verify that the 'Navigator' uses a regular property sheet page
-		assertTrue(propertySheet.getCurrentPage() instanceof PropertySheetPage,
+		assertInstanceOf(PropertySheetPage.class, propertySheet.getCurrentPage(),
 				"The 'Properties' view should render the content of the 'Bookmarks' in a regular property sheet page");
 
 		// show the 'Project Explorer'
@@ -453,7 +454,7 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 
 		if (standardPage) {
 			// verify that the contributing view uses standard property sheet page
-			assertTrue(propertySheet.getCurrentPage() instanceof PropertySheetPage,
+			assertInstanceOf(PropertySheetPage.class, propertySheet.getCurrentPage(),
 					"The 'Properties' view should be showing the content of the contributing view (" + contributingView.getTitle() + ") in a regular property page");
 		} else {
 			// verify that the contributing view uses non-standard property sheet page
@@ -590,7 +591,7 @@ public class MultiInstancePropertySheetTest extends AbstractPropertySheetTest {
 						"The 'Properties' view should be showing the content of the contributing view ("
 						+ contributingView.getTitle() + "), but shows nothing");
 			} else {
-				assertTrue(currentPage instanceof PropertySheetPage,
+				assertInstanceOf(PropertySheetPage.class, currentPage,
 						"The 'Properties' view should be showing the content of the contributing view ("
 								+ contributingView.getTitle() + ") in a regular property page");
 			}

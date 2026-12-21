@@ -17,8 +17,8 @@ package org.eclipse.ui.tests.services;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.eclipse.ui.IViewPart;
@@ -190,7 +190,7 @@ public class ContributedServiceTest {
 
 		assertNotNull(part);
 		progress = part.getSite().getService(IProgressService.class);
-		assertFalse(progress == getWorkbench().getProgressService());
+		assertNotSame(progress, getWorkbench().getProgressService());
 		assertEquals(part.getSite().getService(IWorkbenchSiteProgressService.class), progress);
 		assertEquals(part.getSite().getAdapter(IWorkbenchSiteProgressService.class), progress);
 	}

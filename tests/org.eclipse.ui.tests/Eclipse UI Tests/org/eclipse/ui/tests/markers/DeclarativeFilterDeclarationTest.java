@@ -12,7 +12,9 @@
  *     IBM Corporation - initial API and implementation
  *******************************************************************************/
 package org.eclipse.ui.tests.markers;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -35,11 +37,11 @@ public class DeclarativeFilterDeclarationTest extends DeclarativeFilterTest {
 	public void testAnyErrorFilter() {
 		String filterName = PROBLEM_TEST_ON_ANY_ERROR;
 		ProblemFilter filter = getFilter(filterName);
-		assertTrue(filter != null, filterName + " not found ");
-		assertTrue(!filter.isEnabled(), filterName + " is enabled ");
+		assertNotNull(filter, filterName + " not found ");
+		assertFalse(filter.isEnabled(), filterName + " is enabled ");
 		assertTrue(filter.getSelectBySeverity(), filterName + "not selecting by severity");
-		assertTrue(filter.getSeverity() == ProblemFilter.SEVERITY_ERROR, filterName + "should be on error");
-		assertTrue(filter.getOnResource() == MarkerFilter.ON_ANY, filterName + "should be on any");
+		assertEquals(ProblemFilter.SEVERITY_ERROR, filter.getSeverity(), filterName + "should be on error");
+		assertEquals(MarkerFilter.ON_ANY, filter.getOnResource(), filterName + "should be on any");
 	}
 
 	/**
@@ -49,11 +51,11 @@ public class DeclarativeFilterDeclarationTest extends DeclarativeFilterTest {
 	public void testSelectedWarning() {
 		String filterName = PROBLEM_TEST_ON_SELECTED_WARNING;
 		ProblemFilter filter = getFilter(filterName);
-		assertTrue(filter != null, filterName + " not found ");
-		assertTrue(!filter.isEnabled(), filterName + " is enabled ");
+		assertNotNull(filter, filterName + " not found ");
+		assertFalse(filter.isEnabled(), filterName + " is enabled ");
 		assertTrue(filter.getSelectBySeverity(), filterName + "not selecting by severity");
-		assertTrue(filter.getSeverity() == ProblemFilter.SEVERITY_WARNING, filterName + "should be on warning");
-		assertTrue(filter.getOnResource() == MarkerFilter.ON_SELECTED_ONLY, filterName + "should be on selected only");
+		assertEquals(ProblemFilter.SEVERITY_WARNING, filter.getSeverity(), filterName + "should be on warning");
+		assertEquals(MarkerFilter.ON_SELECTED_ONLY, filter.getOnResource(), filterName + "should be on selected only");
 	}
 
 	/**
@@ -63,11 +65,11 @@ public class DeclarativeFilterDeclarationTest extends DeclarativeFilterTest {
 	public void testInfoAndChildren() {
 		String filterName = PROBLEM_TEST_INFO_AND_CHILDREN;
 		ProblemFilter filter = getFilter(filterName);
-		assertTrue(filter != null, filterName + " not found ");
-		assertTrue(!filter.isEnabled(), filterName + " is enabled ");
+		assertNotNull(filter, filterName + " not found ");
+		assertFalse(filter.isEnabled(), filterName + " is enabled ");
 		assertTrue(filter.getSelectBySeverity(), filterName + "not selecting by severity");
-		assertTrue(filter.getSeverity() == ProblemFilter.SEVERITY_INFO, filterName + "should be on info");
-		assertTrue(filter.getOnResource() == MarkerFilter.ON_SELECTED_AND_CHILDREN,
+		assertEquals(ProblemFilter.SEVERITY_INFO, filter.getSeverity(), filterName + "should be on info");
+		assertEquals(MarkerFilter.ON_SELECTED_AND_CHILDREN, filter.getOnResource(),
 				filterName + "should be on selected and children");
 	}
 
@@ -78,10 +80,10 @@ public class DeclarativeFilterDeclarationTest extends DeclarativeFilterTest {
 	public void testSameContainer() {
 		String filterName = PROBLEM_TEST_SAME_CONTAINER_NO_SEVERITY;
 		ProblemFilter filter = getFilter(filterName);
-		assertTrue(filter != null, filterName + " not found ");
-		assertTrue(!filter.isEnabled(), filterName + " is enabled ");
+		assertNotNull(filter, filterName + " not found ");
+		assertFalse(filter.isEnabled(), filterName + " is enabled ");
 		assertFalse(filter.getSelectBySeverity(), filterName + "selecting by severity");
-		assertTrue(filter.getOnResource() == MarkerFilter.ON_ANY_IN_SAME_CONTAINER,
+		assertEquals(MarkerFilter.ON_ANY_IN_SAME_CONTAINER, filter.getOnResource(),
 				filterName + "should be on on any in same container");
 	}
 
@@ -92,9 +94,9 @@ public class DeclarativeFilterDeclarationTest extends DeclarativeFilterTest {
 	public void testDescription() {
 		String filterName = PROBLEM_TEST_ON_METHOD;
 		ProblemFilter filter = getFilter(filterName);
-		assertTrue(filter != null, filterName + " not found ");
-		assertTrue(!filter.isEnabled(), filterName + " is enabled ");
-		assertTrue(!filter.getDescription().isEmpty(), filterName + "does not have description");
+		assertNotNull(filter, filterName + " not found ");
+		assertFalse(filter.isEnabled(), filterName + " is enabled ");
+		assertFalse(filter.getDescription().isEmpty(), filterName + "does not have description");
 		assertTrue(filter.getContains(), filterName + "not checking contains");
 	}
 
@@ -105,9 +107,9 @@ public class DeclarativeFilterDeclarationTest extends DeclarativeFilterTest {
 	public void testNotOnDescription() {
 		String filterName = PROBLEM_TEST_NOT_ON_METHOD;
 		ProblemFilter filter = getFilter(filterName);
-		assertTrue(filter != null, filterName + " not found ");
-		assertTrue(!filter.isEnabled(), filterName + " is enabled ");
-		assertTrue(!filter.getDescription().isEmpty(), filterName + "does not have description");
+		assertNotNull(filter, filterName + " not found ");
+		assertFalse(filter.isEnabled(), filterName + " is enabled ");
+		assertFalse(filter.getDescription().isEmpty(), filterName + "does not have description");
 		assertFalse(filter.getContains(), filterName + "checking contains");
 	}
 
@@ -118,11 +120,11 @@ public class DeclarativeFilterDeclarationTest extends DeclarativeFilterTest {
 	public void testProblemTypes() {
 		String filterName = PROBLEM_TEST_ON_PROBLEM;
 		ProblemFilter filter = getFilter(filterName);
-		assertTrue(filter != null, filterName + " not found ");
-		assertTrue(!filter.isEnabled(), filterName + " is enabled ");
+		assertNotNull(filter, filterName + " not found ");
+		assertFalse(filter.isEnabled(), filterName + " is enabled ");
 		List<MarkerType> types = filter.getSelectedTypes();
-		assertTrue(types.size() == 1, filterName + "should only have one type has " + types.size());
-		assertTrue(types.get(0).getId().equals("org.eclipse.ui.tests.categoryTestMarker"),
+		assertEquals(1, types.size(), filterName + "should only have one type has " + types.size());
+		assertEquals("org.eclipse.ui.tests.categoryTestMarker", types.get(0).getId(),
 				filterName + "should be enabled for category test");
 	}
 

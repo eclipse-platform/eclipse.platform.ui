@@ -15,7 +15,7 @@
 package org.eclipse.ui.tests.keys;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
@@ -86,7 +86,7 @@ public class Bug43321Test {
 		// Get the menu item we've just selected.
 		IAction action = editor.getEditorSite().getActionBars()
 				.getGlobalActionHandler(ActionFactory.COPY.getId());
-		assertTrue(!action.isChecked(), "Non-checkbox menu item is checked."); //$NON-NLS-1$
+		assertFalse(action.isChecked(), "Non-checkbox menu item is checked."); //$NON-NLS-1$
 
 		FileUtil.deleteProject(testProject);
 	}

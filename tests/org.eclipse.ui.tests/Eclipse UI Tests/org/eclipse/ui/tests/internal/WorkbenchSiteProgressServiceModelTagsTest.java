@@ -17,6 +17,7 @@ package org.eclipse.ui.tests.internal;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -67,7 +68,7 @@ public class WorkbenchSiteProgressServiceModelTagsTest {
 		page = window.getActivePage();
 		view = (EmptyView) page.showView(EmptyView.ID);
 
-		assertTrue(page.getActivePart().getSite() instanceof PartSite);
+		assertInstanceOf(PartSite.class, page.getActivePart().getSite());
 		site = (PartSite) page.getActivePart().getSite();
 
 		progressService = new WorkbenchSiteProgressServiceTestable(site);
@@ -130,7 +131,7 @@ public class WorkbenchSiteProgressServiceModelTagsTest {
 
 	private void assertModelTagChangedEvent(Event event) {
 		assertNotNull(event);
-		assertTrue(event.getProperty(UIEvents.EventTags.ELEMENT) instanceof MPart);
+		assertInstanceOf(MPart.class, event.getProperty(UIEvents.EventTags.ELEMENT));
 		assertEquals(UIEvents.ApplicationElement.TAGS, event.getProperty(UIEvents.EventTags.ATTNAME));
 	}
 

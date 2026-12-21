@@ -16,6 +16,7 @@ package org.eclipse.ui.tests.propertysheet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.jface.viewers.ISelection;
@@ -69,7 +70,7 @@ public class PropertyShowInContextTest extends AbstractPropertySheetTest {
 				StructuredSelection.EMPTY);
 		assertEquals(psc1.hashCode(), psc2.hashCode());
 		psc2.setSelection(new StructuredSelection(new Object()));
-		assertFalse(psc1.hashCode() == psc2.hashCode());
+		assertNotEquals(psc2.hashCode(), psc1.hashCode());
 	}
 
 	/**
@@ -86,7 +87,7 @@ public class PropertyShowInContextTest extends AbstractPropertySheetTest {
 		assertEquals(psc1.hashCode(), psc2.hashCode());
 
 		psc2.setPart(null);
-		assertFalse(psc1.hashCode() == psc2.hashCode());
+		assertNotEquals(psc2.hashCode(), psc1.hashCode());
 	}
 
 	/**
@@ -113,7 +114,7 @@ public class PropertyShowInContextTest extends AbstractPropertySheetTest {
 				new ShowInContext(new Object(), null));
 		ShowInContext psc2 = new PropertyShowInContext(showView,
 				new ShowInContext(null, null));
-		assertFalse(psc1.hashCode() == psc2.hashCode());
+		assertNotEquals(psc2.hashCode(), psc1.hashCode());
 	}
 
 	/**
@@ -127,7 +128,7 @@ public class PropertyShowInContextTest extends AbstractPropertySheetTest {
 				new ShowInContext(null, null));
 		ShowInContext psc2 = new PropertyShowInContext(showView,
 				new ShowInContext(null, StructuredSelection.EMPTY));
-		assertFalse(psc1.hashCode() == psc2.hashCode());
+		assertNotEquals(psc2.hashCode(), psc1.hashCode());
 	}
 
 	/**

@@ -24,9 +24,12 @@ import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.waitForJobs;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -833,16 +836,16 @@ public class IWorkbenchPageTest {
 		// open a regular text editor
 		IEditorPart regularEditor = fActivePage.openEditor(new FileEditorInput(file), EditorsUI.DEFAULT_TEXT_EDITOR_ID);
 		assertNotNull(regularEditor);
-		assertTrue(regularEditor instanceof TextEditor);
+		assertInstanceOf(TextEditor.class, regularEditor);
 
 		// open the registered editor for the marker resource
 		IEditorPart markerEditor = IDE.openEditor(fActivePage, marker);
 		assertNotNull(markerEditor);
-		assertTrue(markerEditor instanceof MockEditorPart);
+		assertInstanceOf(MockEditorPart.class, markerEditor);
 
 		// these shouldn't be the same, if they are it's a bug
-		assertFalse(markerEditor == regularEditor);
-		assertFalse(markerEditor.equals(regularEditor));
+		assertNotSame(regularEditor, markerEditor);
+		assertNotEquals(markerEditor, regularEditor);
 		assertEquals(2, fActivePage.getEditorReferences().length);
 	}
 
@@ -967,8 +970,8 @@ public class IWorkbenchPageTest {
 		processEvents();
 		// make sure that we didn't inadvertently bring back the test view by mistake
 		for (IViewPart element : viewStack) {
-			assertFalse(//$NON-NLS-1$
-					element.getSite().getId().equals(IPageLayout.ID_PROP_SHEET), "The properties view should not be on the same stack as the project explorer");
+			assertNotEquals(IPageLayout.ID_PROP_SHEET, element.getSite().getId(),
+					"The properties view should not be on the same stack as the project explorer");
 		}
 
 		// bring the test view back from its minimized state
@@ -1043,14 +1046,14 @@ public class IWorkbenchPageTest {
 		assertNotNull(view2);
 		assertTrue(view2.getCallHistory().verifyOrder(
 				new String[] { "init", "createPartControl", "setFocus" }));
-		assertTrue(!view.equals(view2));
+		assertNotEquals(view, view2);
 		MockViewPart view3 = (MockViewPart) fActivePage.showView(
 				MockViewPart.IDMULT, "3", IWorkbenchPage.VIEW_ACTIVATE);
 		assertNotNull(view3);
 		assertTrue(view3.getCallHistory().verifyOrder(
 				new String[] { "init", "createPartControl", "setFocus" }));
-		assertTrue(!view.equals(view3));
-		assertTrue(!view2.equals(view3));
+		assertNotEquals(view, view3);
+		assertNotEquals(view2, view3);
 
 		/*
 		 * javadoc: If there is a view identified by the given view id and
@@ -1982,35 +1985,35 @@ public class IWorkbenchPageTest {
 		IViewPart part4 = fActivePage.showView(MockViewPart.ID4);
 
 		IViewPart[] stack = fActivePage.getViewStack(part1);
-		assertTrue(stack.length == 4);
-		assertTrue(stack[0] == part4);
-		assertTrue(stack[1] == part3);
-		assertTrue(stack[2] == part2);
-		assertTrue(stack[3] == part1);
+		assertEquals(4, stack.length);
+		assertSame(part4, stack[0]);
+		assertSame(part3, stack[1]);
+		assertSame(part2, stack[2]);
+		assertSame(part1, stack[3]);
 
 		fActivePage.activate(part2);
 		stack = fActivePage.getViewStack(part1);
-		assertTrue(stack.length == 4);
-		assertTrue(stack[0] == part2);
-		assertTrue(stack[1] == part4);
-		assertTrue(stack[2] == part3);
-		assertTrue(stack[3] == part1);
+		assertEquals(4, stack.length);
+		assertSame(part2, stack[0]);
+		assertSame(part4, stack[1]);
+		assertSame(part3, stack[2]);
+		assertSame(part1, stack[3]);
 
 		fActivePage.activate(part1);
 		stack = fActivePage.getViewStack(part1);
-		assertTrue(stack.length == 4);
-		assertTrue(stack[0] == part1);
-		assertTrue(stack[1] == part2);
-		assertTrue(stack[2] == part4);
-		assertTrue(stack[3] == part3);
+		assertEquals(4, stack.length);
+		assertSame(part1, stack[0]);
+		assertSame(part2, stack[1]);
+		assertSame(part4, stack[2]);
+		assertSame(part3, stack[3]);
 
 		fActivePage.activate(part3);
 		stack = fActivePage.getViewStack(part1);
-		assertTrue(stack.length == 4);
-		assertTrue(stack[0] == part3);
-		assertTrue(stack[1] == part1);
-		assertTrue(stack[2] == part2);
-		assertTrue(stack[3] == part4);
+		assertEquals(4, stack.length);
+		assertSame(part3, stack[0]);
+		assertSame(part1, stack[1]);
+		assertSame(part2, stack[2]);
+		assertSame(part4, stack[3]);
 	}
 
 	/**
@@ -2667,7 +2670,7 @@ public class IWorkbenchPageTest {
 		assertFalse(part1.getCallHistory().contains("showEditorInput"));
 
 		MockEditorPart part2 = (MockEditorPart) IDE.openEditor(page, file);
-		assertTrue(part1 == part2);
+		assertSame(part2, part1);
 		assertTrue(part2.getCallHistory().contains("showEditorInput"));
 	}
 
@@ -2697,39 +2700,39 @@ public class IWorkbenchPageTest {
 		// same input, same id, matching input (should match part1)
 		MockEditorPart part2 = (MockEditorPart) page.openEditor(input1, id1,
 				true, IWorkbenchPage.MATCH_INPUT);
-		assertTrue(part1 == part2);
+		assertSame(part2, part1);
 
 		// same input, different id, matching input (should match part1)
 		MockEditorPart part3 = (MockEditorPart) page.openEditor(input1, id2,
 				true, IWorkbenchPage.MATCH_INPUT);
-		assertTrue(part1 == part3);
+		assertSame(part3, part1);
 
 		// same input, different id, matching input and id (no match)
 		MockEditorPart part4 = (MockEditorPart) page.openEditor(input1, id2,
 				true, IWorkbenchPage.MATCH_INPUT | IWorkbenchPage.MATCH_ID);
 		assertNotNull(part4);
-		assertTrue(part4 != part1);
+		assertNotSame(part1, part4);
 
 		// same input, same id, matching nothing (no match)
 		MockEditorPart part5 = (MockEditorPart) page.openEditor(input1, id1,
 				true, IWorkbenchPage.MATCH_NONE);
 		assertNotNull(part5);
-		assertTrue(part5 != part1);
-		assertTrue(part5 != part4);
+		assertNotSame(part1, part5);
+		assertNotSame(part4, part5);
 
 		// different input, same id, matching id (should match part5 instead of
 		// part1, because it was active)
 		MockEditorPart part6 = (MockEditorPart) page.openEditor(input2, id1,
 				true, IWorkbenchPage.MATCH_ID);
-		assertTrue(part6 == part5);
+		assertSame(part5, part6);
 
 		// different input, different id, matching input and id (no match)
 		MockEditorPart part7 = (MockEditorPart) page.openEditor(input2, id2,
 				true, IWorkbenchPage.MATCH_INPUT | IWorkbenchPage.MATCH_ID);
 		assertNotNull(part7);
-		assertTrue(part7 != part1);
-		assertTrue(part7 != part4);
-		assertTrue(part7 != part5);
+		assertNotSame(part1, part7);
+		assertNotSame(part4, part7);
+		assertNotSame(part5, part7);
 
 		// At this point, there are 4 editors open:
 		// part1 (input1, id1), part4 (input1, id2), part5 (input1, id1), and
@@ -2794,7 +2797,7 @@ public class IWorkbenchPageTest {
 		proj = FileUtil.createProject("testOpenAndHideEditor");
 		IFile file1 = FileUtil.createFile("a.mock1", proj);
 		IEditorPart editor = IDE.openEditor(fActivePage, file1);
-		assertTrue(editor instanceof MockEditorPart);
+		assertInstanceOf(MockEditorPart.class, editor);
 		IEditorReference editorRef = (IEditorReference) fActivePage
 				.getReference(editor);
 		fActivePage.hideEditor(editorRef);
@@ -2818,11 +2821,11 @@ public class IWorkbenchPageTest {
 		IFile file1 = FileUtil.createFile("a.mock1", proj);
 		IFile file2 = FileUtil.createFile("a.mock2", proj);
 		IEditorPart editor = IDE.openEditor(fActivePage, file1);
-		assertTrue(editor instanceof MockEditorPart);
+		assertInstanceOf(MockEditorPart.class, editor);
 		IEditorReference editorRef = (IEditorReference) fActivePage
 				.getReference(editor);
 		IEditorPart editor2 = IDE.openEditor(fActivePage, file2);
-		assertTrue(editor2 instanceof MockEditorPart);
+		assertInstanceOf(MockEditorPart.class, editor2);
 		IEditorReference editorRef2 = (IEditorReference) fActivePage.getReference(editor2);
 
 		fActivePage.hideEditor(editorRef);
@@ -2864,11 +2867,11 @@ public class IWorkbenchPageTest {
 		IFile file1 = FileUtil.createFile("a.mock1", proj);
 		IFile file2 = FileUtil.createFile("a.mock2", proj);
 		IEditorPart editor = IDE.openEditor(fActivePage, file1);
-		assertTrue(editor instanceof MockEditorPart);
+		assertInstanceOf(MockEditorPart.class, editor);
 		IEditorReference editorRef = (IEditorReference) fActivePage
 				.getReference(editor);
 		IEditorPart editor2 = IDE.openEditor(fActivePage, file2);
-		assertTrue(editor2 instanceof MockEditorPart);
+		assertInstanceOf(MockEditorPart.class, editor2);
 		IEditorReference editorRef2 = (IEditorReference) fActivePage.getReference(editor2);
 
 		fActivePage.hideEditor(editorRef2);
@@ -2897,11 +2900,11 @@ public class IWorkbenchPageTest {
 		IFile file1 = FileUtil.createFile("a.mock1", proj);
 		IFile file2 = FileUtil.createFile("a.mock2", proj);
 		IEditorPart editor = IDE.openEditor(fActivePage, file1);
-		assertTrue(editor instanceof MockEditorPart);
+		assertInstanceOf(MockEditorPart.class, editor);
 		IEditorReference editorRef = (IEditorReference) fActivePage
 				.getReference(editor);
 		IEditorPart editor2 = IDE.openEditor(fActivePage, file2);
-		assertTrue(editor2 instanceof MockEditorPart);
+		assertInstanceOf(MockEditorPart.class, editor2);
 		IEditorReference editorRef2 = (IEditorReference) fActivePage.getReference(editor2);
 
 		fActivePage.hideEditor(editorRef2);
@@ -2940,7 +2943,7 @@ public class IWorkbenchPageTest {
 		fActivePage.activate(editor);
 		processEvents();
 		IPage page = outline.getCurrentPage();
-		assertFalse(page2==page);
+		assertNotSame(page, page2);
 
 		assertEquals(0, logCount, getMessage());
 
@@ -2978,7 +2981,7 @@ public class IWorkbenchPageTest {
 
 		processEvents();
 		IPage page = outline.getCurrentPage();
-		assertFalse(defaultPage==page);
+		assertNotSame(page, defaultPage);
 
 		assertEquals(0, logCount, getMessage());
 		assertEquals(0, partHiddenCount);
@@ -3075,7 +3078,7 @@ public class IWorkbenchPageTest {
 
 		processEvents();
 		IPage page = outline.getCurrentPage();
-		assertFalse(defaultPage==page);
+		assertNotSame(page, defaultPage);
 
 		partActiveCount = 0;
 		partActiveRef = null;
@@ -3088,7 +3091,7 @@ public class IWorkbenchPageTest {
 		assertEquals(1, partHiddenCount);
 		assertEquals(editorRef, partHiddenRef);
 		assertEquals(1, partActiveCount);
-		assertFalse(partActiveRef == editorRef);
+		assertNotSame(editorRef, partActiveRef);
 
 		fActivePage.showEditor(editorRef);
 
@@ -3281,8 +3284,8 @@ public class IWorkbenchPageTest {
 		assertNotNull(refs3);
 		assertEquals(2, refs3.length);
 
-		assertFalse(refs2[0].equals(refs[0]));
-		assertFalse(refs2[1].equals(refs[2]));
+		assertNotEquals(refs2[0], refs[0]);
+		assertNotEquals(refs2[1], refs[2]);
 	}
 
 	/**
@@ -3334,7 +3337,7 @@ public class IWorkbenchPageTest {
 		IWorkbenchPage page = window.getActivePage();
 
 		IEditorPart editor = IDE.openEditor(page, file1);
-		assertTrue(editor instanceof MockEditorPart);
+		assertInstanceOf(MockEditorPart.class, editor);
 		IEditorReference editorRef = (IEditorReference) page
 				.getReference(editor);
 		page.hideEditor(editorRef);

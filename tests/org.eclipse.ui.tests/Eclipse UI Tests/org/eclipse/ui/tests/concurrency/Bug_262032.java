@@ -14,7 +14,7 @@
 package org.eclipse.ui.tests.concurrency;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
@@ -79,7 +79,7 @@ public class Bug_262032 {
 				tb1.waitForStatus(TestBarrier2.STATUS_RUNNING);
 				lock.acquire();
 				//test that we haven't both acquired the lock...
-				assertTrue(!concurrentAccess);
+				assertFalse(concurrentAccess);
 				lock.release();
 
 				tb1.setStatus(TestBarrier2.STATUS_WAIT_FOR_DONE);

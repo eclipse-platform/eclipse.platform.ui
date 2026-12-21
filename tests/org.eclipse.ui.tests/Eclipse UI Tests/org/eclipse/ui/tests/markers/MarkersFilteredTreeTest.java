@@ -15,6 +15,7 @@
 package org.eclipse.ui.tests.markers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -363,7 +364,7 @@ public class MarkersFilteredTreeTest {
 		IViewPart view = openViewInDefaultState(viewId);
 		FilteredTree filteredTree = getFilteredTree(view);
 
-		assertTrue(filteredTree.getViewer() instanceof MarkersTreeViewer,
+		assertInstanceOf(MarkersTreeViewer.class, filteredTree.getViewer(),
 				viewId + " filtered tree is expected to host the markers viewer");
 
 		Text filterControl = getFilterControl(view);
@@ -592,7 +593,7 @@ public class MarkersFilteredTreeTest {
 		while (parent != null && !(parent instanceof FilteredTree)) {
 			parent = parent.getParent();
 		}
-		assertTrue(parent instanceof FilteredTree, "the markers viewer is expected to be hosted in a filtered tree");
+		assertInstanceOf(FilteredTree.class, parent, "the markers viewer is expected to be hosted in a filtered tree");
 		return (FilteredTree) parent;
 	}
 

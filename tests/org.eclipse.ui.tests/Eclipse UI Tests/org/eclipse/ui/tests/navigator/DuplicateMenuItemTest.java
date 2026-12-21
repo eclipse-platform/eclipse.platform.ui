@@ -51,8 +51,7 @@ public class DuplicateMenuItemTest extends AbstractNavigatorTest {
 		for (MenuItem item : items) {
 			String label = item.getText();
 			System.out.println(label);
-			Assertions.assertTrue(!labels.contains(label), "Duplicate menu entry in: " + menuName + " "
-					+ label);
+			Assertions.assertFalse(labels.contains(label), "Duplicate menu entry in: " + menuName + " " + label);
 			if (item.getMenu() != null) {
 				checkMenu(item.getMenu(), label);
 			}

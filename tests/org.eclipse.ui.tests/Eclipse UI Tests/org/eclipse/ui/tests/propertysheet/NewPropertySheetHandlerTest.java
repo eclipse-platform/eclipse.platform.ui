@@ -208,7 +208,7 @@ public class NewPropertySheetHandlerTest extends AbstractPropertySheetTest {
 			throws PartInitException, ExecutionException {
 		PropertySheet propertySheet = (PropertySheet) activePage
 				.showView(IPageLayout.ID_PROP_SHEET);
-		assertTrue(countPropertySheetViews() == 1);
+		assertEquals(1, countPropertySheetViews());
 
 		PropertySheet foundSheet = testNewPropertySheetHandler
 				.findPropertySheet(getExecutionEvent(),
@@ -216,7 +216,7 @@ public class NewPropertySheetHandlerTest extends AbstractPropertySheetTest {
 								StructuredSelection.EMPTY));
 		assertNotNull(foundSheet);
 		assertNotSame(propertySheet, foundSheet);
-		assertTrue(countPropertySheetViews() == 2);
+		assertEquals(2, countPropertySheetViews());
 	}
 
 	/**
@@ -229,7 +229,7 @@ public class NewPropertySheetHandlerTest extends AbstractPropertySheetTest {
 			throws PartInitException, ExecutionException {
 		IViewPart showView = activePage.showView(IPageLayout.ID_PROP_SHEET);
 		IViewPart spv = activePage.showView(SelectionProviderView.ID);
-		assertTrue(countPropertySheetViews() == 1);
+		assertEquals(1, countPropertySheetViews());
 
 		PropertySheet foundSheet = testNewPropertySheetHandler
 				.findPropertySheet(getExecutionEvent(),
@@ -237,7 +237,7 @@ public class NewPropertySheetHandlerTest extends AbstractPropertySheetTest {
 								StructuredSelection.EMPTY));
 		assertNotNull(foundSheet);
 		assertEquals(showView, foundSheet);
-		assertTrue(countPropertySheetViews() == 1);
+		assertEquals(1, countPropertySheetViews());
 	}
 
 	/**
@@ -252,7 +252,7 @@ public class NewPropertySheetHandlerTest extends AbstractPropertySheetTest {
 				.showView(IPageLayout.ID_PROP_SHEET);
 		sheet.setPinned(true);
 		IViewPart spv = activePage.showView(SelectionProviderView.ID);
-		assertTrue(countPropertySheetViews() == 1);
+		assertEquals(1, countPropertySheetViews());
 
 		PropertySheet foundSheet = testNewPropertySheetHandler
 				.findPropertySheet(getExecutionEvent(),
@@ -260,7 +260,7 @@ public class NewPropertySheetHandlerTest extends AbstractPropertySheetTest {
 								StructuredSelection.EMPTY));
 		assertNotNull(foundSheet);
 		assertNotSame(sheet, foundSheet);
-		assertTrue(countPropertySheetViews() == 2);
+		assertEquals(2, countPropertySheetViews());
 	}
 
 	/**
@@ -280,12 +280,12 @@ public class NewPropertySheetHandlerTest extends AbstractPropertySheetTest {
 				StructuredSelection.EMPTY);
 		assertTrue(sheet.show(context));
 		sheet.setPinned(true);
-		assertTrue(countPropertySheetViews() == 1);
+		assertEquals(1, countPropertySheetViews());
 
 		PropertySheet foundSheet = testNewPropertySheetHandler
 				.findPropertySheet(getExecutionEvent(), context);
 		assertNotNull(foundSheet);
 		assertEquals(sheet, foundSheet);
-		assertTrue(countPropertySheetViews() == 1);
+		assertEquals(1, countPropertySheetViews());
 	}
 }

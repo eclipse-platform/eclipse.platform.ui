@@ -14,6 +14,7 @@
 package org.eclipse.ui.tests.multipageeditor;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,7 +39,7 @@ public class MultiPageEditorPartTest {
 		IEditorPart editor = openTestWindow().getActivePage().openEditor(new NullEditorInput(),
 				"org.eclipse.ui.tests.multipageeditor.TestMultiPageEditorThrowingPartInitException"); //$NON-NLS-1$
 
-		assertTrue(editor instanceof ErrorEditorPart);
+		assertInstanceOf(ErrorEditorPart.class, editor);
 		assertTrue(TestMultiPageEditorThrowingPartInitException.disposeCalled,
 				"The editor should have been disposed by CompatibilityPart");
 		assertNull(TestMultiPageEditorThrowingPartInitException.exceptionWhileDisposing,

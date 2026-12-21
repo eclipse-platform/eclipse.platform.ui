@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dialogs;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import org.eclipse.core.resources.IProject;
@@ -202,7 +202,7 @@ public class DeprecatedUIWizardsAuto {
 			public void addPages() {
 				super.addPages();
 				IWizardPage page = getPage("newFilePage1");
-				assertTrue(page instanceof WizardNewFileCreationPage, "Expected newFilePage1");
+				assertInstanceOf(WizardNewFileCreationPage.class, page, "Expected newFilePage1");
 				WizardNewFileCreationPage fileCreationPage = (WizardNewFileCreationPage) page;
 
 				try {

@@ -13,6 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dynamicplugins;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -106,7 +108,7 @@ public final class BindingsExtensionDynamicTest extends DynamicTestCase {
 				}
 			}
 		}
-		assertTrue(!found);
+		assertFalse(found);
 		Scheme scheme1 = bindingService.getScheme("monkey");
 		assertThrows(NotDefinedException.class, () -> scheme1.getName());
 
@@ -135,7 +137,7 @@ public final class BindingsExtensionDynamicTest extends DynamicTestCase {
 		}
 		assertTrue(found);
 		Scheme scheme2 = bindingService.getScheme("monkey");
-		assertTrue("Monkey".equals(scheme2.getName()));
+		assertEquals("Monkey", scheme2.getName());
 
 		removeBundle();
 
@@ -160,7 +162,7 @@ public final class BindingsExtensionDynamicTest extends DynamicTestCase {
 				}
 			}
 		}
-		assertTrue(!found);
+		assertFalse(found);
 		Scheme scheme3 = bindingService.getScheme("monkey");
 		assertThrows(NotDefinedException.class, () -> scheme3.getName());
 	}

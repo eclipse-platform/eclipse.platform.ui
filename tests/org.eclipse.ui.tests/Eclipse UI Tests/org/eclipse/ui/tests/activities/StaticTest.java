@@ -13,6 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.activities;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -92,7 +94,7 @@ public class StaticTest {
 				.getIdentifier("org.eclipse.pattern1");
 		Set<?> activityIds = activityIdentifier.getActivityIds();
 		assertTrue(activityIds.containsAll(patternActivityIds));
-		assertTrue(activityIdentifier.getId().equals("org.eclipse.pattern1"));
+		assertEquals("org.eclipse.pattern1", activityIdentifier.getId());
 	}
 
 	/**
@@ -114,24 +116,22 @@ public class StaticTest {
 		// Check activity pattern bindings
 		Set<?> activityPatternBindings = first_activity
 				.getActivityPatternBindings();
-		assertTrue(!activityPatternBindings.isEmpty());
+		assertFalse(activityPatternBindings.isEmpty());
 		IActivityPatternBinding activityPatternBinding = (IActivityPatternBinding) activityPatternBindings
 				.toArray()[0];
-		assertTrue(activityPatternBinding.getActivityId().equals(
-				first_activity.getId()));
-		assertTrue(activityPatternBinding.getPattern().pattern().equals(
-				"org.eclipse.pattern1"));
+		assertEquals(first_activity.getId(), activityPatternBinding.getActivityId());
+		assertEquals("org.eclipse.pattern1", activityPatternBinding.getPattern().pattern());
 		// Check description
 		try {
-			assertTrue(first_activity.getDescription().equals("description"));
+			assertEquals("description", first_activity.getDescription());
 		} catch (NotDefinedException e) {
 			e.printStackTrace();
 		}
 		// Check activity id
-		assertTrue(first_activity.getId().equals("org.eclipse.activity1"));
+		assertEquals("org.eclipse.activity1", first_activity.getId());
 		// Check activity name
 		try {
-			assertTrue(first_activity.getName().equals("Activity 1"));
+			assertEquals("Activity 1", first_activity.getName());
 		} catch (NotDefinedException e) {
 			e.printStackTrace();
 		}
@@ -155,15 +155,15 @@ public class StaticTest {
 		}
 		try {
 			// Check category description
-			assertTrue(first_category.getDescription().equals("description"));
+			assertEquals("description", first_category.getDescription());
 		} catch (NotDefinedException e) {
 			e.printStackTrace();
 		}
 		// Check category id
-		assertTrue(first_category.getId().equals("org.eclipse.category1"));
+		assertEquals("org.eclipse.category1", first_category.getId());
 		try {
 			// Check category name
-			assertTrue(first_category.getName().equals("Category 1"));
+			assertEquals("Category 1", first_category.getName());
 		} catch (NotDefinedException e) {
 			e.printStackTrace();
 		}

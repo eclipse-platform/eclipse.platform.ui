@@ -15,7 +15,7 @@ package org.eclipse.ui.tests.dynamicplugins;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -107,7 +107,7 @@ public class EditorTests extends DynamicTestCase {
 
 		IEditorDescriptor descriptor = registry.getDefaultEditor(file.getName(), contentType);
 		// should not get our editor since it is not the default
-		assertFalse(desc.equals(descriptor));
+		assertNotEquals(desc, descriptor);
 
 		removeBundle();
 		assertNull(registry.findEditor(EDITOR_ID));

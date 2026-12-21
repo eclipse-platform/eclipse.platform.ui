@@ -18,6 +18,7 @@ package org.eclipse.ui.tests.api;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -573,7 +574,7 @@ public class IEditorRegistryTest {
 
 			assertEquals(replacementDescriptor, newDescriptor,
 					"Parameter replaceDescriptor should be the same as parameter new Descriptor");
-			assertFalse(replacementDescriptor.equals(editor),
+			assertNotEquals(replacementDescriptor, editor,
 					"Parameter replaceDescriptor should not be equals to a.mock1 Descriptor");
 		} finally {
 			src = fReg.getFileEditorMappings();

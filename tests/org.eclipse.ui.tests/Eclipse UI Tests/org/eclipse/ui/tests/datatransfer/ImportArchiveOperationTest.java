@@ -15,6 +15,7 @@ package org.eclipse.ui.tests.datatransfer;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
@@ -122,7 +123,7 @@ public class ImportArchiveOperationTest implements IOverwriteQuery {
 			ImportOperation operation = new ImportOperation(IPath.fromOSString(zipFileURL.getPath()),
 					structureProvider.getRoot(), structureProvider, this, entries);
 
-			assertTrue(operation.getStatus().getCode() == IStatus.OK);
+			assertEquals(IStatus.OK, operation.getStatus().getCode());
 		}
 	}
 
@@ -141,7 +142,7 @@ public class ImportArchiveOperationTest implements IOverwriteQuery {
 			ImportOperation operation = new ImportOperation(IPath.fromOSString(tarFileURL.getPath()),
 					structureProvider.getRoot(), structureProvider, this, entries);
 
-			assertTrue(operation.getStatus().getCode() == IStatus.OK);
+			assertEquals(IStatus.OK, operation.getStatus().getCode());
 		}
 	}
 
@@ -291,13 +292,13 @@ public class ImportArchiveOperationTest implements IOverwriteQuery {
 		IPath path = IPath.fromOSString(localDirectory);
 		IResource targetFolder = project.findMember(path.makeRelative());
 
-		assertTrue(targetFolder instanceof IContainer, "Import failed");
+		assertInstanceOf(IContainer.class, targetFolder, "Import failed");
 
 		IResource[] resources = ((IContainer) targetFolder).members();
 		if (!hasRootMembers) {
 			assertEquals(folderCount, resources.length, "Import failed to import all directories");
 			for (IResource resource : resources) {
-				assertTrue(resource instanceof IContainer, "Import failed");
+				assertInstanceOf(IContainer.class, resource, "Import failed");
 				verifyFolder((IContainer) resource);
 			}
 		} else {

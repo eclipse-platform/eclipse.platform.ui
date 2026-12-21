@@ -114,7 +114,7 @@ public class ExportFileSystemOperationTest implements IOverwriteQuery {
 			new FileSystemExportOperation(
 					null, resources, localDirectory, this);
 
-		assertTrue(operation.getStatus().getCode() == IStatus.OK);
+		assertEquals(IStatus.OK, operation.getStatus().getCode());
 	}
 
 	/* Export a project, with all directories */

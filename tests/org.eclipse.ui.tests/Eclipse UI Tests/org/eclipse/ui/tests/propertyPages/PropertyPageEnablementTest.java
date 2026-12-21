@@ -15,6 +15,7 @@
 package org.eclipse.ui.tests.propertyPages;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
@@ -78,7 +79,7 @@ public class PropertyPageEnablementTest extends AbstractNavigatorTest {
 
 		contributors = PropertyPageContributorManager.getManager().getApplicableContributors(testProject);
 		for (RegistryPageContributor element : contributors) {
-			assertFalse(element.getPageId().equals("org.eclipse.ui.tests.or"), "Matching project for OR");
+			assertNotEquals("org.eclipse.ui.tests.or", element.getPageId(), "Matching project for OR");
 		}
 
 	}
@@ -93,13 +94,12 @@ public class PropertyPageEnablementTest extends AbstractNavigatorTest {
 				.getApplicableContributors(testFile);
 		for (RegistryPageContributor registryPageContributor : contributors) {
 			RegistryPageContributor element = registryPageContributor;
-			assertFalse(element.getPageId().equals("org.eclipse.ui.tests.instanceof"), "Matching file for instanceof");
+			assertNotEquals("org.eclipse.ui.tests.instanceof", element.getPageId(), "Matching file for instanceof");
 		}
 
 		contributors = PropertyPageContributorManager.getManager().getApplicableContributors(testFolder);
 		for (RegistryPageContributor element : contributors) {
-			assertFalse(element.getPageId().equals("org.eclipse.ui.tests.instanceof"),
-					"Matching folder for instanceof");
+			assertNotEquals("org.eclipse.ui.tests.instanceof", element.getPageId(), "Matching folder for instanceof");
 
 		}
 
