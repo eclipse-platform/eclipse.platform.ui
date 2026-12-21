@@ -16,6 +16,7 @@ package org.eclipse.ui.tests.api;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -113,7 +114,7 @@ public abstract class IWorkbenchPartSiteTest {
 
 		IWorkbenchPart part = createTestPart(fPage);
 		IWorkbenchPartSite site = part.getSite();
-		assertTrue(part instanceof MockWorkbenchPart);
+		assertInstanceOf(MockWorkbenchPart.class, part);
 		MockWorkbenchPart mock = (MockWorkbenchPart) part;
 		assertEquals(mock.getSelectionProvider(), site.getSelectionProvider());
 	}

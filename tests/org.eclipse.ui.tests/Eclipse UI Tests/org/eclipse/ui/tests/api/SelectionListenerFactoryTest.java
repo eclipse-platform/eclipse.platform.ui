@@ -14,6 +14,7 @@
 package org.eclipse.ui.tests.api;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -690,7 +691,7 @@ public class SelectionListenerFactoryTest implements ISelectionListener {
 		fPage.addSelectionListener(listener);
 		clearEventState();
 		view.setSelection(new StructuredSelection(KNOCK_KNOCK));
-		assertTrue(fCounter == 3, "Counter must be three but is " + fCounter);
+		assertEquals(3, fCounter, "Counter must be three but is " + fCounter);
 	}
 
 	/**
@@ -706,7 +707,7 @@ public class SelectionListenerFactoryTest implements ISelectionListener {
 		fPage.addSelectionListener(listener);
 		clearEventState();
 		view.setSelection(new StructuredSelection(KNOCK_KNOCK));
-		assertTrue(fCounter == 2, "Counter must be two but is " + fCounter);
+		assertEquals(2, fCounter, "Counter must be two but is " + fCounter);
 	}
 
 	/**

@@ -13,6 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.multipageeditor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -53,12 +54,12 @@ public class MultiEditorInputTest {
 		assertTrue(abc.equals(abc));
 
 		assertTrue(a.equals(a2));
-		assertTrue(a.hashCode() == a2.hashCode());
+		assertEquals(a2.hashCode(), a.hashCode());
 
 		assertFalse(a.equals(b));
 
 		assertTrue(abc.equals(abc2));
-		assertTrue(abc.hashCode() == abc2.hashCode());
+		assertEquals(abc2.hashCode(), abc.hashCode());
 
 		// check that differing array lengths are handled properly
 		assertFalse(a.equals(abc));

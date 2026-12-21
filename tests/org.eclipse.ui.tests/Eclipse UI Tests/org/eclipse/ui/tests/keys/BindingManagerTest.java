@@ -16,6 +16,7 @@ package org.eclipse.ui.tests.keys;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -185,8 +186,7 @@ public final class BindingManagerTest {
 		final TriggerSequence[] activeBindingsForNull = bindingManager
 				.getActiveBindingsFor((ParameterizedCommand) null);
 		assertNotNull(activeBindingsForNull, "The active bindings for a command should never be null");
-		assertTrue(
-				activeBindingsForNull.length == 0, "The active binding for a null command should always be empty");
+		assertEquals(0, activeBindingsForNull.length, "The active binding for a null command should always be empty");
 
 		// Test a simple case.
 		final Context context = contextManager.getContext("na");
@@ -254,12 +254,12 @@ public final class BindingManagerTest {
 	@Test
 	public void testGetDefinedSchemeIds() {
 		// Starting condition.
-		assertTrue(bindingManager.getDefinedSchemes().length == 0, "The set of defined schemes should start empty");
+		assertEquals(0, bindingManager.getDefinedSchemes().length, "The set of defined schemes should start empty");
 
 		// Retrieving a scheme shouldn't change anything.
 		final Scheme scheme = bindingManager.getScheme("schemeId");
-		assertTrue(
-				bindingManager.getDefinedSchemes().length == 0, "The set of defined schemes should still be empty after a get");
+		assertEquals(0, bindingManager.getDefinedSchemes().length,
+				"The set of defined schemes should still be empty after a get");
 
 		// Defining the scheme should change things.
 		scheme.define("name", "description", null);
@@ -276,8 +276,8 @@ public final class BindingManagerTest {
 
 		// Undefining the scheme should also change things.
 		scheme.undefine();
-		assertTrue(
-				bindingManager.getDefinedSchemes().length == 0, "The set of defined schemes should be empty after an undefine");
+		assertEquals(0, bindingManager.getDefinedSchemes().length,
+				"The set of defined schemes should be empty after an undefine");
 	}
 
 	/**
@@ -334,7 +334,7 @@ public final class BindingManagerTest {
 		bindings[1] = partialMatchBinding1;
 		bindingManager.setBindings(bindings);
 		Map<?, ?> partialMatches = bindingManager.getPartialMatches(perfectMatch);
-		assertTrue(!partialMatches.isEmpty(), "A partial match should override a perfect match");
+		assertFalse(partialMatches.isEmpty(), "A partial match should override a perfect match");
 		assertTrue(partialMatches.containsKey(partialMatch1), "A partial match should override a perfect match");
 
 		// SCENARIO 2
@@ -453,7 +453,7 @@ public final class BindingManagerTest {
 	public void testGetScheme() {
 		final String schemeId = "schemeId";
 		final Scheme firstScheme = bindingManager.getScheme(schemeId);
-		assertTrue(!firstScheme.isDefined(), "A scheme should start undefined");
+		assertFalse(firstScheme.isDefined(), "A scheme should start undefined");
 		final Scheme secondScheme = bindingManager.getScheme(schemeId);
 		assertSame(firstScheme,
 				secondScheme, "The two scheme should be the same");
@@ -585,11 +585,11 @@ public final class BindingManagerTest {
 		bindings[0] = partialMatchBinding1;
 		bindings[1] = partialMatchBinding2;
 		bindingManager.setBindings(bindings);
-		assertTrue(!bindingManager.isPerfectMatch(perfectMatch), "This should be no perfect matches");
+		assertFalse(bindingManager.isPerfectMatch(perfectMatch), "This should be no perfect matches");
 
 		// SCENARIO 3
 		bindingManager.addBinding(perfectMatchBinding);
-		assertTrue(!bindingManager.isPerfectMatch(KeySequence.getInstance()), "This should be no perfect matches");
+		assertFalse(bindingManager.isPerfectMatch(KeySequence.getInstance()), "This should be no perfect matches");
 	}
 
 	/**
@@ -748,9 +748,8 @@ public final class BindingManagerTest {
 
 		// SET NULL
 		bindingManager.setBindings(null);
-		assertTrue(
-				bindingManager
-						.getActiveBindingsFor((ParameterizedCommand) null).length == 0, "There should be no active bindings");
+		assertEquals(0, bindingManager.getActiveBindingsFor((ParameterizedCommand) null).length,
+				"There should be no active bindings");
 
 		// ADD BINDING
 		final String commandId = "commandId";
@@ -793,8 +792,8 @@ public final class BindingManagerTest {
 		final Binding binding = new TestBinding(commandId, "na", "na", "xx",
 				null, Binding.SYSTEM, null);
 		bindingManager.addBinding(binding);
-		assertTrue(bindingManager.getActiveBindingsFor(binding
-						.getParameterizedCommand()).length == 0, "The binding shouldn't be active");
+		assertEquals(0, bindingManager.getActiveBindingsFor(binding.getParameterizedCommand()).length,
+				"The binding shouldn't be active");
 		bindingManager.setLocale("xx_XX");
 		final TriggerSequence[] activeBindings = bindingManager
 				.getActiveBindingsFor(binding.getParameterizedCommand());
@@ -830,8 +829,8 @@ public final class BindingManagerTest {
 		final Binding binding = new TestBinding(commandId, "na", "na", null,
 				"atari", Binding.SYSTEM, null);
 		bindingManager.addBinding(binding);
-		assertTrue(bindingManager.getActiveBindingsFor(binding
-						.getParameterizedCommand()).length == 0, "The binding shouldn't be active");
+		assertEquals(0, bindingManager.getActiveBindingsFor(binding.getParameterizedCommand()).length,
+				"The binding shouldn't be active");
 		bindingManager.setPlatform("atari");
 		final TriggerSequence[] activeBindings = bindingManager
 				.getActiveBindingsFor(binding.getParameterizedCommand());
@@ -853,8 +852,7 @@ public final class BindingManagerTest {
 		final TriggerSequence[] activeBindingsForNull = bindingManager
 				.getActiveBindingsFor((ParameterizedCommand) null);
 		assertNotNull(activeBindingsForNull, "The active bindings for a command should never be null");
-		assertTrue(
-				activeBindingsForNull.length == 0, "The active binding for a null command should always be empty");
+		assertEquals(0, activeBindingsForNull.length, "The active binding for a null command should always be empty");
 
 		// Test a simple case.
 		final Context context = contextManager.getContext("na");
@@ -904,7 +902,7 @@ public final class BindingManagerTest {
 		map.put("viewId", "console");
 		ParameterizedCommand console = ParameterizedCommand.generateCommand(
 				cmd, map);
-		assertFalse(outline.equals(console));
+		assertNotEquals(outline, console);
 
 		final Binding b2 = new KeyBinding(KeySequence.getInstance("M1+M2+V"),
 				outline, "na", "na", null, null, null, Binding.SYSTEM);

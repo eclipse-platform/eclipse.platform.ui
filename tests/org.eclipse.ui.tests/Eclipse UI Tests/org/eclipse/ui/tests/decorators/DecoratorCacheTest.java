@@ -14,7 +14,7 @@
 
 package org.eclipse.ui.tests.decorators;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jface.viewers.DecoratingLabelProvider;
@@ -66,7 +66,7 @@ public class DecoratorCacheTest extends AbstractNavigatorTest {
 		fShell.open();
 
 		dlp.dispose();
-		assertTrue(dlp.getDecorationContext().getProperty("RESOURCE_MANAGER") == null, "The resource manager exists");
+		assertNull(dlp.getDecorationContext().getProperty("RESOURCE_MANAGER"), "The resource manager exists");
 		fShell.close();
 	}
 

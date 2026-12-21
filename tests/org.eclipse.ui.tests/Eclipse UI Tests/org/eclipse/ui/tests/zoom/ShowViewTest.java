@@ -34,7 +34,7 @@ public class ShowViewTest extends ZoomTestCase {
 
 		page.bringToTop(newPart);
 
-		Assertions.assertTrue(page.getActivePart() == newPart);
+		Assertions.assertSame(newPart, page.getActivePart());
 		Assertions.assertTrue(isZoomed(newPart));
 	}
 

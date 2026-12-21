@@ -15,10 +15,11 @@
 package org.eclipse.ui.tests.keys;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -122,7 +123,7 @@ public class KeysPreferenceModelTest {
 		controller.addPropertyChangeListener(event -> events.add(event));
 		cm.setSelectedElement(dialog);
 
-		assertTrue(cm.getSelectedElement() == dialog);
+		assertSame(dialog, cm.getSelectedElement());
 
 		assertEquals(1, events.size());
 
@@ -165,10 +166,9 @@ public class KeysPreferenceModelTest {
 
 		bm.setSelectedElement(activateEditor);
 
-		assertTrue(bm.getSelectedElement() == activateEditor);
+		assertSame(activateEditor, bm.getSelectedElement());
 		assertNotNull(cm.getSelectedElement());
-		assertTrue(cm.getSelectedElement().getId().equals(
-				activateEditor.getContext().getId()));
+		assertEquals(activateEditor.getContext().getId(), cm.getSelectedElement().getId());
 
 		PropertyChangeEvent[] expected = new PropertyChangeEvent[] {
 				new PropertyChangeEvent(controller.getConflictModel(),
@@ -183,8 +183,7 @@ public class KeysPreferenceModelTest {
 		events.clear();
 		bm.setSelectedElement(null);
 		assertNull(bm.getSelectedElement());
-		assertTrue(cm.getSelectedElement().getId().equals(
-				activateEditor.getContext().getId()));
+		assertEquals(activateEditor.getContext().getId(), cm.getSelectedElement().getId());
 
 		expected = new PropertyChangeEvent[] {
 				new PropertyChangeEvent(controller.getConflictModel(),
@@ -454,7 +453,7 @@ public class KeysPreferenceModelTest {
 		final ParameterizedCommand c3parameterized = c3model
 				.getParameterizedCommand();
 		assertEquals(dialog, conflict2.getContext());
-		assertTrue(c2model instanceof KeyBinding);
+		assertInstanceOf(KeyBinding.class, c2model);
 		bm.setSelectedElement(conflict2);
 		assertEquals(dialog, cm.getSelectedElement());
 
@@ -472,7 +471,7 @@ public class KeysPreferenceModelTest {
 
 		assertEquals(dialog, ((BindingElement) bm.getSelectedElement())
 				.getContext());
-		assertTrue(conflict2.getModelObject() instanceof KeyBinding);
+		assertInstanceOf(KeyBinding.class, conflict2.getModelObject());
 		PropertyChangeEvent[] expected = new PropertyChangeEvent[] {
 				new PropertyChangeEvent(conflict2,
 						BindingElement.PROP_CONFLICT, Boolean.TRUE,
@@ -532,7 +531,7 @@ public class KeysPreferenceModelTest {
 		final BindingElement conflict4 = getBindingElement(bm, ID_CMD_CONFLICT4);
 		assertNull(conflict4.getContext());
 		Object c4model = conflict4.getModelObject();
-		assertTrue(c4model instanceof ParameterizedCommand);
+		assertInstanceOf(ParameterizedCommand.class, c4model);
 
 		bm.setSelectedElement(conflict4);
 		assertNull(cm.getSelectedElement());
@@ -545,7 +544,7 @@ public class KeysPreferenceModelTest {
 		conflict4.setTrigger(ctrl5);
 		assertEquals(window, ((BindingElement) bm.getSelectedElement())
 				.getContext());
-		assertTrue(conflict4.getModelObject() instanceof KeyBinding);
+		assertInstanceOf(KeyBinding.class, conflict4.getModelObject());
 		assertEquals(cm.getSelectedElement(), conflict4.getContext());
 
 		PropertyChangeEvent[] expected = new PropertyChangeEvent[] {
@@ -694,17 +693,17 @@ public class KeysPreferenceModelTest {
 		final BindingModel bm = controller.getBindingModel();
 		BindingElement emacsElement = getBindingElement(bm, ID_CMD_EMACS1);
 		assertNotNull(emacsElement);
-		assertTrue(emacsElement.getModelObject() instanceof ParameterizedCommand);
+		assertInstanceOf(ParameterizedCommand.class, emacsElement.getModelObject());
 
 		sm.setSelectedElement(emacsScheme);
 
 		emacsElement = getBindingElement(bm, ID_CMD_EMACS1);
-		assertTrue(emacsElement.getModelObject() instanceof KeyBinding);
+		assertInstanceOf(KeyBinding.class, emacsElement.getModelObject());
 
 		sm.setSelectedElement(defaultScheme);
 
 		emacsElement = getBindingElement(bm, ID_CMD_EMACS1);
-		assertTrue(emacsElement.getModelObject() instanceof ParameterizedCommand);
+		assertInstanceOf(ParameterizedCommand.class, emacsElement.getModelObject());
 	}
 
 	@Test
@@ -777,12 +776,12 @@ public class KeysPreferenceModelTest {
 				ID_ACTIVATE_EDITOR);
 
 		assertNotNull(activateEditor);
-		assertTrue(activateEditor.getModelObject() instanceof KeyBinding);
+		assertInstanceOf(KeyBinding.class, activateEditor.getModelObject());
 
 		bm.setSelectedElement(activateEditor);
 		bm.remove();
 
-		assertTrue(activateEditor.getModelObject() instanceof ParameterizedCommand);
+		assertInstanceOf(ParameterizedCommand.class, activateEditor.getModelObject());
 	}
 
 	@Test
@@ -802,7 +801,7 @@ public class KeysPreferenceModelTest {
 		assertEquals(Integer.valueOf(Binding.USER), activateEditor.getUserDelta());
 		bm.copy();
 		BindingElement activeTwo = (BindingElement) bm.getSelectedElement();
-		assertFalse(activateEditor == activeTwo);
+		assertNotSame(activeTwo, activateEditor);
 
 		activeTwo.setTrigger(KeySequence.getInstance("CTRL+5 M"));
 		assertEquals(Integer.valueOf(Binding.USER), activeTwo.getUserDelta());
@@ -841,7 +840,7 @@ public class KeysPreferenceModelTest {
 		BindingElement conflict4 = getBindingElement(bm, ID_CMD_CONFLICT4);
 		assertNull(conflict4.getContext());
 		Object c4model = conflict4.getModelObject();
-		assertTrue(c4model instanceof ParameterizedCommand);
+		assertInstanceOf(ParameterizedCommand.class, c4model);
 
 		bm.setSelectedElement(conflict4);
 		assertNull(cm.getSelectedElement());
@@ -850,13 +849,13 @@ public class KeysPreferenceModelTest {
 		conflict4.setTrigger(ctrl5);
 		assertEquals(window, ((BindingElement) bm.getSelectedElement())
 				.getContext());
-		assertTrue(conflict4.getModelObject() instanceof KeyBinding);
+		assertInstanceOf(KeyBinding.class, conflict4.getModelObject());
 
 		bm.setSelectedElement(conflict4);
 		bm.restoreBinding(cm);
 
 		conflict4 = getBindingElement(bm, ID_CMD_CONFLICT4);
-		assertTrue(conflict4.getModelObject() instanceof ParameterizedCommand);
+		assertInstanceOf(ParameterizedCommand.class, conflict4.getModelObject());
 	}
 
 	@Test

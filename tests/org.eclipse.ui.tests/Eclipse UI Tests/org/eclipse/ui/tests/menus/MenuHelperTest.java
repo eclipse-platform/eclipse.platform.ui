@@ -40,7 +40,7 @@ public class MenuHelperTest {
 		IExtension extension = registry
 				.getExtension("org.eclipse.ui.tests.MenuHelperTest");
 		assertNotNull(extension);
-		assertTrue(extension.getConfigurationElements().length == 1);
+		assertEquals(1, extension.getConfigurationElements().length);
 		IConfigurationElement menuContribution = extension
 				.getConfigurationElements()[0];
 		assertEquals(IWorkbenchRegistryConstants.PL_MENU_CONTRIBUTION,

@@ -631,15 +631,14 @@ public class WorkspaceOperationsTests {
 			Map[] expectedAttributes, String[] expectedTypes)
 			throws CoreException {
 
-		assertTrue(markers.length == expectedCount,
+		assertEquals(expectedCount, markers.length,
 				MessageFormat.format("{0} markers should have been created", Integer.valueOf(expectedCount)));
 
 		for (int i = 0; i < markers.length; i++) {
 			IMarker createdMarker = markers[i];
 			assertTrue(createdMarker.exists(), "Marker should exist");
-			assertTrue(createdMarker.getAttributes().equals(expectedAttributes[i]),
-					"Marker should have expected attributes");
-			assertTrue(createdMarker.getType().equals(expectedTypes[i]), "Marker should have expected type");
+			assertEquals(expectedAttributes[i], createdMarker.getAttributes(), "Marker should have expected attributes");
+			assertEquals(expectedTypes[i], createdMarker.getType(), "Marker should have expected type");
 		}
 	}
 
@@ -1113,9 +1112,9 @@ public class WorkspaceOperationsTests {
 		assertFalse(testProject.exists(), "Project delete failed");
 		undo();
 		assertTrue(testProject.exists(), "Project recreation failed");
-		assertTrue(testProject.findMarkers(IMarker.BOOKMARK, false, IResource.DEPTH_ZERO).length == 0,
+		assertEquals(0, testProject.findMarkers(IMarker.BOOKMARK, false, IResource.DEPTH_ZERO).length,
 				"Marker should not exist at project level");
-		assertTrue(testFileWithContent.findMarkers(IMarker.BOOKMARK, false, IResource.DEPTH_ZERO).length == 1,
+		assertEquals(1, testFileWithContent.findMarkers(IMarker.BOOKMARK, false, IResource.DEPTH_ZERO).length,
 				"Marker should have been restored in child file");
 	}
 

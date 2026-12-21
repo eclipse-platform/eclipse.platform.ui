@@ -15,6 +15,7 @@
 package org.eclipse.ui.tests.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.commands.Command;
@@ -202,7 +203,7 @@ public class RadioStateTest {
 	private void assertState(Command command, String expectedValue) {
 		State state = command.getState(RadioState.STATE_ID);
 		Object value = state.getValue();
-		assertTrue(value instanceof String);
+		assertInstanceOf(String.class, value);
 		assertEquals(expectedValue, value);
 	}
 

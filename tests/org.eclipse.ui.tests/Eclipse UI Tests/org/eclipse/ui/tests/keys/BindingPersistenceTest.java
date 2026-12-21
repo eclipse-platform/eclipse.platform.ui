@@ -15,7 +15,7 @@
 package org.eclipse.ui.tests.keys;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -84,8 +84,8 @@ public final class BindingPersistenceTest {
 
 		// Check the pre-conditions.
 		final String emacsSchemeId = EMACS_SCHEME_ID;
-		assertFalse(emacsSchemeId
-				.equals(bindingService.getActiveScheme().getId()), "The active scheme should be Emacs yet");
+		assertNotEquals(emacsSchemeId, bindingService.getActiveScheme().getId(),
+				"The active scheme should be Emacs yet");
 		final KeySequence formalKeySequence = KeySequence
 				.getInstance("ALT+SHIFT+Q A");
 		final String commandId = "org.eclipse.ui.views.showView";
@@ -99,8 +99,7 @@ public final class BindingPersistenceTest {
 						.getParameterizedCommand();
 				final String actualCommandId = (command == null) ? null
 						: command.getCommand().getId();
-				assertFalse(commandId
-						.equals(actualCommandId), "The command should not yet be bound");
+				assertNotEquals(actualCommandId, commandId, "The command should not yet be bound");
 				break;
 			}
 		}
@@ -136,7 +135,7 @@ public final class BindingPersistenceTest {
 				break;
 			}
 		}
-		assertFalse((bindings.length == i), "There should be a matching command now");
+		assertNotEquals(i, bindings.length, "There should be a matching command now");
 	}
 
 	@Test

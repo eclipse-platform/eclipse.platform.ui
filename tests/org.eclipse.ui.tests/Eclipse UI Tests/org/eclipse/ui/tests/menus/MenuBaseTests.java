@@ -15,7 +15,6 @@
 package org.eclipse.ui.tests.menus;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.MenuManager;
@@ -98,10 +97,10 @@ public class MenuBaseTests extends MenuTestCase {
 		assertEquals(expectedIds.length, items.length, "Bad count");
 
 		int diffIndex = checkContribIds(items, expectedIds);
-		assertTrue(diffIndex == ALL_OK, "Id mismatch at index " + diffIndex);
+		assertEquals(ALL_OK, diffIndex, "Id mismatch at index " + diffIndex);
 
 		diffIndex = checkContribClasses(items, expectedClasses);
-		assertTrue(diffIndex == ALL_OK, "Class mismatch at index " + diffIndex);
+		assertEquals(ALL_OK, diffIndex, "Class mismatch at index " + diffIndex);
 
 		menuService.releaseContributions(manager);
 		manager.dispose();
@@ -135,17 +134,17 @@ public class MenuBaseTests extends MenuTestCase {
 		assertEquals(expectedMenuItemLabels.length, menuItems.length, "createMenuBar: Bad count");
 
 		int diffIndex = checkMenuItemLabels(menuItems, expectedMenuItemLabels);
-		assertTrue(diffIndex == ALL_OK, "createMenuBar: Index mismatch at index " + diffIndex);
+		assertEquals(ALL_OK, diffIndex, "createMenuBar: Index mismatch at index " + diffIndex);
 
 		// Test the update mechanism (While visible)
 		manager.update(true);
 		menuItems = manager.getMenu().getItems();
 
 		// Correct number of items?
-		assertTrue(menuItems.length == expectedMenuItemLabels.length, "manager.update(true): Bad count");
+		assertEquals(expectedMenuItemLabels.length, menuItems.length, "manager.update(true): Bad count");
 
 		diffIndex = checkMenuItemLabels(menuItems, expectedMenuItemLabels);
-		assertTrue(diffIndex == ALL_OK, "manager.update(true): Index mismatch at index " + diffIndex);
+		assertEquals(ALL_OK, diffIndex, "manager.update(true): Index mismatch at index " + diffIndex);
 
 		// Test second appearance
 		contextMenu.notifyListeners(SWT.Hide, new Event());
@@ -154,10 +153,10 @@ public class MenuBaseTests extends MenuTestCase {
 		menuItems = manager.getMenu().getItems();
 
 		// Correct number of items?
-		assertTrue(menuItems.length == expectedMenuItemLabels.length, "manager.update(true): Bad count");
+		assertEquals(expectedMenuItemLabels.length, menuItems.length, "manager.update(true): Bad count");
 
 		diffIndex = checkMenuItemLabels(menuItems, expectedMenuItemLabels);
-		assertTrue(diffIndex == ALL_OK, "manager.update(true): Index mismatch at index " + diffIndex);
+		assertEquals(ALL_OK, diffIndex, "manager.update(true): Index mismatch at index " + diffIndex);
 
 		menuService.releaseContributions(manager);
 		manager.dispose();

@@ -18,7 +18,7 @@ import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -337,7 +337,7 @@ public class IWorkingSetManagerTest {
 		workingSet3.setLabel(WORKING_SET_NAME_2); // reset the label - it
 
 		fWorkingSetManager.addWorkingSet(workingSet3a);
-		assertFalse(workingSet3a.equals(workingSet3));
+		assertNotEquals(workingSet3a, workingSet3);
 
 		sets = fWorkingSetManager.getWorkingSets();
 		assertEquals(4, sets.length);

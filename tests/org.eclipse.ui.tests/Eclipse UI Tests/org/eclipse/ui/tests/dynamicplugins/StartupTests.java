@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.dynamicplugins;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -41,7 +41,7 @@ public class StartupTests extends DynamicTestCase {
 		assertNotNull(clazz);
 		Field field = clazz.getDeclaredField("history");
 		assertNotNull(field);
-		assertTrue((field.getModifiers() & Modifier.STATIC) != 0);
+		assertNotEquals(0, field.getModifiers() & Modifier.STATIC);
 		// if the startup code has run then this will not be null - the early
 		// startup method sets this
 		assertNotNull(field.get(null));

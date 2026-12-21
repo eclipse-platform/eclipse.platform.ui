@@ -16,8 +16,11 @@ package org.eclipse.ui.tests.api;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.resources.IFile;
@@ -218,10 +221,10 @@ public class IPartServiceTest {
 		IPartService slaveService = view.getSite()
 				.getService(IPartService.class);
 
-		assertTrue(service != slaveService);
+		assertNotSame(slaveService, service);
 		assertNotNull(slaveService);
 		assertNotNull(service);
-		assertTrue(slaveService instanceof SlavePartService);
+		assertInstanceOf(SlavePartService.class, slaveService);
 
 		// Add listener, should receive events
 		slaveService.addPartListener(partListener);
@@ -385,7 +388,7 @@ public class IPartServiceTest {
 						EmptyPerspective.PERSP_ID2);
 		fPage.setPerspective(emptyPerspDesc2);
 		MockViewPart view2 = (MockViewPart) fPage.showView(MockViewPart.ID);
-		assertTrue(view == view2);
+		assertSame(view2, view);
 		fPage.addPartListener(listener);
 		clearEventState();
 		fPage.hideView(view);
@@ -473,7 +476,7 @@ public class IPartServiceTest {
 		fPage.addPartListener(listener);
 		clearEventState();
 		MockViewPart view2 = (MockViewPart) fPage.showView(MockViewPart.ID);
-		assertTrue(view == view2);
+		assertSame(view2, view);
 		assertEquals(view2, fPage.getActivePart());
 		assertTrue(eventReceived[0]);
 		fPage.removePartListener(listener);

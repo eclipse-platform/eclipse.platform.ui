@@ -14,6 +14,7 @@
 package org.eclipse.ui.tests.api;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -184,7 +185,7 @@ public class IActionFilterTest {
 		filter.clearCalled();
 		view.selectElement(null);
 		menuMgr.getMenu().notifyListeners(SWT.Show, new Event());
-		assertTrue(!filter.getCalled());
+		assertFalse(filter.getCalled());
 		assertNull(ActionUtil.getActionWithLabel(menuMgr, "redAction_v1"));
 		assertNull(ActionUtil.getActionWithLabel(menuMgr, "blueAction_v1"));
 		assertNull(ActionUtil.getActionWithLabel(menuMgr, "trueAction_v1"));

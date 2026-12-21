@@ -17,6 +17,7 @@ import static org.eclipse.ui.tests.harness.util.UITestUtil.getPageInput;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.resources.IWorkspace;
@@ -65,7 +66,7 @@ public class IPageServiceTest implements IPageListener, org.eclipse.ui.IPerspect
 		IPageService slaveService = view.getSite().getService(
 				IPageService.class);
 
-		assertTrue(fWindow != slaveService);
+		assertNotSame(slaveService, fWindow);
 
 		perspEventReceived = false;
 		slaveService.addPerspectiveListener(this);
@@ -127,7 +128,7 @@ public class IPageServiceTest implements IPageListener, org.eclipse.ui.IPerspect
 		pageEventReceived = false;
 		IWorkbenchPage page = fWindow.openPage(EmptyPerspective.PERSP_ID, getPageInput());
 		page.close();
-		assertTrue(!pageEventReceived);
+		assertFalse(pageEventReceived);
 	}
 
 	/**
@@ -211,7 +212,7 @@ public class IPageServiceTest implements IPageListener, org.eclipse.ui.IPerspect
 		page.setEditorAreaVisible(false);
 		page.setEditorAreaVisible(true);
 		page.close();
-		assertTrue(!perspEventReceived);
+		assertFalse(perspEventReceived);
 	}
 
 	/**

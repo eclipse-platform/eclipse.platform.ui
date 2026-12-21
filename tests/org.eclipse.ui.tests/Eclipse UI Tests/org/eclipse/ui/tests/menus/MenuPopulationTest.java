@@ -744,7 +744,7 @@ public class MenuPopulationTest extends MenuTestCase {
 			boolean hasAdditions = manager.indexOf(IWorkbenchActionConstants.MB_ADDITIONS) != -1;
 			assertTrue(cmd1Found, "no allPopups attribute for cmd1. Should show always");
 			assertTrue(cmd2Found, "allPopups = true for cmd2. Should always show");
-			assertTrue(hasAdditions == cmd3Found, "allPopups = false for cmd3. Should show only if additions present"); // allPopups = false. Should show only if additions is available
+			assertEquals(cmd3Found, hasAdditions, "allPopups = false for cmd3. Should show only if additions present"); // allPopups = false. Should show only if additions is available
 		}
 
 

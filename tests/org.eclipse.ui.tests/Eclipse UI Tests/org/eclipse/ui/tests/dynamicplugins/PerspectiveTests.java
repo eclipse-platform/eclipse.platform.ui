@@ -15,7 +15,7 @@ package org.eclipse.ui.tests.dynamicplugins;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -80,8 +80,7 @@ public class PerspectiveTests extends DynamicTestCase {
 		assertNull(persp);
 
 
-		assertFalse(window.getActivePage().getPerspective().getId().equals(
-				desc.getId()));
+		assertNotEquals(desc.getId(), window.getActivePage().getPerspective().getId());
 		assertEquals(IDE.RESOURCE_PERSPECTIVE_ID, window.getActivePage()
 				.getPerspective().getId());
 	}
@@ -107,8 +106,7 @@ public class PerspectiveTests extends DynamicTestCase {
 		MPerspective persp = findPerspective(window, PERSPECTIVE_ID);
 		assertNull(persp);
 
-		assertFalse(window.getActivePage().getPerspective().getId()
-				.equals(PERSPECTIVE_ID));
+		assertNotEquals(PERSPECTIVE_ID, window.getActivePage().getPerspective().getId());
 		assertEquals(IDE.RESOURCE_PERSPECTIVE_ID, window.getActivePage()
 				.getPerspective().getId());
 	}

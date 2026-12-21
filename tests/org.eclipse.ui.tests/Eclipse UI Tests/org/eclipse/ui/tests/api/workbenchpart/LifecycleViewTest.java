@@ -17,6 +17,7 @@ package org.eclipse.ui.tests.api.workbenchpart;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.ui.IViewPart;
@@ -37,7 +38,7 @@ public class LifecycleViewTest {
 		IWorkbenchWindow window = openTestWindow();
 		IWorkbenchPage page = window.getActivePage();
 		IViewPart v = page.showView(LifecycleView.ID);
-		assertTrue(v instanceof LifecycleView);
+		assertInstanceOf(LifecycleView.class, v);
 		LifecycleView view = (LifecycleView) v;
 		processEvents();
 

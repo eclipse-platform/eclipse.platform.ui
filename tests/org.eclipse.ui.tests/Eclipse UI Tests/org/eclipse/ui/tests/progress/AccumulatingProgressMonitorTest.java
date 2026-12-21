@@ -16,7 +16,9 @@ package org.eclipse.ui.tests.progress;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -59,62 +61,62 @@ public class AccumulatingProgressMonitorTest {
 		@Override
 		public void beginTask(String name, int totalWork) {
 			beginTaskCalled = true;
-			assertTrue(Display.getDefault().getThread() == Thread.currentThread());
+			assertSame(Thread.currentThread(), Display.getDefault().getThread());
 		}
 
 		@Override
 		public void done() {
 			doneCalled = true;
-			assertTrue(Display.getDefault().getThread() == Thread.currentThread());
+			assertSame(Thread.currentThread(), Display.getDefault().getThread());
 		}
 
 		@Override
 		public void internalWorked(double work) {
 			internalWorkedCalled = true;
-			assertTrue(Display.getDefault().getThread() == Thread.currentThread());
+			assertSame(Thread.currentThread(), Display.getDefault().getThread());
 		}
 
 		@Override
 		public boolean isCanceled() {
 			isCanceledCalled = true;
-			assertFalse(Display.getDefault().getThread() == Thread.currentThread());
+			assertNotSame(Thread.currentThread(), Display.getDefault().getThread());
 			return false;
 		}
 
 		@Override
 		public void setCanceled(boolean value) {
 			setCanceledCalled = true;
-			assertFalse(Display.getDefault().getThread() == Thread.currentThread());
+			assertNotSame(Thread.currentThread(), Display.getDefault().getThread());
 		}
 
 		@Override
 		public void setTaskName(String name) {
 			setTaskNameCalled = true;
-			assertTrue(Display.getDefault().getThread() == Thread.currentThread());
+			assertSame(Thread.currentThread(), Display.getDefault().getThread());
 		}
 
 		@Override
 		public void subTask(String name) {
 			subTaskCalled = true;
-			assertTrue(Display.getDefault().getThread() == Thread.currentThread());
+			assertSame(Thread.currentThread(), Display.getDefault().getThread());
 		}
 
 		@Override
 		public void worked(int work) {
 			workedCalled = true;
-			assertTrue(Display.getDefault().getThread() == Thread.currentThread());
+			assertSame(Thread.currentThread(), Display.getDefault().getThread());
 		}
 
 		@Override
 		public void setBlocked(IStatus reason) {
 			setBlockedCalled = true;
-			assertTrue(Display.getDefault().getThread() == Thread.currentThread());
+			assertSame(Thread.currentThread(), Display.getDefault().getThread());
 		}
 
 		@Override
 		public void clearBlocked() {
 			clearBlockedCalled = true;
-			assertTrue(Display.getDefault().getThread() == Thread.currentThread());
+			assertSame(Thread.currentThread(), Display.getDefault().getThread());
 		}
 	}
 

@@ -18,6 +18,7 @@ package org.eclipse.ui.tests.leaks;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -271,7 +272,7 @@ public class LeakTests {
 		IEditorInput input = new NullEditorInput();
 		ReferenceQueue queue = new ReferenceQueue();
 		IEditorPart editor = IDE.openEditor(fActivePage, input, "org.eclipse.ui.tests.leak.contextEditor");
-		assertTrue(editor instanceof ContextEditorPart);
+		assertInstanceOf(ContextEditorPart.class, editor);
 		Reference ref = createReference(queue, editor);
 
 		ContextEditorPart contextMenuEditor = (ContextEditorPart) editor;

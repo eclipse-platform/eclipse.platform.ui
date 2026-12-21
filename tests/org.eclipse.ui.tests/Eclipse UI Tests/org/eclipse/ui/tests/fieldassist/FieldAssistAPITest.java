@@ -15,6 +15,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.fieldassist;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.jface.fieldassist.FieldDecorationRegistry;
@@ -49,10 +50,8 @@ public class FieldAssistAPITest {
 		// Test that the maximum increases
 		FieldDecorationRegistry.getDefault().registerFieldDecoration("TESTID",
 				"Test image", imageLarge);
-		assertTrue(FieldDecorationRegistry.getDefault()
-				.getMaximumDecorationHeight() == imageLarge.getBounds().height);
-		assertTrue(FieldDecorationRegistry.getDefault()
-				.getMaximumDecorationWidth() == imageLarge.getBounds().width);
+		assertEquals(imageLarge.getBounds().height, FieldDecorationRegistry.getDefault().getMaximumDecorationHeight());
+		assertEquals(imageLarge.getBounds().width, FieldDecorationRegistry.getDefault().getMaximumDecorationWidth());
 
 		// This image is known to be smaller. Test that the maximum decreases
 		Image imageSmall = IDEInternalWorkbenchImages.getImageDescriptor(
@@ -72,10 +71,8 @@ public class FieldAssistAPITest {
 		FieldDecorationRegistry.getDefault().registerFieldDecoration("TESTID2",
 				"Test image",
 				"org.eclipse.jface.fieldassist.IMG_DEC_FIELD_CONTENT_PROPOSAL");
-		assertTrue(FieldDecorationRegistry.getDefault()
-				.getMaximumDecorationHeight() == currentMaxHeight);
-		assertTrue(FieldDecorationRegistry.getDefault()
-				.getMaximumDecorationWidth() == currentMaxWidth);
+		assertEquals(currentMaxHeight, FieldDecorationRegistry.getDefault().getMaximumDecorationHeight());
+		assertEquals(currentMaxWidth, FieldDecorationRegistry.getDefault().getMaximumDecorationWidth());
 
 		// After we unregister the new decoration2, the maximums should be their
 		// original values.
@@ -83,10 +80,8 @@ public class FieldAssistAPITest {
 				.unregisterFieldDecoration("TESTID");
 		FieldDecorationRegistry.getDefault().unregisterFieldDecoration(
 				"TESTID2");
-		assertTrue(FieldDecorationRegistry.getDefault()
-				.getMaximumDecorationHeight() == originalMaxHeight);
-		assertTrue(FieldDecorationRegistry.getDefault()
-				.getMaximumDecorationWidth() == originalMaxWidth);
+		assertEquals(originalMaxHeight, FieldDecorationRegistry.getDefault().getMaximumDecorationHeight());
+		assertEquals(originalMaxWidth, FieldDecorationRegistry.getDefault().getMaximumDecorationWidth());
 	}
 
 }

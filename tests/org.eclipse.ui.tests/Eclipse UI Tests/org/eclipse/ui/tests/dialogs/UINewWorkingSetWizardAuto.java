@@ -16,8 +16,10 @@ package org.eclipse.ui.tests.dialogs;
 import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -134,12 +136,12 @@ public class UINewWorkingSetWizardAuto extends UIWorkingSetWizardsAuto<IWorkingS
 			getWizardDialog().showPage(getWizard().getNextPage(page));
 		}
 		page = getWizardDialog().getCurrentPage();
-		assertTrue(page instanceof IWorkingSetPage);
+		assertInstanceOf(IWorkingSetPage.class, page);
 
 		/*
 		 * Verify that correct working set edit page is displayed
 		 */
-		assertTrue(page.getClass() == defaultEditPage.getClass());
+		assertSame(defaultEditPage.getClass(), page.getClass());
 		/*
 		 * Test initial page state
 		 */

@@ -14,6 +14,7 @@
 package org.eclipse.ui.tests.contexts;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.ui.IViewPart;
@@ -60,7 +61,7 @@ public final class Bug74990Test {
 
 		try {
 			// Test to make sure the context is not currently enabled.
-			assertTrue(!testContext.isEnabled(), "The MockViewPart context should not be enabled");
+			assertFalse(testContext.isEnabled(), "The MockViewPart context should not be enabled");
 
 			/*
 			 * Open a window with the MockViewPart, and make sure it now enabled.
@@ -76,7 +77,7 @@ public final class Bug74990Test {
 			page.hideView(openedView);
 			while (fWorkbench.getDisplay().readAndDispatch()) {
 			}
-			assertTrue(!testContext.isEnabled(), "The MockViewPart context should not be enabled");
+			assertFalse(testContext.isEnabled(), "The MockViewPart context should not be enabled");
 
 		} finally {
 			contextSupport.removeEnabledSubmission(testSubmission);

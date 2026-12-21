@@ -13,6 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.datatransfer;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -85,7 +86,7 @@ public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 		ArchiveFileExportOperation operation =
 			new ArchiveFileExportOperation(resources, localDirectory);
 
-		assertTrue(operation.getStatus().getCode() == IStatus.OK);
+		assertEquals(IStatus.OK, operation.getStatus().getCode());
 	}
 
 	@Test
@@ -456,7 +457,7 @@ public class ExportArchiveFileOperationTest implements IOverwriteQuery {
 		if (!flattenPaths && !excludeProjectPath) {
 			folderCount++;
 		}
-		assertTrue(folderCount == count,
+		assertEquals(count, folderCount,
 				"Number of folders expected and found not equal: expected=" + folderCount + ", actual=" + count);
 
 	}

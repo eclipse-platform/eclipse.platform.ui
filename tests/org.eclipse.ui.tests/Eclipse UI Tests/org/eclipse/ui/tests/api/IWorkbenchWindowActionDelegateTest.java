@@ -15,6 +15,7 @@ package org.eclipse.ui.tests.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -98,8 +99,8 @@ public class IWorkbenchWindowActionDelegateTest extends IActionDelegateTest {
 		// hide (from the compiler) the fact that the interfaces are implemented
 		Object mockAsObject = mockWWinActionDelegate;
 		// asserts that the mock object actually implements both interfaces mentioned in the PR
-		assertTrue(mockAsObject instanceof IActionDelegate2);
-		assertTrue(mockAsObject instanceof IWorkbenchWindowActionDelegate);
+		assertInstanceOf(IActionDelegate2.class, mockAsObject);
+		assertInstanceOf(IWorkbenchWindowActionDelegate.class, mockAsObject);
 		// we are only interested in the calls from now on
 		mockWWinActionDelegate.callHistory.clear();
 		// this causes the action set to be disposed

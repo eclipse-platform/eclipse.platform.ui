@@ -17,6 +17,7 @@ package org.eclipse.ui.tests.commands;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -266,7 +267,7 @@ public class CommandEnablementTest {
 		menuService.populateContributionManager(manager, MenuUtil.menuUri(menuId));
 		IContributionItem[] items = manager.getItems();
 		assertEquals(1, items.length);
-		assertTrue(items[0] instanceof CommandContributionItem);
+		assertInstanceOf(CommandContributionItem.class, items[0]);
 		CommandContributionItem item = (CommandContributionItem) items[0];
 
 		String text1 = "text1";
@@ -276,7 +277,7 @@ public class CommandEnablementTest {
 		String contributedLabel = "Contributed Label";
 
 		// default handler
-		assertTrue(cmd3.getHandler() instanceof HandlerProxy);
+		assertInstanceOf(HandlerProxy.class, cmd3.getHandler());
 		assertEquals(contributedLabel, labelField.get(item));
 		assertNotNull(iconField.get(item));
 
@@ -294,7 +295,7 @@ public class CommandEnablementTest {
 
 		contextService.deactivateContext(contextActivation1);
 		// back to default handler state
-		assertTrue(cmd3.getHandler() instanceof HandlerProxy);
+		assertInstanceOf(HandlerProxy.class, cmd3.getHandler());
 		assertEquals(contributedLabel, labelField.get(item));
 		assertNotNull(iconField.get(item));
 
@@ -598,7 +599,7 @@ public class CommandEnablementTest {
 				.perform(
 						handlerProxyConfig.getChildren("enabledWhen")[0]
 								.getChildren()[0]);
-		assertTrue(enabledWhen instanceof CountExpression);
+		assertInstanceOf(CountExpression.class, enabledWhen);
 		HandlerProxy proxy = new HandlerProxy(commandId, handlerProxyConfig, "class",
 				enabledWhen, evalService);
 		Checker listener = new Checker();

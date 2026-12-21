@@ -27,7 +27,7 @@ public class OpenEditorTest extends ZoomTestCase {
 		zoom(editor1);
 		openEditor(file2, false);
 		Assertions.assertTrue(isZoomed(editor2));
-		Assertions.assertTrue(page.getActivePart() == editor2);
+		Assertions.assertSame(editor2, page.getActivePart());
 	}
 
 	/**
@@ -41,7 +41,7 @@ public class OpenEditorTest extends ZoomTestCase {
 		zoom(editor1);
 		openEditor(file2, false);
 		Assertions.assertTrue(isZoomed(editor2));
-		Assertions.assertTrue(page.getActivePart() == editor2);
+		Assertions.assertSame(editor2, page.getActivePart());
 	}
 
 	/**

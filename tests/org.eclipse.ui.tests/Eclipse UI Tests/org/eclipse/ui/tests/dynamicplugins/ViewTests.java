@@ -16,10 +16,11 @@ package org.eclipse.ui.tests.dynamicplugins;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
@@ -105,7 +106,7 @@ public class ViewTests extends DynamicTestCase {
 		ViewRegistry registry = (ViewRegistry)WorkbenchPlugin.getDefault().getViewRegistry();
 		IStickyViewDescriptor [] descs = registry.getStickyViews();
 		for (IStickyViewDescriptor desc : descs) {
-			assertFalse(VIEW_ID1.equals(desc.getId()));
+			assertNotEquals(VIEW_ID1, desc.getId());
 		}
 
 		getBundle();
@@ -124,7 +125,7 @@ public class ViewTests extends DynamicTestCase {
 
 		descs = registry.getStickyViews();
 		for (IStickyViewDescriptor desc2 : descs) {
-			assertFalse(VIEW_ID1.equals(desc2.getId()));
+			assertNotEquals(VIEW_ID1, desc2.getId());
 		}
 
 		assertThrows(RuntimeException.class, () -> testStickyViewProperties(desc.get()));
@@ -152,7 +153,7 @@ public class ViewTests extends DynamicTestCase {
 		assertNotNull(category);
 
 		testCategoryProperties(category);
-		assertTrue(category.getViews()[0] == desc);
+		assertSame(desc, category.getViews()[0]);
 
 		removeBundle();
 		assertNull(registry.find(VIEW_ID1));

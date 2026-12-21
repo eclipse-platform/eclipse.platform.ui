@@ -17,6 +17,7 @@ import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -93,7 +94,7 @@ public class ISelectionServiceTest implements ISelectionListener {
 		SelectionProviderView view = (SelectionProviderView) fPage
 				.showView(SelectionProviderView.ID);
 		view.setSelection("Selection");
-		assertTrue(!eventReceived, "EventReceived");
+		assertFalse(eventReceived, "EventReceived");
 	}
 
 	/**
@@ -145,7 +146,7 @@ public class ISelectionServiceTest implements ISelectionListener {
 		ISelectionService slaveService = view2.getSite()
 				.getService(ISelectionService.class);
 
-		assertTrue(service != slaveService);
+		assertNotSame(slaveService, service);
 		assertEquals(service, windowService);
 		assertNotNull(service);
 		assertNotNull(slaveService);
@@ -198,7 +199,7 @@ public class ISelectionServiceTest implements ISelectionListener {
 		// Verify it is NOT received.
 		clearEventState();
 		view1.setSelection(sel1);
-		assertTrue(!eventReceived, "Unexpected selection events received");
+		assertFalse(eventReceived, "Unexpected selection events received");
 	}
 
 	/**

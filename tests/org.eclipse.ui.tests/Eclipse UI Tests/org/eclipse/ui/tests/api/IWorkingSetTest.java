@@ -17,6 +17,7 @@ import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -240,7 +241,7 @@ public class IWorkingSetTest {
 		IAdaptable[] adapted = fWorkingSet.adaptElements(new IAdaptable[] {ResourcesPlugin.getWorkspace()
 				.getRoot()});
 		assertEquals(1, adapted.length);
-		assertTrue(adapted[0] instanceof IWorkspaceRoot);
+		assertInstanceOf(IWorkspaceRoot.class, adapted[0]);
 	}
 
 	@Test
@@ -250,7 +251,7 @@ public class IWorkingSetTest {
 		Foo myFoo = new Foo();
 		IAdaptable[] adapted = fWorkingSet.adaptElements(new IAdaptable[] {myFoo});
 		assertEquals(1, adapted.length);
-		assertTrue(adapted[0] instanceof Foo);
+		assertInstanceOf(Foo.class, adapted[0]);
 	}
 
 	@Test
@@ -259,7 +260,7 @@ public class IWorkingSetTest {
 		Bar myBar = new Bar();
 		IAdaptable[] adapted = fWorkingSet.adaptElements(new IAdaptable[] {myBar});
 		assertEquals(1, adapted.length);
-		assertTrue(adapted[0] instanceof Bar);
+		assertInstanceOf(Bar.class, adapted[0]);
 	}
 
 	@Test
@@ -268,7 +269,7 @@ public class IWorkingSetTest {
 		ToFoo tc = new ToFoo();
 		IAdaptable[] adapted = fWorkingSet.adaptElements(new IAdaptable[] {tc});
 		assertEquals(1, adapted.length);
-		assertTrue(adapted[0] instanceof Foo);
+		assertInstanceOf(Foo.class, adapted[0]);
 	}
 
 	@Test
@@ -277,7 +278,7 @@ public class IWorkingSetTest {
 		IAImpl ia = new IAImpl();
 		IAdaptable[] adapted = fWorkingSet.adaptElements(new IAdaptable[] {ia});
 		assertEquals(1, adapted.length);
-		assertTrue(adapted[0] instanceof ICommon);
+		assertInstanceOf(ICommon.class, adapted[0]);
 	}
 
 	/**
@@ -287,7 +288,7 @@ public class IWorkingSetTest {
 	public void testApplicableTo_AdapterManager2() {
 		fWorkingSet.setId("org.eclipse.ui.tests.api.MockWorkingSet");
 		ModelElement element = new ModelElement();
-		assertTrue(fWorkingSet.adaptElements(new IAdaptable[] {element}).length == 0);
+		assertEquals(0, fWorkingSet.adaptElements(new IAdaptable[] {element}).length);
 	}
 
 	/**

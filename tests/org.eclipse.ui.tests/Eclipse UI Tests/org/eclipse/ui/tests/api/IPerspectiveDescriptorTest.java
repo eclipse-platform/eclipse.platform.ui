@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.ui.IPerspectiveDescriptor;
@@ -40,7 +40,7 @@ public class IPerspectiveDescriptorTest {
 		for (IPerspectiveDescriptor fPerspective : fPerspectives) {
 			String id = fPerspective.getId();
 			assertNotNull(id);
-			assertTrue(!id.isEmpty());
+			assertFalse(id.isEmpty());
 		}
 	}
 
@@ -52,7 +52,7 @@ public class IPerspectiveDescriptorTest {
 		for (IPerspectiveDescriptor fPerspective : fPerspectives) {
 			String label = fPerspective.getLabel();
 			assertNotNull(label);
-			assertTrue(!label.isEmpty());
+			assertFalse(label.isEmpty());
 		}
 	}
 

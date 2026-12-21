@@ -18,6 +18,8 @@ package org.eclipse.ui.tests.statushandlers;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -103,7 +105,7 @@ public class StatusDialogManagerTest {
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), true);
 		Shell shell = StatusDialogUtil.getStatusShell();
 		assertNotNull(shell);
-		assertTrue((shell.getStyle() & SWT.APPLICATION_MODAL) == SWT.APPLICATION_MODAL);
+		assertEquals(SWT.APPLICATION_MODAL, shell.getStyle() & SWT.APPLICATION_MODAL);
 	}
 
 	@Test
@@ -111,7 +113,7 @@ public class StatusDialogManagerTest {
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
 		Shell shell = StatusDialogUtil.getStatusShell();
 		assertNotNull(shell);
-		assertFalse((shell.getStyle() & SWT.APPLICATION_MODAL) == SWT.APPLICATION_MODAL);
+		assertNotEquals(SWT.APPLICATION_MODAL, shell.getStyle() & SWT.APPLICATION_MODAL);
 	}
 
 	@Test
@@ -119,12 +121,12 @@ public class StatusDialogManagerTest {
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
 		Shell shell = StatusDialogUtil.getStatusShell();
 		assertNotNull(shell);
-		assertFalse((shell.getStyle() & SWT.APPLICATION_MODAL) == SWT.APPLICATION_MODAL);
+		assertNotEquals(SWT.APPLICATION_MODAL, shell.getStyle() & SWT.APPLICATION_MODAL);
 
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), true);
 		shell = StatusDialogUtil.getStatusShell();
 		assertNotNull(shell);
-		assertTrue((shell.getStyle() & SWT.APPLICATION_MODAL) == SWT.APPLICATION_MODAL);
+		assertEquals(SWT.APPLICATION_MODAL, shell.getStyle() & SWT.APPLICATION_MODAL);
 	}
 
 	@Test
@@ -295,7 +297,7 @@ public class StatusDialogManagerTest {
 		assertNotNull(actionButton);
 		assertFalse(actionButton.isVisible());
 		Object layoutData = actionButton.getLayoutData();
-		assertTrue(layoutData instanceof GridData);
+		assertInstanceOf(GridData.class, layoutData);
 		assertTrue(((GridData) layoutData).exclude);
 	}
 
@@ -452,7 +454,7 @@ public class StatusDialogManagerTest {
 		assertTrue(actionButton.isVisible());
 
 		Object layoutData = actionButton.getLayoutData();
-		assertTrue(layoutData instanceof GridData);
+		assertInstanceOf(GridData.class, layoutData);
 		assertFalse(((GridData) layoutData).exclude);
 		assertEquals(ACTION_NAME, actionButton.getText());
 
@@ -704,9 +706,9 @@ public class StatusDialogManagerTest {
 			}
 		});
 		wsdm.addStatusAdapter(bomb, false);
-		assertTrue(StatusDialogUtil.getStatusShell() == null, "Dialog should not display on failure");
+		assertNull(StatusDialogUtil.getStatusShell(), "Dialog should not display on failure");
 		wsdm.addStatusAdapter(createStatusAdapter("normal one"), false);
-		assertTrue(StatusDialogUtil.getStatusShell() != null, "Dialog could not be initialized after failure");
+		assertNotNull(StatusDialogUtil.getStatusShell(), "Dialog could not be initialized after failure");
 	}
 
 	// checking if the statuses are correctly ignored.
@@ -866,10 +868,9 @@ public class StatusDialogManagerTest {
 	public void testBug288770_1(){
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2), false);
-		assertTrue(StatusDialogUtil
-				.getDetailsButton().getText().equals(
-						IDialogConstants.SHOW_DETAILS_LABEL), "Details should be closed initially");
-		assertTrue(StatusDialogUtil.getTable() != null, "The list should be visible");
+		assertEquals(IDialogConstants.SHOW_DETAILS_LABEL, StatusDialogUtil.getDetailsButton().getText(),
+				"Details should be closed initially");
+		assertNotNull(StatusDialogUtil.getTable(), "The list should be visible");
 		selectWidget(StatusDialogUtil.getDetailsButton());
 		int height = StatusDialogUtil.getTable().getSize().y;
 		// resize the dialog
@@ -885,12 +886,11 @@ public class StatusDialogManagerTest {
 	@Test
 	public void testBug288770_2(){
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
-		assertTrue(StatusDialogUtil
-				.getDetailsButton().getText().equals(
-						IDialogConstants.SHOW_DETAILS_LABEL), "Details should be closed initially");
+		assertEquals(IDialogConstants.SHOW_DETAILS_LABEL, StatusDialogUtil.getDetailsButton().getText(),
+				"Details should be closed initially");
 		selectWidget(StatusDialogUtil.getDetailsButton());
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2), false);
-		assertTrue(StatusDialogUtil.getTable() != null, "The list should be visible");
+		assertNotNull(StatusDialogUtil.getTable(), "The list should be visible");
 		int height = StatusDialogUtil.getTable().getSize().y;
 		// resize the dialog
 		Shell statusShell = StatusDialogUtil.getStatusShell();
@@ -904,11 +904,10 @@ public class StatusDialogManagerTest {
 	@Test
 	public void testBug288770_3(){
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
-		assertTrue(StatusDialogUtil
-				.getDetailsButton().getText().equals(
-						IDialogConstants.SHOW_DETAILS_LABEL), "Details should be closed initially");
+		assertEquals(IDialogConstants.SHOW_DETAILS_LABEL, StatusDialogUtil.getDetailsButton().getText(),
+				"Details should be closed initially");
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2), false);
-		assertTrue(StatusDialogUtil.getTable() != null, "The list should be visible");
+		assertNotNull(StatusDialogUtil.getTable(), "The list should be visible");
 		int height = StatusDialogUtil.getTable().getSize().y;
 		// resize the dialog
 		Shell statusShell = StatusDialogUtil.getStatusShell();
@@ -922,16 +921,14 @@ public class StatusDialogManagerTest {
 	@Test
 	public void testBug288770_4(){
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_1), false);
-		assertTrue(StatusDialogUtil
-				.getDetailsButton().getText().equals(
-						IDialogConstants.SHOW_DETAILS_LABEL), "Details should be closed initially");
+		assertEquals(IDialogConstants.SHOW_DETAILS_LABEL, StatusDialogUtil.getDetailsButton().getText(),
+				"Details should be closed initially");
 		wsdm.addStatusAdapter(createStatusAdapter(MESSAGE_2), false);
 		selectWidget(StatusDialogUtil.getDetailsButton());
 		selectWidget(StatusDialogUtil.getDetailsButton());
-		assertTrue(StatusDialogUtil
-				.getDetailsButton().getText().equals(
-						IDialogConstants.SHOW_DETAILS_LABEL), "Details should be closed");
-		assertTrue(StatusDialogUtil.getTable() != null, "The list should be visible");
+		assertEquals(IDialogConstants.SHOW_DETAILS_LABEL, StatusDialogUtil.getDetailsButton().getText(),
+				"Details should be closed");
+		assertNotNull(StatusDialogUtil.getTable(), "The list should be visible");
 		int height = StatusDialogUtil.getTable().getSize().y;
 		// resize the dialog
 		Shell statusShell = StatusDialogUtil.getStatusShell();

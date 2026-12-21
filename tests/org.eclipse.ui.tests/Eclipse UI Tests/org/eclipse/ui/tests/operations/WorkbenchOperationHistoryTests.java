@@ -14,7 +14,9 @@
 
 package org.eclipse.ui.tests.operations;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.commands.operations.IOperationHistory;
@@ -77,7 +79,7 @@ public class WorkbenchOperationHistoryTests {
 	@Test
 	public void testWorkspaceAdapter() {
 		IUndoContext workspaceContext = ResourcesPlugin.getWorkspace().getAdapter(IUndoContext.class);
-		assertTrue(workspaceContext == context, "Should have context registered on workspace");
+		assertSame(context, workspaceContext, "Should have context registered on workspace");
 	}
 
 	@Test
@@ -90,7 +92,7 @@ public class WorkbenchOperationHistoryTests {
 		};
 		assertFalse(newContext.matches(context));
 		((ObjectUndoContext)context).addMatch(newContext);
-		assertTrue(history.getUndoHistory(context).length == history.getUndoHistory(newContext).length);
+		assertEquals(history.getUndoHistory(newContext).length, history.getUndoHistory(context).length);
 		assertTrue(op1.hasContext(newContext));
 		assertFalse(op3.hasContext(context));
 		op3.addContext(newContext);

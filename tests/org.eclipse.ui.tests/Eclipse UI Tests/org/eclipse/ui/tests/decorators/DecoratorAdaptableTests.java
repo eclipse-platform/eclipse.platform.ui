@@ -14,7 +14,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.decorators;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IWorkspace;
@@ -70,7 +70,7 @@ public class DecoratorAdaptableTests {
 					allMatchesFound = false;
 				}
 			}
-			assertTrue(allMatchesFound == shouldHaveMatches,
+			assertEquals(shouldHaveMatches, allMatchesFound,
 					"Adaptable test " + testSubName + " has failed for object " + object);
 		}
 	}

@@ -15,7 +15,7 @@
 package org.eclipse.ui.tests.keys;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.ByteArrayInputStream;
 import java.util.List;
@@ -114,7 +114,6 @@ public class Bug44460Test {
 		// Test that only two child shells are open (default).
 		Shell windowShell = window.getShell();
 		Shell[] childShells = windowShell.getShells();
-		assertTrue((childShells.length == 2),
-				"Type hierarchy dialog opened inappropriately on 'Ctrl+Shift+T'"); //$NON-NLS-1$
+		assertEquals(2, childShells.length, "Type hierarchy dialog opened inappropriately on 'Ctrl+Shift+T'"); //$NON-NLS-1$
 	}
 }

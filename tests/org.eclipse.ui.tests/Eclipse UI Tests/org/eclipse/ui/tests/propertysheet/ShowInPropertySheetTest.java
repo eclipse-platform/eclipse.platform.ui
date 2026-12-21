@@ -15,6 +15,7 @@
 package org.eclipse.ui.tests.propertysheet;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,7 +47,7 @@ public class ShowInPropertySheetTest extends AbstractPropertySheetTest {
 	public void testGetIShowInTargetAdapter() {
 		Object adapter = propertySheet.getAdapter(IShowInTarget.class);
 		assertNotNull(adapter, "No IShowInTarget adapter returned");
-		assertTrue(adapter instanceof IShowInTarget);
+		assertInstanceOf(IShowInTarget.class, adapter);
 	}
 
 	/**

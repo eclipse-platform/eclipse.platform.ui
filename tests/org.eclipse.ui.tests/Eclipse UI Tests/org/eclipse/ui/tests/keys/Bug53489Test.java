@@ -15,7 +15,7 @@
 package org.eclipse.ui.tests.keys;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
@@ -82,7 +82,6 @@ public class Bug53489Test {
 		// Test the text is only one character different.
 		LineNumberReader reader = new LineNumberReader(new InputStreamReader(textFile.getContents()));
 		String currentContents = reader.readLine();
-		assertTrue((originalContents
-				.length() == (currentContents.length() + 1)), "'DEL' deleted more than one key."); //$NON-NLS-1$
+		assertEquals(currentContents.length() + 1, originalContents.length(), "'DEL' deleted more than one key."); //$NON-NLS-1$
 	}
 }

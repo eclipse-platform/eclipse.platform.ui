@@ -14,6 +14,7 @@
 package org.eclipse.ui.tests.concurrency;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.CountDownLatch;
@@ -78,7 +79,7 @@ public class NoFreezeWhileWaitingForRuleTest {
 		// If you want to see the blocking uncomment the following line:
 		// Job.getJobManager().setProgressProvider(null);
 		Display display = Display.getDefault();
-		assertTrue(display.getThread() == Thread.currentThread());
+		assertSame(Thread.currentThread(), display.getThread());
 		try {
 			Job blockingJob = spinRuleBlockingJob();
 			CountDownLatch runnableLatch = spinUIblockingRunnable(display);

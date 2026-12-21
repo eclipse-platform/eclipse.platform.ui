@@ -15,6 +15,7 @@
 
 package org.eclipse.ui.tests.activities;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -37,14 +38,12 @@ public class PatternUtilTest {
 	 */
 	@Test
 	public void testQuotePattern() {
-		assertTrue(PatternUtil.quotePattern("abcd").equals("\\Qabcd\\E"));
-		assertTrue(PatternUtil.quotePattern("Test\\Q").equals("\\QTest\\Q\\E"));
-		assertTrue(PatternUtil.quotePattern("Test\\Q\\E").equals(
-				"\\QTest\\Q\\E\\\\E\\Q\\E"));
-		assertTrue(PatternUtil.quotePattern("Test\\E\\Q").equals(
-				"\\QTest\\E\\\\E\\Q\\Q\\E"));
-		assertTrue(PatternUtil.quotePattern("\\ETest\\E\\\\E\\E").equals(
-				"\\Q\\E\\\\E\\QTest\\E\\\\E\\Q\\\\E\\\\E\\Q\\E\\\\E\\Q\\E"));
+		assertEquals("\\Qabcd\\E", PatternUtil.quotePattern("abcd"));
+		assertEquals("\\QTest\\Q\\E", PatternUtil.quotePattern("Test\\Q"));
+		assertEquals("\\QTest\\Q\\E\\\\E\\Q\\E", PatternUtil.quotePattern("Test\\Q\\E"));
+		assertEquals("\\QTest\\E\\\\E\\Q\\Q\\E", PatternUtil.quotePattern("Test\\E\\Q"));
+		assertEquals("\\Q\\E\\\\E\\QTest\\E\\\\E\\Q\\\\E\\\\E\\Q\\E\\\\E\\Q\\E",
+				PatternUtil.quotePattern("\\ETest\\E\\\\E\\E"));
 		String searchString = "xy[^a]";
 		assertFalse(Pattern.compile(searchString).matcher(searchString)
 				.matches());
