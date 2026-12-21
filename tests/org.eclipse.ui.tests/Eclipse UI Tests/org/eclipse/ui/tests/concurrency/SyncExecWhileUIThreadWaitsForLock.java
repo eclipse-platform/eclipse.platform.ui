@@ -17,10 +17,10 @@ package org.eclipse.ui.tests.concurrency;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEventsUntil;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.waitForJobs;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,9 +38,9 @@ import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.views.log.AbstractEntry;
 import org.eclipse.ui.internal.views.log.LogEntry;
 import org.eclipse.ui.internal.views.log.LogView;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * This tests the simple traditional deadlock of a thread holding a lock trying
@@ -55,7 +55,7 @@ public class SyncExecWhileUIThreadWaitsForLock {
 	private IWorkbenchPage activePage;
 	private boolean shouldClose;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		processEvents();
 		reportedErrors = new ArrayList<>();
@@ -77,7 +77,7 @@ public class SyncExecWhileUIThreadWaitsForLock {
 		processEventsUntil(() -> logView.getElements().length == 0, 30000);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		if (listener != null) {
 			WorkbenchPlugin.getDefault().getLog().removeLogListener(listener);
@@ -147,23 +147,23 @@ public class SyncExecWhileUIThreadWaitsForLock {
 		}
 		//if we get here, the test succeeded
 
-		assertEquals("Unexpected error count reported: " + reportedErrors, 1, reportedErrors.size());
+		assertEquals(1, reportedErrors.size(), "Unexpected error count reported: " + reportedErrors);
 		MultiStatus status = (MultiStatus) reportedErrors.get(0);
-		assertEquals("Unexpected child status count reported: " + Arrays.toString(status.getChildren()), 2,
-				status.getChildren().length);
+		assertEquals(2, status.getChildren().length,
+				"Unexpected child status count reported: " + Arrays.toString(status.getChildren()));
 
 		processEvents();
 		processEventsUntil(() -> logView.getElements().length > 0, 30000);
 		AbstractEntry[] elements = logView.getElements();
 		List<AbstractEntry> list = Arrays.asList(elements).stream()
 				.filter(x -> ((LogEntry) x).getMessage().startsWith("To avoid deadlock")).toList();
-		assertEquals("Unexpected list content: " + list, 1, list.size());
+		assertEquals(1, list.size(), "Unexpected list content: " + list);
 		AbstractEntry[] children = list.get(0).getChildren(list.get(0));
-		assertEquals("Unexpected children content: " + Arrays.toString(children), 2, children.length);
+		assertEquals(2, children.length, "Unexpected children content: " + Arrays.toString(children));
 		String label = ((LogEntry) children[0]).getMessage();
-		assertTrue("Unexpected: " + label, label.startsWith("UI thread"));
+		assertTrue(label.startsWith("UI thread"), "Unexpected: " + label);
 		label = ((LogEntry) children[1]).getMessage();
-		assertTrue("Unexpected: " + label, label.startsWith("SyncExec"));
+		assertTrue(label.startsWith("SyncExec"), "Unexpected: " + label);
 		assertFalse(Thread.interrupted());
 	}
 }

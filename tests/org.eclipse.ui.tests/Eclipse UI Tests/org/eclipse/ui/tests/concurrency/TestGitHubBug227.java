@@ -13,9 +13,9 @@
  ******************************************************************************/
 package org.eclipse.ui.tests.concurrency;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadInfo;
@@ -30,8 +30,8 @@ import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.progress.UIJob;
-import org.junit.After;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Regression test for
@@ -67,20 +67,22 @@ public class TestGitHubBug227 {
 		long timeReschedule = doTest();
 		long runsReschedule = resetTimes();
 
-		assertEquals("Scheduled number is unexpected", runsSchedule, executions * jobsCount);
-		assertTrue("With re-schedule should run more as scheduled, observed: " + runsReschedule + ", expected at least "
-				+ executions, runsReschedule >= executions * jobsCount);
+		assertEquals(runsSchedule, executions * jobsCount, "Scheduled number is unexpected");
+		assertTrue(runsReschedule >= executions * jobsCount,
+				"With re-schedule should run more as scheduled, observed: " + runsReschedule + ", expected at least "
+				+ executions);
 		long runsDiff = (10 * runsReschedule / runsSchedule);
 		long timesDiff = (10 * timeReschedule / timeSchedule);
 		long overhead = timesDiff / runsDiff;
 		System.out.println("execDiff * 10: " + runsDiff);
 		System.out.println("timesDiff * 10: " + timesDiff);
 		System.out.println("overhead: " + overhead);
-		assertTrue("Time difference " + timesDiff / 10 + "  too high, should be less than runs difference "
-				+ runsDiff / 10 + ", overhead " + overhead, overhead <= 1);
+		assertTrue(overhead <= 1,
+				"Time difference " + timesDiff / 10 + "  too high, should be less than runs difference "
+				+ runsDiff / 10 + ", overhead " + overhead);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		Job.getJobManager().cancel(TestGitHubBug227.class);
 	}
