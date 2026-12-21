@@ -15,12 +15,12 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
@@ -56,13 +56,13 @@ import org.eclipse.ui.internal.util.PrefUtil;
 import org.eclipse.ui.tests.harness.util.ArrayUtil;
 import org.eclipse.ui.tests.harness.util.CallHistory;
 import org.eclipse.ui.tests.harness.util.FileUtil;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.FixMethodOrder;
-import org.junit.Test;
-import org.junit.runners.MethodSorters;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 
-@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+@TestMethodOrder(MethodOrderer.MethodName.class)
 public class IEditorRegistryTest {
 	private IEditorRegistry fReg;
 
@@ -82,12 +82,12 @@ public class IEditorRegistryTest {
 
 	private IProject proj;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		fReg = PlatformUI.getWorkbench().getEditorRegistry();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws CoreException {
 		if (proj != null) {
 			try {
@@ -150,7 +150,7 @@ public class IEditorRegistryTest {
 	@Test
 	public void testFindExternalEditor() {
 		IEditorDescriptor[] sortedEditorsFromOS = ((EditorRegistry) fReg).getSortedEditorsFromOS();
-		assertTrue("The OS should have at least one external editor", sortedEditorsFromOS.length > 1);
+		assertTrue(sortedEditorsFromOS.length > 1, "The OS should have at least one external editor");
 
 		List<EditorDescriptor> list = Arrays.asList(sortedEditorsFromOS).stream().map(x -> (EditorDescriptor) x)
 				.toList();
@@ -164,11 +164,12 @@ public class IEditorRegistryTest {
 			String id = entry.getKey();
 			// find external editor from registry
 			EditorDescriptor found = (EditorDescriptor) fReg.findEditor(id);
-			assertNotNull("Found editor must not be null", found);
+			assertNotNull(found, "Found editor must not be null");
 			List<Program> candidates = entry.getValue();
 			boolean contains = candidates.contains(found.getProgram());
-			assertTrue("No matching external editor found for id: " + id + ", list: " + candidates + ", expected: "
-					+ found + " / " + found.getProgram(), contains);
+			assertTrue(contains,
+					"No matching external editor found for id: " + id + ", list: " + candidates + ", expected: "
+					+ found + " / " + found.getProgram());
 		}
 	}
 
@@ -407,31 +408,31 @@ public class IEditorRegistryTest {
 		assertNotNull(descriptor);
 		try {
 			// nothing in preferences: just first one found in registry expected
-			assertEquals("Should be empty", IPreferenceStore.STRING_DEFAULT_DEFAULT, defaultValue);
-			assertEquals("Wrong editor chosen with no default configured", defaultDefaultEditor, descriptor.getId());
+			assertEquals(IPreferenceStore.STRING_DEFAULT_DEFAULT, defaultValue, "Should be empty");
+			assertEquals(defaultDefaultEditor, descriptor.getId(), "Wrong editor chosen with no default configured");
 
 			// select third one
 			String defaultEditor = "org.eclipse.ui.tests.contentType3Editor3";
 			store.setValue(key, defaultEditor);
 			descriptor = fReg.getDefaultEditor(fileName, contentType);
-			assertEquals("Wrong editor chosen", defaultEditor, descriptor.getId());
+			assertEquals(defaultEditor, descriptor.getId(), "Wrong editor chosen");
 
 			// select first one again
 			defaultEditor = "org.eclipse.ui.tests.contentType3Editor1";
 			store.setValue(key, defaultEditor);
 			descriptor = fReg.getDefaultEditor(fileName, contentType);
-			assertEquals("Wrong editor chosen", defaultEditor, descriptor.getId());
+			assertEquals(defaultEditor, descriptor.getId(), "Wrong editor chosen");
 
 			// select second one
 			defaultEditor = "org.eclipse.ui.tests.contentType3Editor2";
 			store.setValue(key, defaultEditor);
 			descriptor = fReg.getDefaultEditor(fileName, contentType);
-			assertEquals("Wrong editor chosen", defaultEditor, descriptor.getId());
+			assertEquals(defaultEditor, descriptor.getId(), "Wrong editor chosen");
 
 			// reset to defaults
 			store.setValue(key, defaultValue);
 			descriptor = fReg.getDefaultEditor(fileName, contentType);
-			assertEquals("Wrong editor chosen with no default configured", defaultDefaultEditor, descriptor.getId());
+			assertEquals(defaultDefaultEditor, descriptor.getId(), "Wrong editor chosen with no default configured");
 		} finally {
 			store.setValue(key, defaultValue);
 		}
@@ -539,7 +540,7 @@ public class IEditorRegistryTest {
 	@Test
 	public void testSwitchDefaultToExternalBug236104() {
 		IEditorDescriptor editor = fReg.getDefaultEditor("a.mock1");
-		assertNotNull("Default editor should not be null", editor);
+		assertNotNull(editor, "Default editor should not be null");
 		assertEquals(editor.getId(), MockEditorPart.ID1);
 
 		IFileEditorMapping[] src = fReg.getFileEditorMappings();
@@ -554,7 +555,7 @@ public class IEditorRegistryTest {
 			}
 		}
 
-		assertNotNull("Parameter map should not be null", map);
+		assertNotNull(map, "Parameter map should not be null");
 
 		EditorDescriptor replacementDescriptor = EditorDescriptor
 				.createForProgram("notepad.exe");
@@ -570,12 +571,10 @@ public class IEditorRegistryTest {
 			IEditorDescriptor newDescriptor = fReg
 					.getDefaultEditor("a.mock1");
 
-			assertEquals(
-					"Parameter replaceDescriptor should be the same as parameter new Descriptor",
-					replacementDescriptor, newDescriptor);
-			assertFalse(
-					"Parameter replaceDescriptor should not be equals to a.mock1 Descriptor",
-					replacementDescriptor.equals(editor));
+			assertEquals(replacementDescriptor, newDescriptor,
+					"Parameter replaceDescriptor should be the same as parameter new Descriptor");
+			assertFalse(replacementDescriptor.equals(editor),
+					"Parameter replaceDescriptor should not be equals to a.mock1 Descriptor");
 		} finally {
 			src = fReg.getFileEditorMappings();
 			maps = new FileEditorMapping[src.length];
@@ -589,9 +588,7 @@ public class IEditorRegistryTest {
 				}
 			}
 
-			assertNotNull(
-					"Parameter map should not be null before setting the default editor",
-					map);
+			assertNotNull(map, "Parameter map should not be null before setting the default editor");
 
 			map.setDefaultEditor(editor);
 			((EditorRegistry) fReg).setFileEditorMappings(maps);
@@ -625,7 +622,7 @@ public class IEditorRegistryTest {
 			PrefUtil.savePrefs();
 
 			Platform.removeLogListener(errorLogListener);
-			assertEquals("Test triggered errors during preference save.", 0, loggedErrors.get());
+			assertEquals(0, loggedErrors.get(), "Test triggered errors during preference save.");
 		}
 	}
 
@@ -677,16 +674,16 @@ public class IEditorRegistryTest {
 		ContentTypeManager contentTypeManager = (ContentTypeManager) Platform.getContentTypeManager();
 		IContentType contentType = contentTypeManager.addContentType("bug520239", "bug520239", null);
 		contentType.addFileSpec("bug520239", IContentType.FILE_EXTENSION_SPEC);
-		assertArrayEquals("No editor should be bound by default", new IEditorDescriptor[0],
-				fReg.getEditors("blah.bug520239"));
+		assertArrayEquals(new IEditorDescriptor[0], fReg.getEditors("blah.bug520239"),
+				"No editor should be bound by default");
 
 		IEditorDescriptor anEditor = ((EditorRegistry) fReg).getSortedEditorsFromPlugins()[0];
 		((EditorRegistry) fReg).addUserAssociation(contentType, anEditor);
-		assertArrayEquals("Missing editor association", new IEditorDescriptor[] { anEditor },
-				fReg.getEditors("blah.bug520239"));
+		assertArrayEquals(new IEditorDescriptor[] { anEditor }, fReg.getEditors("blah.bug520239"),
+				"Missing editor association");
 
 		contentTypeManager.removeContentType(contentType.getId());
-		assertArrayEquals("No editor should be bound after contenttype removal", new IEditorDescriptor[0],
-				fReg.getEditors("blah.bug520239"));
+		assertArrayEquals(new IEditorDescriptor[0], fReg.getEditors("blah.bug520239"),
+				"No editor should be bound after contenttype removal");
 	}
 }

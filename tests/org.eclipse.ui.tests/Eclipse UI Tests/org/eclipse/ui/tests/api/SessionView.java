@@ -17,7 +17,7 @@ package org.eclipse.ui.tests.api;
 import org.eclipse.ui.IMemento;
 import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IViewSite;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 
 /**
  * This view is used to test the creation and restoration of
@@ -81,38 +81,38 @@ public class SessionView extends MockViewPart {
 	public void testMementoState() {
 		// Verify that the memento was passed to us in
 		// constructor.
-		Assert.assertNotNull(memento);
+		Assertions.assertNotNull(memento);
 
 		// Read float.
 		Float bigFloat = memento.getFloat("float");
-		Assert.assertNotNull(bigFloat);
-		Assert.assertEquals(bigFloat.floatValue(), 0.50f, 0.0001);
+		Assertions.assertNotNull(bigFloat);
+		Assertions.assertEquals(bigFloat.floatValue(), 0.50f, 0.0001);
 
 		// Read int.
 		Integer bigInt = memento.getInteger("integer");
-		Assert.assertEquals(bigInt, Integer.valueOf(50));
+		Assertions.assertEquals(bigInt, Integer.valueOf(50));
 
 		// Read string.
 		String str = memento.getString("string");
-		Assert.assertEquals(str, "50");
+		Assertions.assertEquals(str, "50");
 
 		// Read single child.
 		IMemento child = memento.getChild("single");
-		Assert.assertNotNull(child);
+		Assertions.assertNotNull(child);
 		bigInt = child.getInteger("id");
-		Assert.assertEquals(bigInt, Integer.valueOf(1));
+		Assertions.assertEquals(bigInt, Integer.valueOf(1));
 
 		// Read multiple children.
 		bigInt = memento.getInteger("multiple.count");
-		Assert.assertNotNull(bigInt);
+		Assertions.assertNotNull(bigInt);
 		int count = bigInt.intValue();
 		IMemento[] children = memento.getChildren("multiple");
-		Assert.assertEquals(count, children.length);
+		Assertions.assertEquals(count, children.length);
 		for (int nX = 0; nX < count; nX++) {
 			child = children[nX];
-			Assert.assertNotNull(child);
+			Assertions.assertNotNull(child);
 			bigInt = child.getInteger("id");
-			Assert.assertEquals(bigInt, Integer.valueOf(nX));
+			Assertions.assertEquals(bigInt, Integer.valueOf(nX));
 		}
 	}
 }

@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.intro;
 
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.internal.Workbench;
@@ -22,9 +22,9 @@ import org.eclipse.ui.internal.intro.IntroDescriptor;
 import org.eclipse.ui.intro.IIntroPart;
 import org.eclipse.ui.tests.api.IWorkbenchPartTest;
 import org.eclipse.ui.tests.api.MockPart;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.0
@@ -55,13 +55,13 @@ public class NoIntroPartTest extends IWorkbenchPartTest {
 		assertNull(part);
 	}
 
-	@Before
+	@BeforeEach
 	public final void removeIntroDescriptor() throws Exception {
 		oldDesc = Workbench.getInstance().getIntroDescriptor();
 		Workbench.getInstance().setIntroDescriptor(null);
 	}
 
-	@After
+	@AfterEach
 	public final void restoreIntroDescriptor() throws Exception {
 		Workbench.getInstance().setIntroDescriptor(oldDesc);
 	}

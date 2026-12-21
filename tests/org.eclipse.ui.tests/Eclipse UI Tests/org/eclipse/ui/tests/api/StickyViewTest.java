@@ -16,9 +16,9 @@ package org.eclipse.ui.tests.api;
 
 import static org.eclipse.ui.tests.harness.util.UITestUtil.openTestWindow;
 import static org.eclipse.ui.tests.harness.util.UITestUtil.processEvents;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
@@ -37,25 +37,24 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.util.PrefUtil;
 import org.eclipse.ui.part.FileEditorInput;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
 import org.eclipse.ui.tests.harness.util.FileUtil;
-import org.eclipse.ui.tests.harness.util.PreferenceMementoRule;
+import org.eclipse.ui.tests.harness.util.PreferenceMementoExtension;
 import org.eclipse.ui.views.IStickyViewDescriptor;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 /**
  * @since 3.0
  */
+@ExtendWith(CloseTestWindowsExtension.class)
 public class StickyViewTest {
 
-	@Rule
-	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
-
-	@Rule
-	public final PreferenceMementoRule preferenceMemento = new PreferenceMementoRule();
+	@RegisterExtension
+	public final PreferenceMementoExtension preferenceMemento = new PreferenceMementoExtension();
 
 	private IWorkbenchWindow window;
 
@@ -111,7 +110,7 @@ public class StickyViewTest {
 		IViewPart[] stack = page.getViewStack(part1);
 
 		for (IViewPart element : stack) {
-			assertTrue(element.getTitle(), ViewUtils.isSticky(element));
+			assertTrue(ViewUtils.isSticky(element), element.getTitle());
 		}
 	}
 
@@ -121,7 +120,7 @@ public class StickyViewTest {
 	 * @throws PartInitException
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void XXXtestClosableFlag() throws PartInitException {
 		//explicit closeable = true
 		testCloseable("org.eclipse.ui.tests.api.StickyViewRight1", true);
@@ -132,7 +131,7 @@ public class StickyViewTest {
 	}
 
 	@Test
-	@Ignore
+	@Disabled
 	public void XXXtestMoveableFlag() throws PartInitException {
 		//explicit closeable = true
 		testMoveable("org.eclipse.ui.tests.api.StickyViewRight1", true);
@@ -278,7 +277,7 @@ public class StickyViewTest {
 	 * @since 3.2
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void XXXtestPerspectiveViewToolBarVisible() throws Throwable {
 		// These tests are hard-wired to the pre-3.3 zoom behaviour
 		// Run them anyway to ensure that we preserve the 3.0 mechanism
@@ -305,7 +304,7 @@ public class StickyViewTest {
 			IFile test01 = FileUtil.createFile("test01.txt", proj);
 
 			// make sure the view is active
-			assertNotNull("The view must exist", viewRef.getPart(true));
+			assertNotNull(viewRef.getPart(true), "The view must exist");
 			page.activate(viewRef.getPart(true));
 
 
@@ -319,7 +318,7 @@ public class StickyViewTest {
 			// open the editor and zoom it.
 			editor = page.openEditor(new FileEditorInput(test01), registry
 					.getDefaultEditor(test01.getName()).getId());
-			assertNotNull("must have my editor", editor);
+			assertNotNull(editor, "must have my editor");
 
 			IWorkbenchPartReference ref = page.getReference(editor);
 			page.toggleZoom(ref);
@@ -359,7 +358,7 @@ public class StickyViewTest {
 		}
 	}
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		window = openTestWindow();
 		page = window.getActivePage();

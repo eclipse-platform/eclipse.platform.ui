@@ -27,7 +27,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.ui.IWorkbenchActionConstants;
 import org.eclipse.ui.IWorkbenchPart;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 
 /**
  * An ElementViewPart shows a bunch of elements in a list
@@ -147,7 +147,7 @@ public class ListView extends MockViewPart implements IMenuListener {
 	 * Tests that the menu mgr contains the expected actions.
 	 */
 	public void verifyActions(IMenuManager menuMgr) {
-		Assert.assertNotNull(menuMgr.find(ADD_ACTION_ID));
+		Assertions.assertNotNull(menuMgr.find(ADD_ACTION_ID));
 	}
 
 	public void addStandardItems() {

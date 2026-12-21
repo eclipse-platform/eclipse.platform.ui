@@ -13,18 +13,18 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 
 import org.eclipse.ui.IActionDelegate2;
 import org.eclipse.ui.IWorkbenchWindowActionDelegate;
 import org.eclipse.ui.tests.harness.util.ActionUtil;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests the lifecycle for a window action delegate.
@@ -50,10 +50,10 @@ public class IWorkbenchWindowActionDelegateTest extends IActionDelegateTest {
 	public void testLazyInit() {
 		// Action set shouldn't be shown / initialized on startup
 		int count = NotInitializedWorkbenchWindowActionDelegate.INIT_COUNT.intValue();
-		assertEquals("Expected to see zero inits of invisible delegates", 0, count);
+		assertEquals(0, count, "Expected to see zero inits of invisible delegates");
 		// So far we don't have tests for that, so let assume this is also true
 		count = NotInitializedWorkbenchWindowActionDelegate.INSTANCE_COUNT.intValue();
-		assertEquals("Expected to see zero instances of invisible delegates", 0, count);
+		assertEquals(0, count, "Expected to see zero instances of invisible delegates");
 	}
 
 	/**
@@ -68,7 +68,7 @@ public class IWorkbenchWindowActionDelegateTest extends IActionDelegateTest {
 
 	// Bug 48799.  Commented out testDispose to avoid a test failure.  This should be a temporary solution.
 	@Test
-	@Ignore("Bug 48799")
+	@Disabled("Bug 48799")
 	public void testDispose() throws Throwable {
 		// Run the action.
 		testRun();
@@ -90,7 +90,7 @@ public class IWorkbenchWindowActionDelegateTest extends IActionDelegateTest {
 	 * and IActionDelegate2.
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void XXXtestDisposeWorkbenchWindowActionDelegateBug81422() {
 		String id = MockWorkbenchWindowActionDelegate.SET_ID;
 		fPage.showActionSet(id);

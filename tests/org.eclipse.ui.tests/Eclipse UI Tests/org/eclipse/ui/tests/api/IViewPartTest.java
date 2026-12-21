@@ -13,15 +13,15 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.ui.ISaveablePart;
 import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.tests.harness.util.CallHistory;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * This is a test for IViewPart.  Since IViewPart is an
@@ -56,7 +56,7 @@ public class IViewPartTest extends IWorkbenchPartTest {
 	 * @see ISaveablePart#isSaveOnCloseNeeded()
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void XXXtestOpenAndCloseSaveNotNeeded() throws Throwable {
 		// Open a part.
 		SaveableMockViewPart part = (SaveableMockViewPart) fPage.showView(SaveableMockViewPart.ID);
