@@ -34,7 +34,7 @@ import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IViewSite;
 import org.eclipse.ui.internal.WorkbenchImages;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 
 public class MockViewPart extends MockWorkbenchPart implements IViewPart {
 	public static String ID = "org.eclipse.ui.tests.api.MockViewPart";
@@ -155,8 +155,7 @@ public class MockViewPart extends MockWorkbenchPart implements IViewPart {
 		// time the part is disposed. (Changing this behavior would be a
 		// breaking change for some
 		// clients).
-		Assert.assertTrue("Contribution items should not be removed from the site until after the part is disposed",
-				getViewSite().getActionBars().getToolBarManager().find(toolbarItem.getId()) == toolbarItem);
+		Assertions.assertTrue(getViewSite().getActionBars().getToolBarManager().find(toolbarItem.getId()) == toolbarItem, "Contribution items should not be removed from the site until after the part is disposed");
 		super.dispose();
 	}
 

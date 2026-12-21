@@ -21,20 +21,18 @@ import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchPart2;
 import org.eclipse.ui.IWorkbenchPartConstants;
 import org.eclipse.ui.IWorkbenchWindow;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * @since 3.0
  */
+@ExtendWith(CloseTestWindowsExtension.class)
 public class OverriddenTitleTest {
-
-	@Rule
-	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
 
 	IWorkbenchWindow window;
 
@@ -62,7 +60,7 @@ public class OverriddenTitleTest {
 		}
 	};
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		window = openTestWindow();
 		page = window.getActivePage();
@@ -74,7 +72,7 @@ public class OverriddenTitleTest {
 		contentChangeEvent = false;
 	}
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		view.removePropertyListener(propertyListener);
 		page.hideView(view);
@@ -83,12 +81,11 @@ public class OverriddenTitleTest {
 	private static void verifySettings(IWorkbenchPart2 part,
 			String expectedTitle, String expectedPartName,
 			String expectedContentDescription) throws Exception {
-		Assert.assertEquals("Incorrect view title", expectedTitle, part
-				.getTitle());
-		Assert.assertEquals("Incorrect part name", expectedPartName, part
-				.getPartName());
-		Assert.assertEquals("Incorrect content description",
-				expectedContentDescription, part.getContentDescription());
+		Assertions.assertEquals(expectedTitle, part
+				.getTitle(), "Incorrect view title");
+		Assertions.assertEquals(expectedPartName, part
+				.getPartName(), "Incorrect part name");
+		Assertions.assertEquals(expectedContentDescription, part.getContentDescription(), "Incorrect content description");
 	}
 
 	private void verifySettings(String expectedTitle, String expectedPartName,
@@ -107,16 +104,15 @@ public class OverriddenTitleTest {
 	private void verifyEvents(boolean titleEvent, boolean nameEvent,
 			boolean descriptionEvent) {
 		if (titleEvent) {
-			Assert.assertEquals("Missing title change event", titleEvent,
-					titleChangeEvent);
+			Assertions.assertEquals(titleEvent,
+					titleChangeEvent, "Missing title change event");
 		}
 		if (nameEvent) {
-			Assert.assertEquals("Missing name change event", nameEvent,
-					nameChangeEvent);
+			Assertions.assertEquals(nameEvent,
+					nameChangeEvent, "Missing name change event");
 		}
 		if (descriptionEvent) {
-			Assert.assertEquals("Missing content description event",
-					descriptionEvent, contentChangeEvent);
+			Assertions.assertEquals(descriptionEvent, contentChangeEvent, "Missing content description event");
 		}
 	}
 

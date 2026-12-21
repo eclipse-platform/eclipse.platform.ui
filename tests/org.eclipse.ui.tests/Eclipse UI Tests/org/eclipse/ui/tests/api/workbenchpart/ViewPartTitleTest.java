@@ -21,22 +21,20 @@ import org.eclipse.ui.IWorkbenchPart2;
 import org.eclipse.ui.IWorkbenchPartConstants;
 import org.eclipse.ui.IWorkbenchPartReference;
 import org.eclipse.ui.IWorkbenchWindow;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Tests bug 56822 -- NPE thrown when setTitle(null) is called.
  *
  * @since 3.0
  */
+@ExtendWith(CloseTestWindowsExtension.class)
 public class ViewPartTitleTest {
-
-	@Rule
-	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
 
 	IWorkbenchWindow window;
 
@@ -66,7 +64,7 @@ public class ViewPartTitleTest {
 		}
 	};
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		window = openTestWindow();
 		page = window.getActivePage();
@@ -79,7 +77,7 @@ public class ViewPartTitleTest {
 		contentChangeEvent = false;
 	}
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		view.removePropertyListener(propertyListener);
 		page.hideView(view);
@@ -88,19 +86,16 @@ public class ViewPartTitleTest {
 	private void verifySettings(IWorkbenchPart2 part, String expectedTitle,
 			String expectedPartName, String expectedContentDescription)
 			throws Exception {
-		Assert.assertEquals("Incorrect view title", expectedTitle, part
-				.getTitle());
-		Assert.assertEquals("Incorrect part name", expectedPartName, part
-				.getPartName());
-		Assert.assertEquals("Incorrect content description",
-				expectedContentDescription, part.getContentDescription());
+		Assertions.assertEquals(expectedTitle, part
+				.getTitle(), "Incorrect view title");
+		Assertions.assertEquals(expectedPartName, part
+				.getPartName(), "Incorrect part name");
+		Assertions.assertEquals(expectedContentDescription, part.getContentDescription(), "Incorrect content description");
 
-		Assert.assertEquals("Incorrect title in view reference", expectedTitle,
-				ref.getTitle());
-		Assert.assertEquals("Incorrect part name in view reference",
-				expectedPartName, ref.getPartName());
-		Assert.assertEquals("Incorrect content description in view reference",
-				expectedContentDescription, ref.getContentDescription());
+		Assertions.assertEquals(expectedTitle,
+				ref.getTitle(), "Incorrect title in view reference");
+		Assertions.assertEquals(expectedPartName, ref.getPartName(), "Incorrect part name in view reference");
+		Assertions.assertEquals(expectedContentDescription, ref.getContentDescription(), "Incorrect content description in view reference");
 	}
 
 	private void verifySettings(String expectedTitle, String expectedPartName,
@@ -119,16 +114,15 @@ public class ViewPartTitleTest {
 	private void verifyEvents(boolean titleEvent, boolean nameEvent,
 			boolean descriptionEvent) {
 		if (titleEvent) {
-			Assert.assertEquals("Missing title change event", titleEvent,
-					titleChangeEvent);
+			Assertions.assertEquals(titleEvent,
+					titleChangeEvent, "Missing title change event");
 		}
 		if (nameEvent) {
-			Assert.assertEquals("Missing name change event", nameEvent,
-					nameChangeEvent);
+			Assertions.assertEquals(nameEvent,
+					nameChangeEvent, "Missing name change event");
 		}
 		if (descriptionEvent) {
-			Assert.assertEquals("Missing content description event",
-					descriptionEvent, contentChangeEvent);
+			Assertions.assertEquals(descriptionEvent, contentChangeEvent, "Missing content description event");
 		}
 	}
 

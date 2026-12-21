@@ -21,22 +21,20 @@ import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchPartConstants;
 import org.eclipse.ui.IWorkbenchPartReference;
 import org.eclipse.ui.IWorkbenchWindow;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 
 /**
  * @since 3.0
  */
+@ExtendWith(CloseTestWindowsExtension.class)
 public class RawIViewPartTest {
-
-	@Rule
-	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
 
 	IWorkbenchWindow window;
 
@@ -66,7 +64,7 @@ public class RawIViewPartTest {
 		}
 	};
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		window = openTestWindow();
 		page = window.getActivePage();
@@ -80,7 +78,7 @@ public class RawIViewPartTest {
 		contentChangeEvent = false;
 	}
 
-	@After
+	@AfterEach
 	public final void tearDown() throws Exception {
 		view.removePropertyListener(propertyListener);
 		page.hideView(view);
@@ -89,15 +87,13 @@ public class RawIViewPartTest {
 	private void verifySettings(IWorkbenchPart part, String expectedTitle,
 			String expectedPartName, String expectedContentDescription)
 			throws Exception {
-		Assert.assertEquals("Incorrect view title", expectedTitle, part
-				.getTitle());
+		Assertions.assertEquals(expectedTitle, part
+				.getTitle(), "Incorrect view title");
 
-		Assert.assertEquals("Incorrect title in view reference", expectedTitle,
-				ref.getTitle());
-		Assert.assertEquals("Incorrect part name in view reference",
-				expectedPartName, ref.getPartName());
-		Assert.assertEquals("Incorrect content description in view reference",
-				expectedContentDescription, ref.getContentDescription());
+		Assertions.assertEquals(expectedTitle,
+				ref.getTitle(), "Incorrect title in view reference");
+		Assertions.assertEquals(expectedPartName, ref.getPartName(), "Incorrect part name in view reference");
+		Assertions.assertEquals(expectedContentDescription, ref.getContentDescription(), "Incorrect content description in view reference");
 	}
 
 	private void verifySettings(String expectedTitle, String expectedPartName,
@@ -116,16 +112,15 @@ public class RawIViewPartTest {
 	private void verifyEvents(boolean titleEvent, boolean nameEvent,
 			boolean descriptionEvent) {
 		if (titleEvent) {
-			Assert.assertEquals("Missing title change event", titleEvent,
-					titleChangeEvent);
+			Assertions.assertEquals(titleEvent,
+					titleChangeEvent, "Missing title change event");
 		}
 		if (nameEvent) {
-			Assert.assertEquals("Missing name change event", nameEvent,
-					nameChangeEvent);
+			Assertions.assertEquals(nameEvent,
+					nameChangeEvent, "Missing name change event");
 		}
 		if (descriptionEvent) {
-			Assert.assertEquals("Missing content description event",
-					descriptionEvent, contentChangeEvent);
+			Assertions.assertEquals(descriptionEvent, contentChangeEvent, "Missing content description event");
 		}
 	}
 
@@ -136,7 +131,7 @@ public class RawIViewPartTest {
 	}
 
 	@Test
-	@Ignore
+	@Disabled
 	public void XXXtestCustomTitle() throws Throwable {
 		view.setTitle("CustomTitle");
 		verifySettings("CustomTitle", "RawIViewPart", "CustomTitle");
@@ -148,7 +143,7 @@ public class RawIViewPartTest {
 	 * as the default part name
 	 */
 	@Test
-	@Ignore
+	@Disabled
 	public void XXXtestEmptyContentDescription() throws Throwable {
 		view.setTitle("RawIViewPart");
 		verifySettings("RawIViewPart", "RawIViewPart", "");

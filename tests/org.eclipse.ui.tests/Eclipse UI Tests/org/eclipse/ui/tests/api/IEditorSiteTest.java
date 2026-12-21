@@ -13,7 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
@@ -23,7 +23,7 @@ import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.tests.harness.util.FileUtil;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class IEditorSiteTest extends IWorkbenchPartSiteTest {
 

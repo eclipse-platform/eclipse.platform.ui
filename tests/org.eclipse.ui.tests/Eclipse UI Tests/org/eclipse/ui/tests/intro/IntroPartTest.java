@@ -13,8 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.intro;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 
@@ -28,9 +28,9 @@ import org.eclipse.ui.intro.IIntroPart;
 import org.eclipse.ui.tests.api.IWorkbenchPartTest;
 import org.eclipse.ui.tests.api.MockPart;
 import org.eclipse.ui.tests.harness.util.CallHistory;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 3.0
@@ -89,7 +89,7 @@ public class IntroPartTest extends IWorkbenchPartTest {
 		closePart(fPage, part);
 	}
 
-	@Before
+	@BeforeEach
 	public final void setIntroDescriptor() throws Exception {
 		oldDesc = Workbench.getInstance().getIntroDescriptor();
 		IntroDescriptor testDesc = getIntroDesc();
@@ -101,7 +101,7 @@ public class IntroPartTest extends IWorkbenchPartTest {
 				.getIntroRegistry().getIntro("org.eclipse.ui.testintro");
 	}
 
-	@After
+	@AfterEach
 	public final void restoreIntroDescriptor() throws Exception {
 		Workbench.getInstance().setIntroDescriptor(oldDesc);
 	}
