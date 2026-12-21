@@ -13,9 +13,9 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
@@ -33,7 +33,7 @@ import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.e4.compatibility.ModeledPageLayout;
 import org.eclipse.ui.internal.registry.IActionSetDescriptor;
 import org.eclipse.ui.internal.registry.PerspectiveRegistry;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Setting up the page of a window applies the <code>perspectiveExtensions</code>
@@ -51,10 +51,10 @@ public class ModelPerspectiveActionSetTest {
 	public void testInitiallyVisibleActionSetsAreNotActivated() {
 		// without such an action set nothing could leak and the test would pass for the
 		// wrong reason
-		assertTrue("the workbench must offer initially visible action sets besides the contributed one",
-				Arrays.stream(WorkbenchPlugin.getDefault().getActionSetRegistry().getActionSets())
+		assertTrue(Arrays.stream(WorkbenchPlugin.getDefault().getActionSetRegistry().getActionSets())
 						.filter(IActionSetDescriptor::isInitiallyVisible)
-						.anyMatch(actionSet -> !CONTRIBUTED_ACTION_SET_ID.equals(actionSet.getId())));
+						.anyMatch(actionSet -> !CONTRIBUTED_ACTION_SET_ID.equals(actionSet.getId())),
+				"the workbench must offer initially visible action sets besides the contributed one");
 
 		Workbench workbench = (Workbench) PlatformUI.getWorkbench();
 		EModelService modelService = workbench.getService(EModelService.class);
@@ -76,20 +76,20 @@ public class ModelPerspectiveActionSetTest {
 		// is set up, just like one restored from the persisted model on startup
 		registry.createDescriptor(perspective);
 		IPerspectiveDescriptor descriptor = registry.findPerspectiveWithId(PERSPECTIVE_ID);
-		assertNotNull("the model contributed perspective must be registered", descriptor);
+		assertNotNull(descriptor, "the model contributed perspective must be registered");
 
 		IWorkbenchWindow workbenchWindow = null;
 		try {
 			workbenchWindow = workbench.openWorkbenchWindow(workbench.getDefaultPageInput(), descriptor, window, true);
-			assertEquals("the page must have been set up over the model contributed perspective", PERSPECTIVE_ID,
-					workbenchWindow.getActivePage().getPerspective().getId());
+			assertEquals(PERSPECTIVE_ID, workbenchWindow.getActivePage().getPerspective().getId(),
+					"the page must have been set up over the model contributed perspective");
 
 			// the contributed action set is initially visible as well, so it also covers
 			// that such a contribution is not mistaken for one of the seeded tags
 			List<String> actionSetTags = perspective.getTags().stream()
 					.filter(tag -> tag.startsWith(ModeledPageLayout.ACTION_SET_TAG)).toList();
-			assertEquals("only the action set contributed by the perspective extension may be activated",
-					List.of(ModeledPageLayout.ACTION_SET_TAG + CONTRIBUTED_ACTION_SET_ID), actionSetTags);
+			assertEquals(List.of(ModeledPageLayout.ACTION_SET_TAG + CONTRIBUTED_ACTION_SET_ID), actionSetTags,
+					"only the action set contributed by the perspective extension may be activated");
 		} finally {
 			if (workbenchWindow != null) {
 				workbenchWindow.close();

@@ -13,12 +13,12 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.ui.internal.WorkbenchPlugin;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test to ensure that <code>WorkbenchPlugin.createExtension()</code> will only
@@ -33,6 +33,6 @@ public class Bug42616Test {
 	public void testErrorCondition() {
 		CoreException e = assertThrows(CoreException.class, () -> WorkbenchPlugin.createExtension(null, null));
 		// ensure that exception has a root cause.
-		assertNotNull("Cause is null", e.getStatus().getException());
+		assertNotNull(e.getStatus().getException(), "Cause is null");
 	}
 }

@@ -13,7 +13,7 @@ package org.eclipse.ui.tests.api;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.Assume.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -25,7 +25,7 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class WorkbenchPluginTest {
 	/**
@@ -39,8 +39,8 @@ public class WorkbenchPluginTest {
 
 	@Test
 	public void testGetImageRegistryFromAdditionalDisplay() {
-		assumeFalse("multiple displays are not allowed on Linux", OS.isLinux());
-		assumeFalse("multiple displays are not allowed on MaxOS", OS.isMac());
+		assumeFalse(OS.isLinux(), "multiple displays are not allowed on Linux");
+		assumeFalse(OS.isMac(), "multiple displays are not allowed on MaxOS");
 
 		String dummyFilename = "test"; //$NON-NLS-1$
 		Display displayInOtherThread = initializeDisplayInOtherThread();

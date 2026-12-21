@@ -14,14 +14,14 @@
 
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.ui.BasicWorkingSetElementAdapter;
 import org.eclipse.ui.tests.menus.ObjectContributionClasses;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests BasicWorkingSetElementAdapter.
@@ -33,13 +33,13 @@ public class IWorkingSetElementAdapterTests {
 	String data = "org.eclipse.ui.tests.menus.ObjectContributionClasses$ICommon;adapt=true,org.eclipse.ui.tests.menus.ObjectContributionClasses$IF;adapt=true";
 	BasicWorkingSetElementAdapter adapter;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		adapter = new BasicWorkingSetElementAdapter();
 		adapter.setInitializationData(null, "class", data);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		adapter.dispose();
 	}

@@ -13,11 +13,11 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.e4.ui.model.application.MApplication;
 import org.eclipse.e4.ui.model.application.ui.basic.MTrimmedWindow;
@@ -31,7 +31,7 @@ import org.eclipse.ui.internal.IWorkbenchConstants;
 import org.eclipse.ui.internal.Workbench;
 import org.eclipse.ui.internal.WorkbenchWindow;
 import org.eclipse.ui.tests.harness.util.EmptyPerspective;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests which main menu stays in the model of a workbench window when the
@@ -57,11 +57,11 @@ public class WorkbenchWindowMainMenuTest {
 		IWorkbenchWindow workbenchWindow = null;
 		try {
 			workbenchWindow = workbench.openWorkbenchWindow(workbench.getDefaultPageInput(), descriptor, window, true);
-			assertSame("the main menu of the application model must be used", mainMenu, window.getMainMenu());
+			assertSame(mainMenu, window.getMainMenu(), "the main menu of the application model must be used");
 
-			assertTrue("the window must close", workbenchWindow.close());
+			assertTrue(workbenchWindow.close(), "the window must close");
 			workbenchWindow = null;
-			assertSame("the main menu of the application model must be kept", mainMenu, window.getMainMenu());
+			assertSame(mainMenu, window.getMainMenu(), "the main menu of the application model must be kept");
 		} finally {
 			if (workbenchWindow != null) {
 				workbenchWindow.close();
@@ -80,13 +80,13 @@ public class WorkbenchWindowMainMenuTest {
 		MWindow window = ((WorkbenchWindow) workbenchWindow).getModel();
 		try {
 			MMenu mainMenu = window.getMainMenu();
-			assertNotNull("the workbench window must create a main menu", mainMenu);
-			assertEquals("the main menu must be the one of the workbench window", IWorkbenchConstants.MAIN_MENU_ID,
-					mainMenu.getElementId());
+			assertNotNull(mainMenu, "the workbench window must create a main menu");
+			assertEquals(IWorkbenchConstants.MAIN_MENU_ID, mainMenu.getElementId(),
+					"the main menu must be the one of the workbench window");
 
-			assertTrue("the window must close", workbenchWindow.close());
+			assertTrue(workbenchWindow.close(), "the window must close");
 			workbenchWindow = null;
-			assertNull("the main menu created by the workbench window must be removed", window.getMainMenu());
+			assertNull(window.getMainMenu(), "the main menu created by the workbench window must be removed");
 		} finally {
 			if (workbenchWindow != null) {
 				workbenchWindow.close();

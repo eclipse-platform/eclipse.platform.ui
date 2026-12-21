@@ -13,15 +13,15 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.api;
 
-import static org.junit.Assert.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.WorkbenchException;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * A set of tests for multiple monitor situations that ensures interactions are
@@ -33,7 +33,7 @@ public class MultipleWindowsTest {
 	IWorkbenchWindow win1;
 	IWorkbenchWindow win2;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws WorkbenchException {
 		IWorkbench wb = PlatformUI.getWorkbench();
 		win1 = wb.openWorkbenchWindow(null);
@@ -41,7 +41,7 @@ public class MultipleWindowsTest {
 		assertNotSame(win1, win2);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		if (win1 != null) {
 			win1.close();

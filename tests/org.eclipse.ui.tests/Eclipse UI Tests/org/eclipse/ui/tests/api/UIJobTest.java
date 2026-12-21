@@ -24,25 +24,23 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.progress.UIJob;
-import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * @since 3.1
  */
+@ExtendWith(CloseTestWindowsExtension.class)
 public class UIJobTest {
-
-	@Rule
-	public final CloseTestWindowsRule closeTestWindows = new CloseTestWindowsRule();
 
 	protected IWorkbenchWindow fWindow;
 
 	protected IWorkbenchPage fPage;
 
-	@Before
+	@BeforeEach
 	public final void setUp() throws Exception {
 		fWindow = openTestWindow();
 		fPage = fWindow.getActivePage();
@@ -138,19 +136,16 @@ public class UIJobTest {
 			long finalTime = System.currentTimeMillis();
 
 			// Ensure that we slept for at least 200ms
-			Assert.assertTrue("We tried to sleep the UI thread, but it woke up too early. ",
-					finalTime - currentTime >= 200);
+			Assertions.assertTrue(finalTime - currentTime >= 200, "We tried to sleep the UI thread, but it woke up too early. ");
 
-			Assert.assertTrue("""
+			Assertions.assertTrue(backgroundThreadStarted, """
 				Background thread did not start, so there was no possibility\s\
 				of testing whether its behavior was correct. This is not a test failure.\s\
-				It means we were unable to run the test.\s""",
-					backgroundThreadStarted);
+				It means we were unable to run the test.\s""");
 
-			Assert.assertFalse("A UI job somehow ran to completion while the UI thread was blocked", uiJobFinished);
-			Assert.assertFalse("Background job managed to run to completion, even though it joined a UI thread that still hasn't finished",
-					backgroundThreadFinished);
-			Assert.assertFalse("Background thread was interrupted", backgroundThreadInterrupted);
+			Assertions.assertFalse(uiJobFinished, "A UI job somehow ran to completion while the UI thread was blocked");
+			Assertions.assertFalse(backgroundThreadFinished, "Background job managed to run to completion, even though it joined a UI thread that still hasn't finished");
+			Assertions.assertFalse(backgroundThreadInterrupted, "Background thread was interrupted");
 
 			// Now run the event loop. Give the asyncExec a chance to run.
 			//Use the display provided by the shell if possible
@@ -169,21 +164,18 @@ public class UIJobTest {
 			}
 
 			// Now that the event queue is empty, check that our final state is okay.
-			Assert.assertTrue("Background thread did not finish (possible deadlock)", backgroundThreadFinished);
-			Assert.assertTrue("Test job did not finish (possible deadlock)", uiJobFinished);
-			Assert.assertFalse("Background thread was interrupted ", backgroundThreadInterrupted);
-			Assert.assertFalse("Background thread finished before the UIJob, even though the background thread was supposed to be waiting for the UIJob",
-					backgroundThreadFinishedBeforeUIJob);
+			Assertions.assertTrue(backgroundThreadFinished, "Background thread did not finish (possible deadlock)");
+			Assertions.assertTrue(uiJobFinished, "Test job did not finish (possible deadlock)");
+			Assertions.assertFalse(backgroundThreadInterrupted, "Background thread was interrupted ");
+			Assertions.assertFalse(backgroundThreadFinishedBeforeUIJob, "Background thread finished before the UIJob, even though the background thread was supposed to be waiting for the UIJob");
 
 			// This is the whole point of the test: ensure that the background job actually waited for the UI job
 			// to run to completion.
-			Assert.assertFalse("Background thread finished before the UIJob, even though the background thread was supposed to be waiting for the UIJob",
-					backgroundThreadFinishedBeforeUIJob);
+			Assertions.assertFalse(backgroundThreadFinishedBeforeUIJob, "Background thread finished before the UIJob, even though the background thread was supposed to be waiting for the UIJob");
 
 			// Paranoia check: this is really the same test as above, but it confirms that both
 			// threads agreed on the answer.
-			Assert.assertTrue("Background thread finished before the UIJob, even though the background thread was supposed to be waiting for the UIJob",
-					uiJobFinishedBeforeBackgroundThread);
+			Assertions.assertTrue(uiJobFinishedBeforeBackgroundThread, "Background thread finished before the UIJob, even though the background thread was supposed to be waiting for the UIJob");
 		} finally {
 
 		}
