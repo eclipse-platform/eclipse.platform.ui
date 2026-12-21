@@ -13,7 +13,8 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.datatransfer;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.ui.internal.WorkbenchPlugin;
@@ -61,77 +62,57 @@ public class ImportExportWizardsCategoryTests {
 	public void testImportNoCategoryProvided(){
 		IWizardCategory otherCategory = importRoot.findCategory(IPath.fromOSString(
 				WizardsRegistryReader.UNCATEGORIZED_WIZARD_CATEGORY));
-		if (otherCategory != null){
-			IWizardDescriptor wizardDesc =
-				otherCategory.findWizard(WIZARD_ID_IMPORT_NO_CATEGORY);
-			assertTrue(wizardDesc != null,
-					"Could not find wizard with id" + WIZARD_ID_IMPORT_NO_CATEGORY+ "in Other category.");
-			return;
-		}
-		assertTrue(false, "Could not find Other category");
+		assertNotNull(otherCategory, "Could not find Other category");
+		IWizardDescriptor wizardDesc = otherCategory.findWizard(WIZARD_ID_IMPORT_NO_CATEGORY);
+		assertNotNull(wizardDesc,
+				"Could not find wizard with id " + WIZARD_ID_IMPORT_NO_CATEGORY + " in Other category.");
 	}
 
 	@Test
 	public void testImportCategoryDoesNotExist(){
 		IWizardCategory otherCategory = importRoot.findCategory(IPath.fromOSString(
 				WizardsRegistryReader.UNCATEGORIZED_WIZARD_CATEGORY));
-		if (otherCategory != null){
-			IWizardDescriptor wizardDesc =
-				otherCategory.findWizard(WIZARD_ID_IMPORT_INVALID_CATEGORY);
-			assertTrue(wizardDesc != null,
-					"Could not find wizard with id" + WIZARD_ID_IMPORT_INVALID_CATEGORY+ "in Other category.");
-			return;
-		}
-		assertTrue(false, "Could not find Other category");
+		assertNotNull(otherCategory, "Could not find Other category");
+		IWizardDescriptor wizardDesc = otherCategory.findWizard(WIZARD_ID_IMPORT_INVALID_CATEGORY);
+		assertNotNull(wizardDesc,
+				"Could not find wizard with id " + WIZARD_ID_IMPORT_INVALID_CATEGORY + " in Other category.");
 	}
 
 	@Test
 	public void testImportAddToNewCategory(){
 		IWizardCategory newCategory = importRoot.findCategory(
 				IPath.fromOSString(WIZARD_IMPORT_NEW_CATEGORY));
-		if (newCategory != null){
-			IWizardDescriptor wizardDesc =
-				newCategory.findWizard(WIZARD_ID_IMPORT_NEW_CATEGORY);
-			assertTrue(wizardDesc != null,
-					"Could not find wizard with id" + WIZARD_ID_IMPORT_NEW_CATEGORY+ "in category " + WIZARD_IMPORT_NEW_CATEGORY);
-			return;
-		}
-		assertTrue(false, "Could not find category named " + WIZARD_IMPORT_NEW_CATEGORY);
+		assertNotNull(newCategory, "Could not find category named " + WIZARD_IMPORT_NEW_CATEGORY);
+		IWizardDescriptor wizardDesc = newCategory.findWizard(WIZARD_ID_IMPORT_NEW_CATEGORY);
+		assertNotNull(wizardDesc,
+				"Could not find wizard with id " + WIZARD_ID_IMPORT_NEW_CATEGORY + " in category " + WIZARD_IMPORT_NEW_CATEGORY);
 	}
 
 	@Test
 	public void testImportAddToParentedCategory(){
 		IWizardCategory newCategory = importRoot.findCategory(
 				IPath.fromOSString(WIZARD_IMPORT_NEW_PARENTED_CATEGORY));
-		if (newCategory != null){
-			IWizardDescriptor wizardDesc =
-				newCategory.findWizard(WIZARD_ID_IMPORT_PARENTED_CATEGORY);
-			assertTrue(wizardDesc != null,
-					"Could not find wizard with id" + WIZARD_ID_IMPORT_PARENTED_CATEGORY+ "in category " + WIZARD_IMPORT_NEW_PARENTED_CATEGORY);
-			return;
-		}
-		assertTrue(false, "Could not find category named " + WIZARD_IMPORT_NEW_PARENTED_CATEGORY);
+		assertNotNull(newCategory, "Could not find category named " + WIZARD_IMPORT_NEW_PARENTED_CATEGORY);
+		IWizardDescriptor wizardDesc = newCategory.findWizard(WIZARD_ID_IMPORT_PARENTED_CATEGORY);
+		assertNotNull(wizardDesc,
+				"Could not find wizard with id " + WIZARD_ID_IMPORT_PARENTED_CATEGORY + " in category " + WIZARD_IMPORT_NEW_PARENTED_CATEGORY);
 	}
 
 	@Test
 	public void testImportDuplicateCategory(){
 		IWizardCategory newCategory = importRoot.findCategory(
 				IPath.fromOSString(WIZARD_IMPORT_DUPLICATE_CATEGORY));
-		if (newCategory != null){
-			IWizardDescriptor wizardDesc =
-				newCategory.findWizard(WIZARD_ID_IMPORT_DUPLICATE_CATEGORY);
-			assertTrue(wizardDesc != null,
-					"Could not find wizard with id" + WIZARD_ID_IMPORT_DUPLICATE_CATEGORY+ "in category " + WIZARD_IMPORT_DUPLICATE_CATEGORY);
-			return;
-		}
-		assertTrue(false, "Could not find category named " + WIZARD_IMPORT_DUPLICATE_CATEGORY);
+		assertNotNull(newCategory, "Could not find category named " + WIZARD_IMPORT_DUPLICATE_CATEGORY);
+		IWizardDescriptor wizardDesc = newCategory.findWizard(WIZARD_ID_IMPORT_DUPLICATE_CATEGORY);
+		assertNotNull(wizardDesc,
+				"Could not find wizard with id " + WIZARD_ID_IMPORT_DUPLICATE_CATEGORY + " in category " + WIZARD_IMPORT_DUPLICATE_CATEGORY);
 	}
 
 	@Test
 	public void testImportUsingExportCategory(){
 		IWizardCategory category = importRoot.findCategory(
 				IPath.fromOSString(WIZARD_EXPORT_NEW_CATEGORY));
-		assertTrue(category == null, "Import wizards should not have category named " + WIZARD_EXPORT_NEW_CATEGORY);
+		assertNull(category, "Import wizards should not have category named " + WIZARD_EXPORT_NEW_CATEGORY);
 	}
 
 	/* Export */
@@ -139,77 +120,57 @@ public class ImportExportWizardsCategoryTests {
 	public void testExportNoCategoryProvided(){
 		IWizardCategory otherCategory = exportRoot.findCategory(IPath.fromOSString(
 				WizardsRegistryReader.UNCATEGORIZED_WIZARD_CATEGORY));
-		if (otherCategory != null){
-			IWizardDescriptor wizardDesc =
-				otherCategory.findWizard(WIZARD_ID_EXPORT_NO_CATEGORY);
-			assertTrue(wizardDesc != null,
-					"Could not find wizard with id" + WIZARD_ID_EXPORT_NO_CATEGORY+ "in Other category.");
-			return;
-		}
-		assertTrue(false, "Could not find Other category");
+		assertNotNull(otherCategory, "Could not find Other category");
+		IWizardDescriptor wizardDesc = otherCategory.findWizard(WIZARD_ID_EXPORT_NO_CATEGORY);
+		assertNotNull(wizardDesc,
+				"Could not find wizard with id " + WIZARD_ID_EXPORT_NO_CATEGORY + " in Other category.");
 	}
 
 	@Test
 	public void testExportCategoryDoesNotExist(){
 		IWizardCategory otherCategory = exportRoot.findCategory(IPath.fromOSString(
 				WizardsRegistryReader.UNCATEGORIZED_WIZARD_CATEGORY));
-		if (otherCategory != null){
-			IWizardDescriptor wizardDesc =
-				otherCategory.findWizard(WIZARD_ID_EXPORT_INVALID_CATEGORY);
-			assertTrue(wizardDesc != null,
-					"Could not find wizard with id" + WIZARD_ID_EXPORT_INVALID_CATEGORY+ "in Other category.");
-			return;
-		}
-		assertTrue(false, "Could not find Other category");
+		assertNotNull(otherCategory, "Could not find Other category");
+		IWizardDescriptor wizardDesc = otherCategory.findWizard(WIZARD_ID_EXPORT_INVALID_CATEGORY);
+		assertNotNull(wizardDesc,
+				"Could not find wizard with id " + WIZARD_ID_EXPORT_INVALID_CATEGORY + " in Other category.");
 	}
 
 	@Test
 	public void testExportAddToNewCategory(){
 		IWizardCategory newCategory = exportRoot.findCategory(
 				IPath.fromOSString(WIZARD_EXPORT_NEW_CATEGORY));
-		if (newCategory != null){
-			IWizardDescriptor wizardDesc =
-				newCategory.findWizard(WIZARD_ID_EXPORT_NEW_CATEGORY);
-			assertTrue(wizardDesc != null,
-					"Could not find wizard with id" + WIZARD_ID_EXPORT_NEW_CATEGORY+ "in category " + WIZARD_EXPORT_NEW_CATEGORY);
-			return;
-		}
-		assertTrue(false, "Could not find category named " + WIZARD_EXPORT_NEW_CATEGORY);
+		assertNotNull(newCategory, "Could not find category named " + WIZARD_EXPORT_NEW_CATEGORY);
+		IWizardDescriptor wizardDesc = newCategory.findWizard(WIZARD_ID_EXPORT_NEW_CATEGORY);
+		assertNotNull(wizardDesc,
+				"Could not find wizard with id " + WIZARD_ID_EXPORT_NEW_CATEGORY + " in category " + WIZARD_EXPORT_NEW_CATEGORY);
 	}
 
 	@Test
 	public void testExportAddToParentedCategory(){
 		IWizardCategory newCategory = exportRoot.findCategory(
 				IPath.fromOSString(WIZARD_EXPORT_NEW_PARENTED_CATEGORY));
-		if (newCategory != null){
-			IWizardDescriptor wizardDesc =
-				newCategory.findWizard(WIZARD_ID_EXPORT_PARENTED_CATEGORY);
-			assertTrue(wizardDesc != null,
-					"Could not find wizard with id" + WIZARD_ID_EXPORT_PARENTED_CATEGORY+ "in category " + WIZARD_EXPORT_NEW_PARENTED_CATEGORY);
-			return;
-		}
-		assertTrue(false, "Could not find category named " + WIZARD_EXPORT_NEW_PARENTED_CATEGORY);
+		assertNotNull(newCategory, "Could not find category named " + WIZARD_EXPORT_NEW_PARENTED_CATEGORY);
+		IWizardDescriptor wizardDesc = newCategory.findWizard(WIZARD_ID_EXPORT_PARENTED_CATEGORY);
+		assertNotNull(wizardDesc,
+				"Could not find wizard with id " + WIZARD_ID_EXPORT_PARENTED_CATEGORY + " in category " + WIZARD_EXPORT_NEW_PARENTED_CATEGORY);
 	}
 
 	@Test
 	public void testExportDuplicateCategory(){
 		IWizardCategory newCategory = exportRoot.findCategory(
 				IPath.fromOSString(WIZARD_EXPORT_DUPLICATE_CATEGORY));
-		if (newCategory != null){
-			IWizardDescriptor wizardDesc =
-				newCategory.findWizard(WIZARD_ID_EXPORT_DUPLICATE_CATEGORY);
-			assertTrue(wizardDesc != null,
-					"Could not find wizard with id" + WIZARD_ID_EXPORT_DUPLICATE_CATEGORY+ "in category " + WIZARD_EXPORT_DUPLICATE_CATEGORY);
-			return;
-		}
-		assertTrue(false, "Could not find category named " + WIZARD_EXPORT_DUPLICATE_CATEGORY);
+		assertNotNull(newCategory, "Could not find category named " + WIZARD_EXPORT_DUPLICATE_CATEGORY);
+		IWizardDescriptor wizardDesc = newCategory.findWizard(WIZARD_ID_EXPORT_DUPLICATE_CATEGORY);
+		assertNotNull(wizardDesc,
+				"Could not find wizard with id " + WIZARD_ID_EXPORT_DUPLICATE_CATEGORY + " in category " + WIZARD_EXPORT_DUPLICATE_CATEGORY);
 	}
 
 	@Test
 	public void testExportUsingImportCategory(){
 		IWizardCategory category = exportRoot.findCategory(
 				IPath.fromOSString(WIZARD_IMPORT_NEW_CATEGORY));
-		assertTrue(category == null, "Export wizards should not have category named " + WIZARD_IMPORT_NEW_CATEGORY);
+		assertNull(category, "Export wizards should not have category named " + WIZARD_IMPORT_NEW_CATEGORY);
 	}
 
 	@AfterEach
