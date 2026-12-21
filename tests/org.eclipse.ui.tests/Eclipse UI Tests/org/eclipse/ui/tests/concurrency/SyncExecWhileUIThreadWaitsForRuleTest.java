@@ -14,8 +14,8 @@
 
 package org.eclipse.ui.tests.concurrency;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Timer;
 import java.util.TimerTask;
@@ -25,7 +25,7 @@ import org.eclipse.core.runtime.jobs.ISchedulingRule;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.swt.SWTException;
 import org.eclipse.swt.widgets.Display;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * This tests the simple traditional deadlock of a thread holding a scheduling rule trying
@@ -110,7 +110,7 @@ public class SyncExecWhileUIThreadWaitsForRuleTest {
 			}
 		}
 		//if the monitor was canceled then we got a deadlock
-		assertFalse("deadlock occurred", beginRuleMonitor.isCanceled());
+		assertFalse(beginRuleMonitor.isCanceled(), "deadlock occurred");
 		// if we get here, the test succeeded
 		if (Thread.interrupted()) {
 			fail("Thread was interrupted at end of test");
