@@ -27,6 +27,7 @@ import org.junit.platform.suite.api.Suite;
 	MultiPageEditorPartTest.class,
 	MultiVariablePageTest.class,
 	MultiPageKeyBindingTest.class,
+	MultiPageEditorSelectionTest.class,
 })
 public class MultiPageEditorTestSuite {
 }
