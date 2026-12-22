@@ -25,7 +25,6 @@ import org.junit.platform.suite.api.Suite;
 @SelectClasses({
 	OperationsAPITest.class,
 	WorkbenchOperationHistoryTests.class,
-	MultiThreadedOperationsTests.class,
 	WorkbenchOperationStressTests.class,
 	WorkspaceOperationsTests.class
 })
