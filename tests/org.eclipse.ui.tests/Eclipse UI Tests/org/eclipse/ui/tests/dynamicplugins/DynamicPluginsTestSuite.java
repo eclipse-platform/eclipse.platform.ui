@@ -50,6 +50,7 @@ import org.junit.platform.suite.api.SelectClasses;
 		DynamicContributionTest.class, //
 		DynamicInvalidContributionTest.class, //
 		DynamicInvalidControlContributionTest.class, //
+		MarkerSupportTests.class, //
 })
 public class DynamicPluginsTestSuite {
 }

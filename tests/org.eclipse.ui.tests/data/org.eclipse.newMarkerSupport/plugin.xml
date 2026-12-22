@@ -23,14 +23,14 @@
             enabled="true"
             id="filter3"
             name="Filter 3">
-         <selectedType markerId="org.eclipse.ui.tests.dynamicTestMarker"/>
+         <selectedType markerId="newMarkerSupport.dynamicTestMarker"/>
       </problemFilter>
-      <markerCategory name="dynamicCategory">
-         <markerTypeReference id="org.eclipse.ui.tests.dynamicTestMarker"/>
-      </markerCategory>
+      <markerTypeCategory name="dynamicCategory">
+         <markerTypeReference id="newMarkerSupport.dynamicTestMarker"/>
+      </markerTypeCategory>
       <markerGrouping
             id="dynamic"
-            name="Dynamic Test Grouping">
+            label="Dynamic Test Grouping">
       </markerGrouping>
   
    </extension>

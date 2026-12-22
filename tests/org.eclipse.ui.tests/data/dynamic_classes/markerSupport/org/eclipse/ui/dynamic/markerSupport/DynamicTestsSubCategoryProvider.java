@@ -15,14 +15,13 @@ package org.eclipse.ui.dynamic.markerSupport;
  *******************************************************************************/
 
 import org.eclipse.core.resources.IMarker;
-import org.eclipse.ui.views.markers.ISubCategoryProvider;
 
 /**
  * DynamicTestsSubCategoryProvider is test class for the dynamic tests.
  *
  * @since 3.2
  */
-public class DynamicTestsSubCategoryProvider implements ISubCategoryProvider {
+public class DynamicTestsSubCategoryProvider {
 
 	public String categoryFor(IMarker marker) {
 		return "Dynamic Test";
