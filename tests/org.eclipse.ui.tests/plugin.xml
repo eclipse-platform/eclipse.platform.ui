@@ -1484,11 +1484,12 @@
                label="anyText"
                class="org.eclipse.ui.tests.api.MockActionDelegate"
                menubarPath="org.eclipse.ui.tests.internal.TextSelectionMenu/group1"
-               enablesFor="1"
                id="org.eclipse.ui.tests.internal.as_1">
-            <selection
-                  class="org.eclipse.jface.text.ITextSelection">
-            </selection>
+            <enablement>
+               <objectClass
+                     name="org.eclipse.jface.text.ITextSelection">
+               </objectClass>
+            </enablement>
          </action>
          <action
                label="emptyText"

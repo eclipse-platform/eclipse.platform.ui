@@ -13,6 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.tests.internal;
 
+import org.eclipse.jface.text.ITextSelection;
 import org.eclipse.jface.text.TextSelection;
 import org.eclipse.jface.text.source.IVerticalRuler;
 import org.eclipse.jface.text.source.SourceViewer;
@@ -50,17 +51,15 @@ public class ExtendedSourceViewer extends SourceViewer {
 	}
 
 	/**
-	 * Sends out a selection changed event to all registered listeners.
-	 *
-	 * @param offset the offset of the newly selected range
-	 * @param length the length of the newly selected range
+	 * Replaces the text selection of the event by an {@link ExtendedTextSelection},
+	 * so that listeners get a selection that adapts to an action filter.
 	 */
 	@Override
-	protected void selectionChanged(int offset, int length) {
-		ISelection selection = new ExtendedTextSelection(getDocument(), offset,
-				length);
-		SelectionChangedEvent event = new SelectionChangedEvent(this, selection);
-		fireSelectionChanged(event);
+	protected void fireSelectionChanged(SelectionChangedEvent event) {
+		if (event.getSelection() instanceof ITextSelection selection) {
+			event = new SelectionChangedEvent(this,
+					new ExtendedTextSelection(getDocument(), selection.getOffset(), selection.getLength()));
+		}
+		super.fireSelectionChanged(event);
 	}
 }
-
