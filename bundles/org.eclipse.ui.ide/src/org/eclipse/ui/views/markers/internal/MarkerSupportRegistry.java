@@ -590,8 +590,8 @@ public class MarkerSupportRegistry implements IExtensionChangeHandler {
 	public void removeExtension(IExtension extension, Object[] objects) {
 
 		for (Object object : objects) {
-			if (object instanceof ProblemFilter) {
-				registeredFilters.remove(object);
+			if (object instanceof ProblemFilter filter) {
+				registeredFilters.remove(filter.getId());
 				continue;
 			}
 
