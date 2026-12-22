@@ -86,10 +86,15 @@ public class MultiPageEditorSelectionTest {
 		window.getActivePage().activate(part);
 
 		Tree tree = (Tree) propertiewView.getCurrentPage().getControl();
-		assertEquals(0, tree.getItemCount());
+		// Without a selection the view shows the properties of the editor input
+		assertTrue(propertiewView.getShowInContext().getSelection().isEmpty());
+		assertFalse(tree.getItemCount() == 0);
 
 		MultiPageResourceEditor editor = (MultiPageResourceEditor) part;
 		editor.updateSelection();
+		assertEquals(part.getSite().getSelectionProvider().getSelection(),
+				propertiewView.getShowInContext().getSelection());
+		assertFalse(propertiewView.getShowInContext().getSelection().isEmpty());
 		assertFalse(tree.getItemCount() == 0);
 	}
 
