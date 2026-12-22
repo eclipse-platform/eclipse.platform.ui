@@ -38,6 +38,7 @@ import org.junit.platform.suite.api.Suite;
 @SelectClasses({
 	EditorActionBarsTest.class,
 	ActionSetExpressionTest.class,
+	TextSelectionActionExpressionTest.class,
 	PopupMenuExpressionTest.class,
 	Bug41931Test.class,
 	Bug75909Test.class,
