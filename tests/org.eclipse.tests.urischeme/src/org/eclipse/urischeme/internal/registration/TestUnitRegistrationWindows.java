@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2018 SAP SE and others.
+ * Copyright (c) 2018, 2026 SAP SE and others.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
  * which accompanies this distribution, and is available at
@@ -7,6 +7,7 @@
  *
  * Contributors:
  *     SAP SE - initial version
+ *     Aleksandar Kurtakov - use URI instead of the deprecated URL(String)
  *******************************************************************************/
 package org.eclipse.urischeme.internal.registration;
 
@@ -14,13 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
+import org.eclipse.core.runtime.URIUtil;
 import org.eclipse.urischeme.IScheme;
 import org.eclipse.urischeme.ISchemeInformation;
 import org.junit.jupiter.api.AfterAll;
@@ -47,7 +47,7 @@ public class TestUnitRegistrationWindows {
 	private RegistrationWindows registrationWindows;
 
 	@BeforeAll
-	public static void classSetup() throws MalformedURLException {
+	public static void classSetup() {
 		originalEclipseLauncher = System.getProperty("eclipse.launcher", null);
 		originalEclipseHome = System.getProperty("eclipse.home.location", null);
 	}
@@ -59,7 +59,7 @@ public class TestUnitRegistrationWindows {
 		fileProvider = new FileProviderMock();
 		fileProvider.fileExistsAnswers.put(PATH_TO_ECLIPSE_EXE, true);
 		fileProvider.isDirectoryAnswers.put(PATH_TO_ECLIPSE_EXE, false);
-		fileProvider.urlTosFilePaths.put(new URL(URL_TO_ECLIPSE_HOME), PATH_TO_ECLIPSE_HOME);
+		fileProvider.uriToFilePaths.put(URIUtil.fromString(URL_TO_ECLIPSE_HOME), PATH_TO_ECLIPSE_HOME);
 		registrationWindows = new RegistrationWindows(registryWriter, fileProvider);
 	}
 
@@ -160,7 +160,7 @@ public class TestUnitRegistrationWindows {
 		System.setProperty("eclipse.home.location", URL_TO_ECLIPSE_HOME);
 		fileProvider.fileExistsAnswers.put(PATH_TO_ECLIPSE_HOME, true);
 		fileProvider.isDirectoryAnswers.put(PATH_TO_ECLIPSE_HOME, true);
-		fileProvider.newDirectoryStreamAnswers.computeIfAbsent(PATH_TO_ECLIPSE_HOME, path -> new HashMap<>())
+		fileProvider.newDirectoryStreamAnswers.computeIfAbsent(PATH_TO_ECLIPSE_HOME, _ -> new HashMap<>())
 				.put("*.exe", Arrays.asList(PATH_TO_ECLIPSE_HOME + "\\Eclipse.exe"));
 
 		assertEquals(PATH_TO_ECLIPSE_EXE, registrationWindows.getEclipseLauncher());
@@ -172,7 +172,7 @@ public class TestUnitRegistrationWindows {
 		System.setProperty("eclipse.home.location", URL_TO_ECLIPSE_HOME);
 		fileProvider.fileExistsAnswers.put(PATH_TO_ECLIPSE_HOME, true);
 		fileProvider.isDirectoryAnswers.put(PATH_TO_ECLIPSE_HOME, true);
-		fileProvider.newDirectoryStreamAnswers.computeIfAbsent(PATH_TO_ECLIPSE_HOME, path -> new HashMap<>())
+		fileProvider.newDirectoryStreamAnswers.computeIfAbsent(PATH_TO_ECLIPSE_HOME, _ -> new HashMap<>())
 				.put("*.exe", Collections.emptyList());
 
 		assertNull(registrationWindows.getEclipseLauncher());

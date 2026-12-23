@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2018 SAP SE and others.
+ * Copyright (c) 2018, 2026 SAP SE and others.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
  * which accompanies this distribution, and is available at
@@ -7,19 +7,21 @@
  *
  * Contributors:
  *     SAP SE - initial version
+ *     Aleksandar Kurtakov - use URI instead of the deprecated URL(String)
  *******************************************************************************/
 package org.eclipse.urischeme.internal.registration;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
-import java.net.URL;
+import java.net.URI;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+
+import org.eclipse.core.runtime.URIUtil;
 
 /**
  * Productive implementation of {@link IFileProvider}
@@ -64,8 +66,8 @@ public class FileProvider implements IFileProvider {
 	}
 
 	@Override
-	public String getFilePath(URL url) {
-		return new File(url.getPath()).getPath();
+	public String getFilePath(URI uri) {
+		return URIUtil.toFile(uri).getPath();
 	}
 
 	@Override
