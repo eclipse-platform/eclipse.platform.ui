@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2018 SAP SE and others.
+ * Copyright (c) 2018, 2026 SAP SE and others.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
  * which accompanies this distribution, and is available at
@@ -7,13 +7,14 @@
  *
  * Contributors:
  *     SAP SE - initial version
+ *     Aleksandar Kurtakov - use URI instead of the deprecated URL(String)
  *******************************************************************************/
 package org.eclipse.urischeme.internal.registration;
 
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
-import java.net.URL;
+import java.net.URI;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -28,7 +29,7 @@ public class FileProviderMock implements IFileProvider {
 	Map<String, Object> readAnswers = new HashMap<>();
 	Map<String, Boolean> fileExistsAnswers = new HashMap<>();
 	Map<String, Boolean> isDirectoryAnswers = new HashMap<>();
-	Map<URL, String> urlTosFilePaths = new HashMap<>();
+	Map<URI, String> uriToFilePaths = new HashMap<>();
 	Map<String, Map<String, List<String>>> newDirectoryStreamAnswers = new HashMap<>();
 	List<String> recordedReadPaths = new ArrayList<>();
 	String writePath = "not/written";
@@ -84,8 +85,8 @@ public class FileProviderMock implements IFileProvider {
 	}
 
 	@Override
-	public String getFilePath(URL url) {
-		return urlTosFilePaths.get(url);
+	public String getFilePath(URI uri) {
+		return uriToFilePaths.get(uri);
 	}
 
 	@Override
