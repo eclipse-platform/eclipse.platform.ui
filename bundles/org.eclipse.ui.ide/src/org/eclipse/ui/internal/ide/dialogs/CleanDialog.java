@@ -146,7 +146,9 @@ public class CleanDialog extends MessageDialog {
 		}
 		//save all dirty editors
 		BuildUtilities.saveEditors(null);
-		//batching changes ensures that autobuild runs after cleaning
+		// No job rule, as in BuildAction: each project clean takes the rules that its
+		// builders need, so a clean of selected projects does not block other projects.
+		// The job is one workspace operation, so the auto-build starts after it.
 		WorkspaceJob cleanJob = new WorkspaceJob(
 				cleanAll ? IDEWorkbenchMessages.CleanDialog_cleanAllTaskName
 						: IDEWorkbenchMessages.CleanDialog_cleanSelectedTaskName) {
@@ -183,7 +185,6 @@ public class CleanDialog extends MessageDialog {
 				return Status.OK_STATUS;
 			}
 		};
-		cleanJob.setRule(ResourcesPlugin.getWorkspace().getRuleFactory().buildRule());
 		cleanJob.setUser(true);
 		cleanJob.setProperty(IProgressConstants2.SHOW_IN_TASKBAR_ICON_PROPERTY, Boolean.TRUE);
 		cleanJob.schedule();
