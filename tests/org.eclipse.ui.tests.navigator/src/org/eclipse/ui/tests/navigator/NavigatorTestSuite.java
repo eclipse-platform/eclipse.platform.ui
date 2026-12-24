@@ -38,7 +38,7 @@ import org.junit.platform.suite.api.SelectClasses;
 		FirstClassM1Tests.class, LinkHelperTest.class, ShowInTest.class, ResourceTransferTest.class,
 		EvaluationCacheTest.class, ResourceMgmtActionProviderTests.class,
 		NestedResourcesTests.class, PathComparatorTest.class, FoldersAsProjectsContributionTest.class,
-		GoBackForwardsTest.class, CopyPasteActionTest.class,
+		GoBackForwardsTest.class, CopyPasteActionTest.class, SelectAllActionTest.class,
 		CloseUnrelatedProjectsActionTest.class,
 		// DnDTest.class, // DnDTest.testSetDragOperation() fails
 })
