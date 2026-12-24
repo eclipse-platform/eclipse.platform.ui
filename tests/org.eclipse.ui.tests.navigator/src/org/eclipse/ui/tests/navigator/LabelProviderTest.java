@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.jface.viewers.ILabelProvider;
@@ -447,6 +448,23 @@ public class LabelProviderTest extends NavigatorTestBase {
 
 		assertTrue(labelProviderThrewException.get());
 		assertTrue(contentProviderThrewException.get());
+	}
+
+	@Test
+	public void testDeactivatedLabelProviderDisposedAfterRefresh() throws Exception {
+		_contentService.bindExtensions(new String[] { TEST_CONTENT_OVERRIDDEN1, TEST_CONTENT_OVERRIDE1 }, false);
+		_contentService.getActivationService()
+				.activateExtensions(new String[] { TEST_CONTENT_OVERRIDE1, TEST_CONTENT_OVERRIDDEN1 }, true);
+		refreshViewer();
+		assertTrue(_viewer.getTree().getItems()[0].getText().startsWith("Green"));
+
+		AtomicReference<String> textAtDispose = new AtomicReference<>();
+		TestLabelProvider._disposeRunnable = () -> textAtDispose.set(_viewer.getTree().getItems()[0].getText());
+		_contentService.getActivationService().deactivateExtensions(new String[] { TEST_CONTENT_OVERRIDE1 }, false);
+		TestLabelProvider._disposeRunnable = null;
+
+		// the viewer must no longer show labels (and images) of a label provider when it gets disposed
+		assertTrue(textAtDispose.get().startsWith("Red"), textAtDispose.get());
 	}
 
 	@Test

@@ -51,8 +51,11 @@ public abstract class TestLabelProvider extends LabelProvider implements
 
 	public static Runnable _runnable;
 
+	public static Runnable _disposeRunnable;
+
 	public static void resetTest() {
 		_runnable = null;
+		_disposeRunnable = null;
 	}
 
 	static {
@@ -168,6 +171,8 @@ public abstract class TestLabelProvider extends LabelProvider implements
 	public void dispose() {
 		if (_runnable != null)
 			_runnable.run();
+		if (_disposeRunnable != null)
+			_disposeRunnable.run();
 		boldFont.dispose();
 		boldFont = null;
 		// font can not disposed here because the TestLabelProviders are used by its
