@@ -18,6 +18,7 @@ import java.util.stream.Stream;
 import org.eclipse.e4.ui.css.core.dom.CSSStylableElement;
 import org.eclipse.e4.ui.css.core.dom.IStreamingNodeList;
 import org.eclipse.e4.ui.css.core.engine.CSSEngine;
+import org.eclipse.e4.ui.css.swt.properties.custom.CSSBackgroundModePropertyHandler;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -56,6 +57,7 @@ public class CompositeElement extends ControlElement implements IStreamingNodeLi
 		if (composite.getData(BACKGROUND_OVERRIDDEN_BY_CSS_MARKER) != null) {
 			composite.setData(BACKGROUND_OVERRIDDEN_BY_CSS_MARKER, null);
 		}
+		CSSBackgroundModePropertyHandler.restoreDefaultBackgroundMode(composite);
 		super.reset();
 	}
 
