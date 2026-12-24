@@ -158,6 +158,7 @@ public class CodeMiningDocumentFooterAnnotation extends LineFooterAnnotation imp
 		fResolvedMinings= resolvedMinings;
 		fMonitor= monitor;
 		fMinings= Collections.unmodifiableList(new ArrayList<>(minings));
+		fHoveredMining= null;
 		disposeMinings(oldMinings);
 	}
 
@@ -180,7 +181,7 @@ public class CodeMiningDocumentFooterAnnotation extends LineFooterAnnotation imp
 	@Override
 	public void draw(GC gc, StyledText textWidget, int offset, int length, Color color, int x, int y) {
 		int singleLineHeight= super.getHeight();
-		CodeMiningLineHeaderAnnotation.draw(fMinings, fDrawnMinings, singleLineHeight, fResolvedMinings, gc, textWidget, color, x, y, this::redraw);
+		CodeMiningLineHeaderAnnotation.draw(fMinings, fDrawnMinings, singleLineHeight, fResolvedMinings, fHoveredMining, gc, textWidget, color, x, y, this::redraw);
 	}
 
 	@Override
@@ -199,6 +200,39 @@ public class CodeMiningDocumentFooterAnnotation extends LineFooterAnnotation imp
 		}
 		// all minings are resolved, redraw the annotation
 		super.redraw();
+	}
+
+	/** The clickable mining currently under the mouse, or {@code null}. */
+	private volatile ICodeMining fHoveredMining;
+
+	private void updateHoveredMining(MouseEvent e) {
+		setHoveredMining(CodeMiningDrawHelper.getClickableMiningAt(fDrawnMinings, e.x, e.y));
+	}
+
+	private void setHoveredMining(ICodeMining mining) {
+		if (fHoveredMining != mining) {
+			fHoveredMining= mining;
+			// redraw so that the hovered mining is drawn with the hover color
+			redraw();
+		}
+	}
+
+	@Override
+	public void onMouseHover(MouseEvent e) {
+		super.onMouseHover(e);
+		updateHoveredMining(e);
+	}
+
+	@Override
+	public void onMouseMove(MouseEvent e) {
+		super.onMouseMove(e);
+		updateHoveredMining(e);
+	}
+
+	@Override
+	public void onMouseOut(MouseEvent e) {
+		super.onMouseOut(e);
+		setHoveredMining(null);
 	}
 
 	@Override
