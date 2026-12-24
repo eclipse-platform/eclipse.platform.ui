@@ -25,6 +25,7 @@ import org.eclipse.core.runtime.preferences.ConfigurationScope;
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.preference.ScopedPreferenceStore;
 import org.eclipse.ui.ide.IDE;
+import org.eclipse.ui.ide.IWorkspaceLaunchData;
 import org.osgi.service.prefs.BackingStoreException;
 import org.osgi.service.prefs.Preferences;
 
@@ -32,7 +33,7 @@ import org.osgi.service.prefs.Preferences;
  * This class stores the information behind the "Launch Workspace" dialog. The
  * class is able to read and write itself to a well known configuration file.
  */
-public class ChooseWorkspaceData {
+public class ChooseWorkspaceData implements IWorkspaceLaunchData {
 	/**
 	 * The default max length of the recent workspace mru list.
 	 */
@@ -87,6 +88,7 @@ public class ChooseWorkspaceData {
 	 * Return the folder to be used as a default if no other information
 	 * exists. Does not return null.
 	 */
+	@Override
 	public String getInitialDefault() {
 		if (initialDefault == null) {
 			setInitialDefault(System.getProperty("user.dir") //$NON-NLS-1$
@@ -117,6 +119,7 @@ public class ChooseWorkspaceData {
 	/**
 	 * Return the currently selected workspace or null if nothing is selected.
 	 */
+	@Override
 	public String getSelection() {
 		return selection;
 	}
@@ -124,6 +127,7 @@ public class ChooseWorkspaceData {
 	/**
 	 * Return the currently selected workspace or null if nothing is selected.
 	 */
+	@Override
 	public boolean getShowDialog() {
 		return showDialog;
 	}
@@ -139,6 +143,7 @@ public class ChooseWorkspaceData {
 	 * Return an array of recent workspaces sorted with the most recently used at
 	 * the start.
 	 */
+	@Override
 	public String[] getRecentWorkspaces() {
 		return recentWorkspaces;
 	}
@@ -147,6 +152,7 @@ public class ChooseWorkspaceData {
 	 * The argument workspace has been selected, update the receiver.  Does not
 	 * persist the new values.
 	 */
+	@Override
 	public void workspaceSelected(String dir) {
 		// this just stores the selection, it is not inserted and persisted
 		// until the workspace is actually selected
@@ -158,6 +164,14 @@ public class ChooseWorkspaceData {
 	 */
 	public void toggleShowDialog() {
 		showDialog = !showDialog;
+	}
+
+	/**
+	 * Set value of the showDialog persistent setting.
+	 */
+	@Override
+	public void setShowDialog(boolean showDialog) {
+		this.showDialog = showDialog;
 	}
 
 	/**

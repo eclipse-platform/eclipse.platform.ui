@@ -33,6 +33,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.Callable;
 
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IExecutableExtension;
@@ -57,6 +58,7 @@ import org.eclipse.jface.window.Window;
 import org.eclipse.osgi.service.datalocation.Location;
 import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.SWTError;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Button;
@@ -69,6 +71,7 @@ import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.ide.IWorkspaceLauncher;
 import org.eclipse.ui.internal.Workbench;
 import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.WorkspaceLock;
@@ -77,6 +80,7 @@ import org.eclipse.ui.internal.ide.ChooseWorkspaceDialog;
 import org.eclipse.ui.internal.ide.IDEInternalPreferences;
 import org.eclipse.ui.internal.ide.IDEWorkbenchMessages;
 import org.eclipse.ui.internal.ide.IDEWorkbenchPlugin;
+import org.eclipse.ui.internal.ide.WorkspaceLauncherRegistry;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.Version;
 
@@ -665,6 +669,31 @@ public class IDEApplication implements IApplication, IExecutableExtension {
 	 *                   of the show dialog checkbox
 	 */
 	protected void showChooseWorkspaceDialog(Shell shell, ChooseWorkspaceData launchData, boolean force) {
+		promptForWorkspace(shell, launchData, force, WorkspaceLauncherRegistry::createConfiguredLauncher);
+	}
+
+	/**
+	 * Prompts with the launcher from the given factory, or with the classic dialog
+	 * if there is none or it fails.
+	 */
+	void promptForWorkspace(Shell shell, ChooseWorkspaceData launchData, boolean force,
+			Callable<IWorkspaceLauncher> launcherFactory) {
+		try {
+			IWorkspaceLauncher launcher = launcherFactory.call();
+			if (launcher != null) {
+				if (!launcher.prompt(shell, launchData, force)) {
+					launchData.workspaceSelected(null);
+				}
+				return;
+			}
+		} catch (Exception | LinkageError | SWTError e) {
+			IDEWorkbenchPlugin.log("Failed to open the workspace launcher; using the default workspace selection dialog.", e); //$NON-NLS-1$
+			launchData.workspaceSelected(null);
+		}
+		openClassicChooseWorkspaceDialog(shell, launchData, force);
+	}
+
+	void openClassicChooseWorkspaceDialog(Shell shell, ChooseWorkspaceData launchData, boolean force) {
 		new ChooseWorkspaceDialog(shell, launchData, false, true) {
 			@Override
 			protected Shell getParentShell() {

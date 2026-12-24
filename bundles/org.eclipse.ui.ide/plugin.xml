@@ -14,6 +14,7 @@
    <extension-point id="editorAssociationOverride" name="%ExtPoint.editorAssociationOverride" schema="schema/editorAssociationOverride.exsd"/>
    <extension-point id="unassociatedEditorStrategy" name="%ExtPoint.unassociatedEditorStrategy" schema="schema/unassociatedEditorStrategy.exsd"/>
    <extension-point id="projectConfigurators" name="%ExtPoint.projectConfigurator" schema="schema/projectConfigurators.exsd"/>
+   <extension-point id="workspaceLaunchers" name="%ExtPoint.workspaceLaunchers" schema="schema/workspaceLaunchers.exsd"/>
    
    <extension
          point="org.eclipse.ui.importWizards">
