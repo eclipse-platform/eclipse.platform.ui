@@ -1320,7 +1320,15 @@ public class PartRenderingEngine implements IPresentationEngine {
 				}
 			});
 
-			setCSSTheme(display, themeEngine, cssTheme);
+			String themeToApply = cssTheme;
+			if (Boolean.TRUE.equals(appContext.get(E4Application.THEME_ID_IS_BUILTIN_DEFAULT))
+					&& !isThemeRegistered(themeEngine, cssTheme)) {
+				// No theme was requested and the built-in default theme is not
+				// contributed (e.g. a plain RCP application without
+				// org.eclipse.ui.themes), so do not warn about it
+				themeToApply = null;
+			}
+			setCSSTheme(display, themeEngine, themeToApply);
 
 		} else if (cssURI != null) {
 			String cssResourcesURI = (String) appContext.get(IWorkbench.CSS_RESOURCE_URI_ARG);
@@ -1409,8 +1417,16 @@ public class PartRenderingEngine implements IPresentationEngine {
 		return themeEngine;
 	}
 
+	private static boolean isThemeRegistered(IThemeEngine themeEngine, String themeId) {
+		// OS version specific themes use the theme id followed by the OS versions
+		return themeEngine.getThemes().stream().anyMatch(t -> t.getId().startsWith(themeId));
+	}
+
 	private static void setCSSTheme(Display display, IThemeEngine themeEngine, String cssTheme) {
 		if (display.getHighContrast()) {
+			if (cssTheme == null) {
+				return;
+			}
 			themeEngine.setTheme(cssTheme, false);
 		} else {
 			themeEngine.restore(cssTheme);
