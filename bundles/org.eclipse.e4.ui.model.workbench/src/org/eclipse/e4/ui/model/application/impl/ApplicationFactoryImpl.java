@@ -17,6 +17,7 @@ import java.util.Map;
 import org.eclipse.e4.ui.model.application.MAddon;
 import org.eclipse.e4.ui.model.application.MApplication;
 import org.eclipse.e4.ui.model.application.MApplicationFactory;
+import org.eclipse.e4.ui.model.application.MPreferencePageDescriptor;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EObject;
@@ -82,6 +83,8 @@ public class ApplicationFactoryImpl extends EFactoryImpl implements MApplication
 			return (EObject) createApplication();
 		case ApplicationPackageImpl.ADDON:
 			return (EObject) createAddon();
+		case ApplicationPackageImpl.PREFERENCE_PAGE_DESCRIPTOR:
+			return (EObject) createPreferencePageDescriptor();
 		case ApplicationPackageImpl.STRING_TO_OBJECT_MAP:
 			return (EObject) createStringToObjectMap();
 		default:
@@ -144,6 +147,17 @@ public class ApplicationFactoryImpl extends EFactoryImpl implements MApplication
 	@Override
 	public MAddon createAddon() {
 		return new AddonImpl();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 2.5
+	 * @generated
+	 */
+	@Override
+	public MPreferencePageDescriptor createPreferencePageDescriptor() {
+		return new PreferencePageDescriptorImpl();
 	}
 
 	/**
