@@ -122,13 +122,14 @@ public class QuickTextSearcher {
 				return basePriority;
 			}
 		});
+		// schedule only once the field is assigned, add() reads it from the walker's threads
+		this.walker.schedule();
 	}
 
 	private SearchInFilesWalker createWalker(PriorityFunction priorities) {
 		final SearchInFilesWalker job = new SearchInFilesWalker();
 		job.setPriorityFun(priorities);
 		job.setRule(matchesRule);
-		job.schedule();
 		return job;
 	}
 

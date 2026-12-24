@@ -13,11 +13,11 @@
 package org.eclipse.text.quicksearch.internal.core;
 
 import java.util.Collection;
-import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
@@ -141,7 +141,8 @@ public abstract class ResourceWalker extends Job {
 		int workers = Math.max(1, Runtime.getRuntime().availableProcessors() - 1);
 		ExecutorService executorService = Executors.newFixedThreadPool(workers);
 		// copy the filesToSearch, to only remove a file after search completed
-		PriorityQueue<QItem> queue = new PriorityQueue<>();
+		// polled concurrently by all workers, so it must be thread-safe
+		PriorityBlockingQueue<QItem> queue = new PriorityBlockingQueue<>();
 		queue.addAll(filesToSearch);
 		for (int worker = 0; worker < workers; worker++) {
 			executorService.submit(() -> {
