@@ -33,9 +33,11 @@ import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.CompoundContributionItem;
+import org.eclipse.ui.internal.IPreferenceConstants;
 import org.eclipse.ui.internal.WorkbenchMessages;
 import org.eclipse.ui.internal.WorkbenchPlugin;
 import org.eclipse.ui.internal.themes.DefaultThemePreference;
+import org.eclipse.ui.internal.util.PrefUtil;
 import org.osgi.service.prefs.BackingStoreException;
 
 /**
@@ -140,7 +142,9 @@ public class ThemeContributionItem extends CompoundContributionItem {
 					}
 					engine.setTheme(theme, true);
 					// Only a light/dark switch leaves parts styled for the previous appearance.
-					if (previousTheme != null && previousTheme.isDark() != theme.isDark()) {
+					if (previousTheme != null && previousTheme.isDark() != theme.isDark()
+							&& PrefUtil.getInternalPreferenceStore()
+									.getBoolean(IPreferenceConstants.PROMPT_RESTART_ON_THEME_CHANGE)) {
 						offerRestart();
 					}
 				});

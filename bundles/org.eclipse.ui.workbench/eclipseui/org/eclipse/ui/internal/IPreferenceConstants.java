@@ -321,6 +321,16 @@ public interface IPreferenceConstants {
 	String PROMPT_RESTART_ON_ZOOM_CHANGE = "promptRestartOnZoomChange"; //$NON-NLS-1$
 
 	/**
+	 * Workbench preference id for whether to prompt for a restart after the theme
+	 * changes. Products that restyle all of their parts at runtime can set it to
+	 * <code>false</code> in their <code>plugin_customization.ini</code>.
+	 * <p>
+	 * The default value for this preference is: <code>true</code> (prompt)
+	 * </p>
+	 */
+	String PROMPT_RESTART_ON_THEME_CHANGE = "promptRestartOnThemeChange"; //$NON-NLS-1$
+
+	/**
 	 * Workbench preference id for the trim side of the perspective switcher, one of
 	 * <code>top</code>, <code>bottom</code>, <code>left</code> or <code>right</code>,
 	 * typically set by a theme. A user's own placement is kept until the value
