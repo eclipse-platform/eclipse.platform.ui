@@ -32,8 +32,12 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
+import org.eclipse.e4.ui.model.application.ui.basic.MPart;
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.ToolBarManager;
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.IPageLayout;
@@ -44,6 +48,7 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.dialogs.SaveAsDialog;
 import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.internal.part.NullEditorInput;
+import org.eclipse.ui.menus.IMenuService;
 import org.eclipse.ui.progress.IWorkbenchSiteProgressService;
 import org.eclipse.ui.tests.api.MockViewPart;
 import org.eclipse.ui.tests.harness.util.CloseTestWindowsExtension;
@@ -151,6 +156,42 @@ public class LeakTests {
 		} finally {
 			ref.clear();
 		}
+	}
+
+	@Test
+	public void testViewWithReleasedToolBarContributionsLeak() throws Exception {
+		ReferenceQueue queue = new ReferenceQueue();
+		IViewPart view = fActivePage.showView(MockViewPart.ID);
+		assertNotNull(view);
+		populateToolBar(view);
+		Reference ref = createReference(queue, view);
+
+		try {
+			fActivePage.hideView(view);
+			view = null;
+			checkRef(queue, ref);
+		} finally {
+			ref.clear();
+		}
+	}
+
+	private static void populateToolBar(IViewPart view) {
+		Composite parent = (Composite) view.getSite().getService(MPart.class).getWidget();
+		ToolBarManager manager = new ToolBarManager();
+		manager.add(new Action("test") {
+			@Override
+			public void run() {
+				view.setFocus();
+			}
+		});
+		manager.createControl(parent);
+		IMenuService menuService = view.getSite().getService(IMenuService.class);
+		menuService.populateContributionManager(manager, "toolbar:org.eclipse.ui.tests.IfYouChangeMe.FixTheTests");
+		assertTrue(manager.getSize() > 1, "no contributions were added");
+		parent.addDisposeListener(_ -> {
+			menuService.releaseContributions(manager);
+			manager.dispose();
+		});
 	}
 
 	@Test
