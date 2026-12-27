@@ -33,8 +33,10 @@ import org.eclipse.e4.ui.model.application.ui.menu.MMenu;
 import org.eclipse.e4.ui.model.application.ui.menu.impl.MenuFactoryImpl;
 import org.eclipse.e4.ui.workbench.renderers.swt.HandledContributionItem;
 import org.eclipse.e4.ui.workbench.renderers.swt.MenuManagerRenderer;
+import org.eclipse.e4.ui.workbench.renderers.swt.ToolBarManagerRenderer;
 import org.eclipse.e4.ui.workbench.swt.factories.IRendererFactory;
 import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.ContributionItem;
 import org.eclipse.jface.action.GroupMarker;
 import org.eclipse.jface.action.IContributionItem;
@@ -364,6 +366,70 @@ public class MenuPopulationTest extends MenuTestCase {
 		public void createContributionItems(IServiceLocator serviceLocator,
 				IContributionRoot additions) {
 			additions.addContributionItem(localContribution, null);
+		}
+	}
+
+	@Test
+	public void testReleaseToolBarClearsRendererMappings() {
+		ToolBarManager manager = new ToolBarManager();
+		IContributionItem item = new ActionContributionItem(new Action("test") {
+		});
+		manager.add(item);
+		manager.createControl(window.getShell());
+		IRendererFactory factory = window.getService(IRendererFactory.class);
+		ToolBarManagerRenderer renderer = (ToolBarManagerRenderer) factory
+				.getRenderer(MenuFactoryImpl.eINSTANCE.createToolBar(), null);
+		try {
+			menuService.populateContributionManager(manager, "toolbar:" + TEST_CONTRIBUTIONS_CACHE_ID);
+			assertNotNull(renderer.getToolBarModel(manager));
+			assertNotNull(renderer.getToolElement(item));
+			IContributionItem[] items = manager.getItems();
+			assertTrue(items.length > 1, "no contributions were added");
+
+			menuService.releaseContributions(manager);
+
+			assertNull(renderer.getToolBarModel(manager));
+			for (IContributionItem released : items) {
+				assertNull(renderer.getToolElement(released), "still mapped: " + released);
+			}
+		} finally {
+			manager.dispose();
+		}
+	}
+
+	@Test
+	public void testReleaseMenuClearsRendererMappings() {
+		MenuManager manager = new MenuManager();
+		IContributionItem item = new ActionContributionItem(new Action("test") {
+		});
+		manager.add(item);
+		MenuManager subMenu = new MenuManager("sub", "sub");
+		IContributionItem subItem = new ActionContributionItem(new Action("subtest") {
+		});
+		subMenu.add(subItem);
+		manager.add(subMenu);
+		IRendererFactory factory = window.getService(IRendererFactory.class);
+		MenuManagerRenderer renderer = (MenuManagerRenderer) factory
+				.getRenderer(MenuFactoryImpl.eINSTANCE.createMenu(), null);
+		try {
+			menuService.populateContributionManager(manager, "menu:" + TEST_CONTRIBUTIONS_CACHE_ID);
+			assertNotNull(renderer.getMenuModel(manager));
+			assertNotNull(renderer.getMenuModel(subMenu));
+			assertNotNull(renderer.getMenuElement(item));
+			assertNotNull(renderer.getMenuElement(subItem));
+			IContributionItem[] items = manager.getItems();
+			assertTrue(items.length > 2, "no contributions were added");
+
+			menuService.releaseContributions(manager);
+
+			assertNull(renderer.getMenuModel(manager));
+			assertNull(renderer.getMenuModel(subMenu));
+			assertNull(renderer.getMenuElement(subItem));
+			for (IContributionItem released : items) {
+				assertNull(renderer.getMenuElement(released), "still mapped: " + released);
+			}
+		} finally {
+			manager.dispose();
 		}
 	}
 
