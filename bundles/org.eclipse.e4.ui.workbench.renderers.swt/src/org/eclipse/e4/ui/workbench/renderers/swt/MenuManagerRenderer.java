@@ -118,8 +118,6 @@ public class MenuManagerRenderer extends SWTPartRenderer {
 	private final Map<MMenuElement, ContributionRecord> modelContributionToRecord = new IdentityHashMap<>();
 	private final Map<MMenuElement, ArrayList<ContributionRecord>> sharedElementToRecord = new IdentityHashMap<>();
 
-	private final Collection<IContributionManager> mgrToUpdate = new LinkedHashSet<>();
-
 	/** Managers to update once the outermost coalescing section ends, null outside of one. */
 	private Collection<IContributionManager> deferredUpdates;
 
@@ -1216,40 +1214,7 @@ public class MenuManagerRenderer extends SWTPartRenderer {
 			// stays dirty, MenuManager updates it when the menu is shown
 			return;
 		}
-		// Bug 467000: Avoid repeatedly updating menu managers
-		// This workaround is opt-in for 4.5
-		boolean workaroundEnabled = Boolean.getBoolean("eclipse.workaround.bug467000"); //$NON-NLS-1$
-		if (!workaroundEnabled) {
-			mgr.update(false);
-			return;
-		}
-		synchronized (mgrToUpdate) {
-			if (this.mgrToUpdate.isEmpty()) {
-				Display display = context.get(Display.class);
-				if (display != null && !display.isDisposed()) {
-					display.timerExec(100, () -> {
-						Collection<IContributionManager> toUpdate = new LinkedHashSet<>();
-						synchronized (mgrToUpdate) {
-							toUpdate.addAll(mgrToUpdate);
-							mgrToUpdate.clear();
-						}
-						for (IContributionManager mgr1 : toUpdate) {
-							try {
-								mgr1.update(false);
-							} catch (RuntimeException e) {
-								String message = String.format(
-										"ContributionManager '%s' threw an exception while performing update!", mgr1); //$NON-NLS-1$
-								ILog.get().error(message, e);
-								synchronized (mgrToUpdate) {
-									mgrToUpdate.add(mgr1);
-								}
-							}
-						}
-					});
-				}
-				this.mgrToUpdate.add(mgr);
-			}
-		}
+		mgr.update(false);
 	}
 
 	private static boolean isClosedDropDown(IContributionManager mgr) {
