@@ -677,4 +677,136 @@ public class SmartImportTests {
 			org.eclipse.core.tests.harness.FileSystemHelper.clear(tempDir.toFile());
 		}
 	}
+
+	/**
+	 * Creates a directory containing an 'importme' marker file.
+	 */
+	private static File createImportableDirectory(File parent, String path) throws IOException {
+		File directory = new File(parent, path);
+		assertTrue(directory.mkdirs(), "Could not create " + directory);
+		new File(directory, "importme").createNewFile();
+		return directory;
+	}
+
+	/**
+	 * Layout used by the build output detection tests:
+	 *
+	 * <pre>
+	 * maven/pom.xml, maven/importme, maven/target/generated/importme
+	 * pomless/importme, pomless/target/nested/importme
+	 * </pre>
+	 */
+	private static void createBuildOutputLayout(File root) throws IOException {
+		File mavenProject = createImportableDirectory(root, "maven");
+		new File(mavenProject, "pom.xml").createNewFile();
+		createImportableDirectory(mavenProject, "target/generated");
+
+		// a Tycho pomless bundle has no pom.xml but still gets a target folder
+		File pomlessProject = createImportableDirectory(root, "pomless");
+		createImportableDirectory(pomlessProject, "target/nested");
+	}
+
+	@Test
+	public void testSmartImportJobSkipsBuildOutputFolders() throws Exception {
+		java.nio.file.Path tempDir = Files.createTempDirectory("smartImportBuildOutputTest");
+		try {
+			createBuildOutputLayout(tempDir.toFile());
+
+			SmartImportJob job = new SmartImportJob(tempDir.toFile(), Collections.emptySet(), true, true);
+			DirectoryRecordingMonitor monitor = new DirectoryRecordingMonitor();
+			Set<File> proposals = job.getImportProposals(monitor).keySet();
+
+			assertTrue(monitor.scanned.stream().anyMatch(task -> task.contains("pomless")),
+					"Project folders should have been scanned");
+			assertFalse(monitor.scanned.stream().anyMatch(task -> task.contains("target")),
+					"Build output folders should not be scanned at all");
+			assertTrue(proposals.containsAll(Arrays.asList(new File(tempDir.toFile(), "maven"),
+							new File(tempDir.toFile(), "pomless"))),
+					"The projects themselves must still be proposed");
+			assertFalse(proposals.contains(new File(tempDir.toFile(), "maven/target/generated")),
+					"Content of 'target' must not be proposed");
+			assertFalse(proposals.contains(new File(tempDir.toFile(), "pomless/target/nested")),
+					"Content of 'target' must not be proposed even without a sibling pom.xml");
+		} finally {
+			org.eclipse.core.tests.harness.FileSystemHelper.clear(tempDir.toFile());
+		}
+	}
+
+	@Test
+	public void testSmartImportJobSkippedFolderPatternsAreConfigurable() throws Exception {
+		java.nio.file.Path tempDir = Files.createTempDirectory("smartImportBuildOutputTest");
+		try {
+			createBuildOutputLayout(tempDir.toFile());
+
+			SmartImportJob job = new SmartImportJob(tempDir.toFile(), Collections.emptySet(), true, true);
+			job.setSkippedFolderPatterns(List.of("gen*"));
+			Set<File> proposals = job.getImportProposals(new NullProgressMonitor()).keySet();
+
+			assertTrue(proposals.contains(new File(tempDir.toFile(), "pomless/target/nested")),
+					"'target' must be searched again once removed from the patterns");
+			assertFalse(proposals.contains(new File(tempDir.toFile(), "maven/target/generated")),
+					"Wildcards must be supported");
+		} finally {
+			org.eclipse.core.tests.harness.FileSystemHelper.clear(tempDir.toFile());
+		}
+	}
+
+	@Test
+	public void testSmartImportJobWithoutSkippedFolderPatternsSearchesEverywhere() throws Exception {
+		java.nio.file.Path tempDir = Files.createTempDirectory("smartImportBuildOutputTest");
+		try {
+			createBuildOutputLayout(tempDir.toFile());
+
+			SmartImportJob job = new SmartImportJob(tempDir.toFile(), Collections.emptySet(), true, true);
+			job.setSkippedFolderPatterns(List.of());
+			Set<File> proposals = job.getImportProposals(new NullProgressMonitor()).keySet();
+
+			assertTrue(proposals.containsAll(Arrays.asList(new File(tempDir.toFile(), "maven/target/generated"),
+							new File(tempDir.toFile(), "pomless/target/nested"))),
+					"An empty list must disable the filter");
+		} finally {
+			org.eclipse.core.tests.harness.FileSystemHelper.clear(tempDir.toFile());
+		}
+	}
+
+	@Test
+	public void testSmartImportJobSearchesRootBelowBuildOutputFolder() throws Exception {
+		java.nio.file.Path tempDir = Files.createTempDirectory("smartImportBuildOutputTest");
+		try {
+			File root = new File(tempDir.toFile(), "build/checkout");
+			createBuildOutputLayout(root);
+
+			SmartImportJob job = new SmartImportJob(root, Collections.emptySet(), true, true);
+			Set<File> proposals = job.getImportProposals(new NullProgressMonitor()).keySet();
+
+			assertTrue(proposals.contains(new File(root, "maven")),
+					"Only folders below the import root may be filtered");
+		} finally {
+			org.eclipse.core.tests.harness.FileSystemHelper.clear(tempDir.toFile());
+		}
+	}
+
+	@Test
+	public void testSmartImportSkipsBuildOutputFoldersDuringCrawl() throws Exception {
+		java.nio.file.Path tempDir = Files.createTempDirectory("smartImportBuildOutputTest");
+		try {
+			createBuildOutputLayout(tempDir.toFile());
+
+			SmartImportWizard wizard = new SmartImportWizard();
+			wizard.setInitialImportSource(tempDir.toFile());
+			proceedSmartImportWizard(wizard);
+
+			Set<String> importedNames = new HashSet<>();
+			for (IProject project : ResourcesPlugin.getWorkspace().getRoot().getProjects()) {
+				importedNames.add(project.getName());
+				assertFalse(project.getLocation().toFile().getAbsolutePath()
+								.contains(File.separator + "target" + File.separator),
+					"No project below a 'target' folder may be imported");
+			}
+			assertTrue(importedNames.containsAll(Arrays.asList("maven", "pomless")),
+					"The projects themselves must be imported: " + importedNames);
+		} finally {
+			org.eclipse.core.tests.harness.FileSystemHelper.clear(tempDir.toFile());
+		}
+	}
 }

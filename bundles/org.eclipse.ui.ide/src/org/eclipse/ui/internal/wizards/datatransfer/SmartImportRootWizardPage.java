@@ -42,6 +42,7 @@ import org.eclipse.core.runtime.jobs.IJobChangeEvent;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.core.runtime.jobs.JobChangeAdapter;
 import org.eclipse.jface.dialogs.IDialogSettings;
+import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.fieldassist.ControlDecoration;
 import org.eclipse.jface.fieldassist.FieldDecorationRegistry;
@@ -60,6 +61,7 @@ import org.eclipse.jface.viewers.ViewerCell;
 import org.eclipse.jface.viewers.ViewerColumn;
 import org.eclipse.jface.viewers.ViewerComparator;
 import org.eclipse.jface.viewers.ViewerFilter;
+import org.eclipse.jface.window.Window;
 import org.eclipse.jface.wizard.IWizard;
 import org.eclipse.jface.wizard.ProgressMonitorPart;
 import org.eclipse.jface.wizard.WizardPage;
@@ -122,7 +124,10 @@ public class SmartImportRootWizardPage extends WizardPage {
 
 	private static final String STORE_CONFIGURE_NATURES = "SmartImportRootWizardPage.STORE_CONFIGURE_NATURES"; //$NON-NLS-1$
 
-	private static final String STORE_SKIP_DOT_FOLDERS = "SmartImportRootWizardPage.STORE_SKIP_DOT_FOLDERS"; //$NON-NLS-1$
+	// the key predates the configurable patterns and is kept for existing settings
+	private static final String STORE_SKIP_FOLDERS = "SmartImportRootWizardPage.STORE_SKIP_DOT_FOLDERS"; //$NON-NLS-1$
+
+	private static final String STORE_SKIPPED_FOLDER_PATTERNS = "SmartImportRootWizardPage.STORE_SKIPPED_FOLDER_PATTERNS"; //$NON-NLS-1$
 
 	// Root
 	private File selection;
@@ -139,7 +144,8 @@ public class SmartImportRootWizardPage extends WizardPage {
 	private boolean closeProjectsAfterImport = false;
 	private boolean detectNestedProjects = true;
 	private boolean configureProjects = true;
-	private boolean skipDotFolders = true;
+	private boolean skipFolders = true;
+	private List<String> skippedFolderPatterns = SmartImportJob.DEFAULT_SKIPPED_FOLDER_PATTERNS;
 	// Working sets
 	private Set<IWorkingSet> workingSets;
 	private WorkingSetGroup workingSetsGroup;
@@ -480,18 +486,37 @@ public class SmartImportRootWizardPage extends WizardPage {
 	 * Creates the UI elements for the import options
 	 */
 	private void createConfigurationOptions(Composite parent) {
-		GridData layoutData = new GridData(SWT.LEFT, SWT.CENTER, false, false, 4, 1);
-		final Button skipDotFoldersCheckbox = new Button(parent, SWT.CHECK);
-		skipDotFoldersCheckbox.setText(DataTransferMessages.SmartImportWizardPage_skipDotFolders);
-		skipDotFoldersCheckbox.setLayoutData(layoutData);
-		skipDotFoldersCheckbox.setSelection(this.skipDotFolders);
-		skipDotFoldersCheckbox.addSelectionListener(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent e) {
-				SmartImportRootWizardPage.this.skipDotFolders = skipDotFoldersCheckbox.getSelection();
+		Composite skipFoldersRow = new Composite(parent, SWT.NONE);
+		skipFoldersRow.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false, 4, 1));
+		GridLayoutFactory.fillDefaults().numColumns(2).applyTo(skipFoldersRow);
+		Button skipFoldersCheckbox = new Button(skipFoldersRow, SWT.CHECK);
+		skipFoldersCheckbox.setText(DataTransferMessages.SmartImportWizardPage_skipFolders);
+		skipFoldersCheckbox.setSelection(this.skipFolders);
+		updateSkippedFoldersToolTip(skipFoldersCheckbox);
+		Button configureSkippedFoldersButton = new Button(skipFoldersRow, SWT.PUSH);
+		configureSkippedFoldersButton.setText(DataTransferMessages.SmartImportWizardPage_configureSkippedFolders);
+		setButtonLayoutData(configureSkippedFoldersButton);
+		configureSkippedFoldersButton.setEnabled(this.skipFolders);
+		skipFoldersCheckbox.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
+			this.skipFolders = skipFoldersCheckbox.getSelection();
+			configureSkippedFoldersButton.setEnabled(this.skipFolders);
+			refreshProposals();
+		}));
+		configureSkippedFoldersButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
+			InputDialog dialog = new InputDialog(getShell(),
+					DataTransferMessages.SmartImportWizardPage_configureSkippedFolders_title,
+					DataTransferMessages.SmartImportWizardPage_configureSkippedFolders_description,
+					String.join(", ", this.skippedFolderPatterns), null); //$NON-NLS-1$
+			if (dialog.open() != Window.OK) {
+				return;
+			}
+			List<String> patterns = parsePatterns(dialog.getValue());
+			if (!patterns.equals(this.skippedFolderPatterns)) {
+				this.skippedFolderPatterns = patterns;
+				updateSkippedFoldersToolTip(skipFoldersCheckbox);
 				refreshProposals();
 			}
-		});
+		}));
 
 		Button closeProjectsCheckbox = new Button(parent, SWT.CHECK);
 		closeProjectsCheckbox.setText(DataTransferMessages.SmartImportWizardPage_closeProjectsAfterImport);
@@ -918,10 +943,20 @@ public class SmartImportRootWizardPage extends WizardPage {
 	}
 
 	/**
-	 * @return whether folders starting with '.' should be skipped during scanning
+	 * @return the name patterns of the folders that are not searched for projects
 	 */
-	boolean isSkipDotFolders() {
-		return skipDotFolders;
+	List<String> getSkippedFolderPatterns() {
+		return skipFolders ? skippedFolderPatterns : List.of();
+	}
+
+	private void updateSkippedFoldersToolTip(Control control) {
+		control.setToolTipText(NLS.bind(DataTransferMessages.SmartImportWizardPage_skipFolders_tooltip,
+				String.join(", ", this.skippedFolderPatterns))); //$NON-NLS-1$
+	}
+
+	private static List<String> parsePatterns(String commaSeparatedPatterns) {
+		return Arrays.stream(commaSeparatedPatterns.split(",")).map(String::trim) //$NON-NLS-1$
+				.filter(pattern -> !pattern.isEmpty()).distinct().toList();
 	}
 
 	private void refreshProposals() {
@@ -1055,8 +1090,11 @@ public class SmartImportRootWizardPage extends WizardPage {
 			closeProjectsAfterImport = dialogSettings.getBoolean(STORE_CLOSE_IMPORTED);
 			detectNestedProjects = dialogSettings.getBoolean(STORE_NESTED_PROJECTS);
 			configureProjects = dialogSettings.getBoolean(STORE_CONFIGURE_NATURES);
-			if (dialogSettings.get(STORE_SKIP_DOT_FOLDERS) != null) {
-				skipDotFolders = dialogSettings.getBoolean(STORE_SKIP_DOT_FOLDERS);
+			if (dialogSettings.get(STORE_SKIP_FOLDERS) != null) {
+				skipFolders = dialogSettings.getBoolean(STORE_SKIP_FOLDERS);
+			}
+			if (dialogSettings.get(STORE_SKIPPED_FOLDER_PATTERNS) != null) {
+				skippedFolderPatterns = parsePatterns(dialogSettings.get(STORE_SKIPPED_FOLDER_PATTERNS));
 			}
 		}
 	}
@@ -1071,7 +1109,8 @@ public class SmartImportRootWizardPage extends WizardPage {
 			dialogSettings.put(STORE_CLOSE_IMPORTED, closeProjectsAfterImport);
 			dialogSettings.put(STORE_NESTED_PROJECTS, detectNestedProjects);
 			dialogSettings.put(STORE_CONFIGURE_NATURES, configureProjects);
-			dialogSettings.put(STORE_SKIP_DOT_FOLDERS, skipDotFolders);
+			dialogSettings.put(STORE_SKIP_FOLDERS, skipFolders);
+			dialogSettings.put(STORE_SKIPPED_FOLDER_PATTERNS, String.join(",", skippedFolderPatterns)); //$NON-NLS-1$
 		}
 	}
 

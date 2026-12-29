@@ -18,6 +18,7 @@ import java.io.File;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFolder;
@@ -90,9 +91,37 @@ public interface ProjectConfigurator {
 	 * @return the children (at any depth) that this configurator suggests to
 	 *         import as project
 	 * @since 3.24
+	 * @deprecated override
+	 *             {@link #findConfigurableLocations(File, Predicate, IProgressMonitor)}
+	 *             instead
 	 */
+	@Deprecated
 	default Set<File> findConfigurableLocations(File root, boolean skipDotFolders, IProgressMonitor monitor) {
 		return findConfigurableLocations(root, monitor);
+	}
+
+	/**
+	 * Same as {@link #findConfigurableLocations(File, IProgressMonitor)}, but
+	 * allows the import to request that some folders, such as {@code .git} or build
+	 * output, are not visited at all. Implementations that walk the file system
+	 * should override this method, so that skipped locations are not searched in
+	 * the first place.
+	 *
+	 * <p>
+	 * This method must be stateless.
+	 * </p>
+	 *
+	 * @param root       the root directory on which to start the discovery, never
+	 *                   skipped itself
+	 * @param skipFolder tells whether a folder below the root, including everything
+	 *                   in it, must not be visited
+	 * @param monitor    the progress monitor
+	 * @return the children (at any depth) that this configurator suggests to
+	 *         import as project
+	 * @since 3.25
+	 */
+	default Set<File> findConfigurableLocations(File root, Predicate<File> skipFolder, IProgressMonitor monitor) {
+		return findConfigurableLocations(root, false, monitor);
 	}
 
 	/**

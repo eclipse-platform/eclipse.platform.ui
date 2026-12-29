@@ -14,6 +14,7 @@
 package org.eclipse.ui.internal.wizards.datatransfer;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -27,6 +28,7 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 
 import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFolder;
@@ -45,6 +47,7 @@ import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.core.runtime.jobs.JobGroup;
+import org.eclipse.core.text.StringMatcher;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.widgets.Display;
@@ -64,6 +67,12 @@ import org.eclipse.ui.wizards.datatransfer.ProjectConfigurator;
  */
 public class SmartImportJob extends Job {
 
+	/**
+	 * Name patterns of the folders that are skipped by default: dot folders and the
+	 * build output folders of Maven and Gradle.
+	 */
+	public static final List<String> DEFAULT_SKIPPED_FOLDER_PATTERNS = List.of(".*", "target", "build"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+
 	/*
 	 * Input parameters
 	 */
@@ -74,7 +83,7 @@ public class SmartImportJob extends Job {
 	private boolean deepChildrenDetection;
 	private final boolean configureProjects;
 	private boolean closeProjectsAfterImport;
-	private boolean skipDotFolders = true;
+	private List<String> skippedFolderPatterns = DEFAULT_SKIPPED_FOLDER_PATTERNS;
 	private boolean reconfigureEclipseProjects;
 	private IWorkingSet[] workingSets;
 
@@ -359,11 +368,12 @@ public class SmartImportJob extends Job {
 			}
 		}
 		parentContainer.refreshLocal(IResource.DEPTH_ONE, progressMonitor); // make sure we know all children
+		Predicate<String> skipFolder = createSkippedFolderFilter();
 		Set<IFolder> childrenToProcess = new HashSet<>();
 		final Set<IProject> res = Collections.synchronizedSet(new HashSet<>());
 		for (IResource childResource : parentContainer.members()) {
 			if (childResource.getType() == IResource.FOLDER && !childResource.isDerived()) {
-				if (skipDotFolders && childResource.getName().startsWith(".")) { //$NON-NLS-1$
+				if (skipFolder.test(childResource.getName())) {
 					continue;
 				}
 				IPath location = childResource.getLocation();
@@ -551,14 +561,22 @@ public class SmartImportJob extends Job {
 		return res;
 	}
 
-	private static boolean isInsideDotFolder(File file) {
-		File current = file;
-		while (current != null) {
-			String name = current.getName();
-			if (!name.isEmpty() && name.startsWith(".")) { //$NON-NLS-1$
+	private Predicate<String> createSkippedFolderFilter() {
+		List<StringMatcher> matchers = this.skippedFolderPatterns.stream()
+				.map(pattern -> new StringMatcher(pattern, false, false)).toList();
+		return name -> matchers.stream().anyMatch(matcher -> matcher.match(name));
+	}
+
+	private boolean isInsideSkippedFolder(File file, Predicate<String> skipFolder) {
+		Path root = this.rootDirectory.toPath();
+		Path path = file.toPath();
+		if (path.equals(root) || !path.startsWith(root)) {
+			return false;
+		}
+		for (Path segment : root.relativize(path)) {
+			if (skipFolder.test(segment.toString())) {
 				return true;
 			}
-			current = current.getParentFile();
 		}
 		return false;
 	}
@@ -698,10 +716,11 @@ public class SmartImportJob extends Job {
 			}
 			List<ProjectConfigurator> activeConfigurators = configurationManager
 					.getAllActiveProjectConfigurators(this.rootDirectory);
+			Predicate<String> skipFolder = createSkippedFolderFilter();
 			SubMonitor loopMonitor = SubMonitor.convert(monitor, activeConfigurators.size());
 			for (ProjectConfigurator configurator : activeConfigurators) {
 				Set<File> supportedDirectories = configurator.findConfigurableLocations(
-						SmartImportJob.this.rootDirectory, this.skipDotFolders,
+						SmartImportJob.this.rootDirectory, folder -> skipFolder.test(folder.getName()),
 						loopMonitor.split(1));
 				if (supportedDirectories != null) {
 					for (File supportedDirectory : supportedDirectories) {
@@ -721,9 +740,8 @@ public class SmartImportJob extends Job {
 			for (ProjectConfigurator configurator : activeConfigurators) {
 				configurator.removeDirtyDirectories(res);
 			}
-			if (this.skipDotFolders) {
-				res.keySet().removeIf(SmartImportJob::isInsideDotFolder);
-			}
+			// not every configurator honors the filter
+			res.keySet().removeIf(directory -> isInsideSkippedFolder(directory, skipFolder));
 			this.importProposals = res;
 		}
 		return this.importProposals;
@@ -764,19 +782,18 @@ public class SmartImportJob extends Job {
 	}
 
 	/**
-	 * @param skipDotFolders
-	 *            if true, folders starting with '.' (e.g. .git) are skipped
-	 *            during project scanning
+	 * Sets the name patterns of the folders that are not searched for projects. The
+	 * wildcards '*' and '?' are supported, an empty list searches everywhere.
 	 */
-	void setSkipDotFolders(boolean skipDotFolders) {
-		this.skipDotFolders = skipDotFolders;
+	public void setSkippedFolderPatterns(List<String> skippedFolderPatterns) {
+		this.skippedFolderPatterns = List.copyOf(skippedFolderPatterns);
 	}
 
 	/**
-	 * @return whether folders starting with '.' are skipped during scanning
+	 * @return the name patterns of the folders that are not searched for projects
 	 */
-	public boolean isSkipDotFolders() {
-		return this.skipDotFolders;
+	public List<String> getSkippedFolderPatterns() {
+		return this.skippedFolderPatterns;
 	}
 
 	/**
