@@ -523,4 +523,76 @@ public class CTabFolderTest {
 			// deliver the pending skin and show events
 		}
 	}
+
+	@Test
+	void testBooleanPropertiesReset() {
+		CTabFolder defaults = createTestCTabFolder("");
+		boolean maximizeVisible = defaults.getMaximizeVisible();
+		boolean minimizeVisible = defaults.getMinimizeVisible();
+		boolean single = defaults.getSingle();
+		boolean unselectedCloseVisible = defaults.getUnselectedCloseVisible();
+		boolean borderVisible = defaults.getBorderVisible();
+		CTabFolder folderToTest = createTestCTabFolder("CTabFolder { swt-maximize-visible: " + !maximizeVisible
+				+ "; swt-minimize-visible: " + !minimizeVisible + "; swt-single: "
+				+ !single + "; swt-unselected-close-visible: " + !unselectedCloseVisible + "; border-visible: "
+				+ !borderVisible + " }");
+		assertEquals(!maximizeVisible, folderToTest.getMaximizeVisible());
+		assertEquals(!minimizeVisible, folderToTest.getMinimizeVisible());
+		assertEquals(!single, folderToTest.getSingle());
+		assertEquals(!unselectedCloseVisible, folderToTest.getUnselectedCloseVisible());
+		assertEquals(!borderVisible, folderToTest.getBorderVisible());
+
+		css.getEngine().reset();
+
+		assertEquals(maximizeVisible, folderToTest.getMaximizeVisible());
+		assertEquals(minimizeVisible, folderToTest.getMinimizeVisible());
+		assertEquals(single, folderToTest.getSingle());
+		assertEquals(unselectedCloseVisible, folderToTest.getUnselectedCloseVisible());
+		assertEquals(borderVisible, folderToTest.getBorderVisible());
+	}
+
+	@Test
+	void testBooleanPropertyResetKeepsProgrammaticValue() throws IOException {
+		CTabFolder folderToTest = createTestCTabFolder("");
+		folderToTest.setMaximizeVisible(true);
+		css.getEngine().parseStyleSheet(new StringReader("CTabFolder { swt-maximize-visible: false }"));
+		css.getEngine().applyStyles(folderToTest, false);
+		assertEquals(false, folderToTest.getMaximizeVisible());
+
+		css.getEngine().reset();
+
+		assertEquals(true, folderToTest.getMaximizeVisible());
+	}
+
+	@Test
+	void testMaximizedStateIsNotReset() {
+		CTabFolder folderToTest = createTestCTabFolder("CTabFolder { swt-maximized: true }");
+		assertEquals(true, folderToTest.getMaximized());
+
+		css.getEngine().reset();
+
+		assertEquals(true, folderToTest.getMaximized());
+	}
+
+	@Test
+	void testTabHeightReset() {
+		int defaultHeight = createTestCTabFolder("").getTabHeight();
+		CTabFolder folderToTest = createTestCTabFolder("CTabFolder { swt-tab-height: " + (defaultHeight + 20) + "px }");
+		assertEquals(defaultHeight + 20, folderToTest.getTabHeight());
+
+		css.getEngine().reset();
+		spinEventLoop(folderToTest.getDisplay());
+
+		assertEquals(defaultHeight, folderToTest.getTabHeight());
+	}
+
+	@Test
+	void testTabPositionReset() {
+		CTabFolder folderToTest = createTestCTabFolder("CTabFolder { swt-tab-position: bottom }");
+		assertEquals(SWT.BOTTOM, folderToTest.getTabPosition());
+
+		css.getEngine().reset();
+
+		assertEquals(SWT.TOP, folderToTest.getTabPosition());
+	}
 }

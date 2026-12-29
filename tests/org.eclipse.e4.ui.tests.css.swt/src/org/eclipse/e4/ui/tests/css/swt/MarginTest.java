@@ -17,6 +17,9 @@ package org.eclipse.e4.ui.tests.css.swt;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
+import java.io.IOException;
+import java.io.StringReader;
+
 import org.eclipse.e4.ui.css.core.engine.CSSEngine;
 import org.eclipse.e4.ui.css.swt.CSSSWTConstants;
 import org.eclipse.swt.SWT;
@@ -246,4 +249,40 @@ public class MarginTest {
 		return -1;
 	}
 
+	@Test
+	void testMarginReset() {
+		Control control = createTestControl("Button { margin: 10 15 20 40 }");
+		assertEquals(10, getMargin(control, TOP));
+
+		css.getEngine().reset();
+
+		assertEquals(0, getMargin(control, TOP));
+		assertEquals(0, getMargin(control, RIGHT));
+		assertEquals(0, getMargin(control, BOTTOM));
+		assertEquals(0, getMargin(control, LEFT));
+	}
+
+	@Test
+	void testMarginResetKeepsProgrammaticValueOfUnstyledSide() {
+		Control control = createTestControl("Button { margin-top: 10 }");
+		GridLayout layout = (GridLayout) control.getParent().getLayout();
+		layout.marginLeft = 20;
+
+		css.getEngine().reset();
+
+		assertEquals(0, getMargin(control, TOP));
+		assertEquals(20, getMargin(control, LEFT));
+	}
+
+	@Test
+	void testMarginResetAfterRepeatedStyling() throws IOException {
+		Control control = createTestControl("Button { margin-top: 10 }");
+		css.getEngine().parseStyleSheet(new StringReader("Button { margin-top: 30 }"));
+		css.getEngine().applyStyles(control, false);
+		assertEquals(30, getMargin(control, TOP));
+
+		css.getEngine().reset();
+
+		assertEquals(0, getMargin(control, TOP));
+	}
 }

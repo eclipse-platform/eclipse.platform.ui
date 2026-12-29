@@ -20,6 +20,9 @@ import static org.eclipse.e4.ui.tests.css.swt.CssSwtEngine.RED;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import java.io.IOException;
+import java.io.StringReader;
+
 import org.eclipse.e4.ui.css.core.engine.CSSEngine;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.FontData;
@@ -164,5 +167,29 @@ public class ButtonTest {
 		assertNotEquals(RED, unStyledButton.getBackground().getRGB());
 		assertNotEquals(BLUE, unStyledButton.getForeground().getRGB());
 
+	}
+
+	@Test
+	void testAlignmentResetKeepsProgrammaticValue() throws IOException {
+		Button buttonToTest = createTestButton("", SWT.CHECK);
+		buttonToTest.setAlignment(SWT.CENTER);
+		css.getEngine().parseStyleSheet(new StringReader("Button { swt-alignment: right }"));
+		css.getEngine().applyStyles(buttonToTest, false);
+		assertEquals(SWT.RIGHT, buttonToTest.getAlignment());
+
+		css.getEngine().reset();
+
+		assertEquals(SWT.CENTER, buttonToTest.getAlignment());
+	}
+
+	@Test
+	void testUnsupportedAlignmentIsNotRestored() {
+		Button buttonToTest = createTestButton("Button { swt-alignment: justify }", SWT.CHECK);
+		assertEquals(SWT.LEFT, buttonToTest.getAlignment());
+		buttonToTest.setAlignment(SWT.CENTER);
+
+		css.getEngine().reset();
+
+		assertEquals(SWT.CENTER, buttonToTest.getAlignment());
 	}
 }

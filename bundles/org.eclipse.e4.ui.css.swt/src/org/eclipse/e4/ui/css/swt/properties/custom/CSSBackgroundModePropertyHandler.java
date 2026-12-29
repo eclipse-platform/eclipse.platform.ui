@@ -24,6 +24,24 @@ import org.w3c.dom.css.CSSValue;
 public class CSSBackgroundModePropertyHandler extends
 AbstractCSSPropertySWTHandler {
 
+	private static final String DEFAULT_BACKGROUND_MODE = "org.eclipse.e4.ui.css.swt.defaultBackgroundMode"; //$NON-NLS-1$
+
+	/**
+	 * Restores the background mode the composite had before CSS styled it.
+	 */
+	public static void restoreDefaultBackgroundMode(Composite composite) {
+		if (composite.getData(DEFAULT_BACKGROUND_MODE) instanceof Integer mode) {
+			composite.setData(DEFAULT_BACKGROUND_MODE, null);
+			composite.setBackgroundMode(mode);
+		}
+	}
+
+	private static void storeDefaultBackgroundMode(Composite composite) {
+		if (composite.getData(DEFAULT_BACKGROUND_MODE) == null) {
+			composite.setData(DEFAULT_BACKGROUND_MODE, Integer.valueOf(composite.getBackgroundMode()));
+		}
+	}
+
 	@Override
 	protected void applyCSSProperty(Control control, String property,
 			CSSValue value, String pseudo, CSSEngine engine) throws Exception {
@@ -34,12 +52,15 @@ AbstractCSSPropertySWTHandler {
 
 		switch (stringValue) {
 		case "default":
+			storeDefaultBackgroundMode(composite);
 			composite.setBackgroundMode(SWT.INHERIT_DEFAULT);
 			break;
 		case "force":
+			storeDefaultBackgroundMode(composite);
 			composite.setBackgroundMode(SWT.INHERIT_FORCE);
 			break;
 		case "none":
+			storeDefaultBackgroundMode(composite);
 			composite.setBackgroundMode(SWT.INHERIT_NONE);
 			break;
 		}

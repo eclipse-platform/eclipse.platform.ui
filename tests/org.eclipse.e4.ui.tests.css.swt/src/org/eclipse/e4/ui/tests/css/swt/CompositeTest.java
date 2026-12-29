@@ -87,4 +87,14 @@ public class CompositeTest {
 		assertEquals(RED, compositeToTest.getBackground().getRGB());
 		assertEquals(BLUE, compositeToTest.getForeground().getRGB());
 	}
+
+	@Test
+	void testBackgroundModeReset() {
+		Composite compositeToTest = createTestComposite("Composite { swt-background-mode: force }");
+		assertEquals(SWT.INHERIT_FORCE, compositeToTest.getBackgroundMode());
+
+		css.getEngine().reset();
+
+		assertEquals(SWT.INHERIT_NONE, compositeToTest.getBackgroundMode());
+	}
 }

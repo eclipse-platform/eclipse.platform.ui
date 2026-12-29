@@ -21,6 +21,8 @@ import org.eclipse.e4.ui.css.swt.helpers.CSSSWTColorHelper;
 import org.eclipse.e4.ui.css.swt.helpers.CSSSWTCursorHelper;
 import org.eclipse.e4.ui.css.swt.helpers.CSSSWTFontHelper;
 import org.eclipse.e4.ui.css.swt.properties.GradientBackgroundListener;
+import org.eclipse.e4.ui.css.swt.properties.css2.CSSPropertyMarginSWTHandler;
+import org.eclipse.e4.ui.css.swt.properties.custom.CSSPropertyAlignmentSWTHandler;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.FocusAdapter;
 import org.eclipse.swt.events.FocusEvent;
@@ -151,6 +153,8 @@ public class ControlElement extends WidgetElement {
 		CSSSWTFontHelper.restoreDefaultFont(control);
 		CSSSWTCursorHelper.restoreDefaultCursor(control);
 		GradientBackgroundListener.remove(control);
+		CSSPropertyAlignmentSWTHandler.restoreDefaultAlignment(control);
+		CSSPropertyMarginSWTHandler.restoreDefaultMargins(control);
 		if (control.getBackgroundImage() != null) {
 			control.setBackgroundImage(null);
 		}

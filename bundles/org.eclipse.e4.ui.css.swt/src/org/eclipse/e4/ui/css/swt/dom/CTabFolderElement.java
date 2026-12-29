@@ -23,6 +23,8 @@ import org.eclipse.e4.ui.css.core.dom.CSSStylableElement;
 import org.eclipse.e4.ui.css.core.dom.ChildVisibilityAwareElement;
 import org.eclipse.e4.ui.css.core.engine.CSSEngine;
 import org.eclipse.e4.ui.css.swt.helpers.CSSSWTColorHelper;
+import org.eclipse.e4.ui.css.swt.properties.custom.CSSPropertyCTabFolderSWTHandler;
+import org.eclipse.e4.ui.css.swt.properties.custom.CSSPropertyTabPositionSWTHandler;
 import org.eclipse.e4.ui.internal.css.swt.ICTabRendering;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
@@ -125,6 +127,8 @@ public class CTabFolderElement extends CompositeElement implements ChildVisibili
 		folder.setSelectionBackground((Image) null);
 		folder.setBackground(null, null);
 		resetChildrenBackground(folder);
+		CSSPropertyCTabFolderSWTHandler.restoreDefaultValues(folder);
+		CSSPropertyTabPositionSWTHandler.restoreDefaultTabPosition(folder);
 
 		if (folder.getRenderer() instanceof ICTabRendering) {
 			ICTabRendering renderer = (ICTabRendering) folder
