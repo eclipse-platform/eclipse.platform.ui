@@ -86,7 +86,7 @@ public class BindingToModelProcessor implements IModelProcessorContribution {
 			addBinding(application, binding);
 		}
 
-		removeBindings();
+		removeBindings(application);
 
 		persistence.dispose();
 		contexts.clear();
@@ -130,15 +130,21 @@ public class BindingToModelProcessor implements IModelProcessorContribution {
 		keys.remove(model);
 	}
 
-	private void removeBindings() {
+	private void removeBindings(MApplication application) {
 		for (MKeyBinding key : keys) {
-			if (!key.getTags().contains("type:user")) { //$NON-NLS-1$
+			if (!key.getTags().contains("type:user") && !isDeclaredByApplication(application, key)) { //$NON-NLS-1$
 				EObject obj = ((EObject) key).eContainer();
 				if (obj instanceof MBindingTable table) {
 					table.getBindings().remove(key);
 				}
 			}
 		}
+	}
+
+	/** Bindings read from the extension registry have no contributor URI. */
+	private static boolean isDeclaredByApplication(MApplication application, MKeyBinding key) {
+		String contributorURI = key.getContributorURI();
+		return contributorURI != null && contributorURI.equals(application.getContributorURI());
 	}
 
 	public MBindingContext getBindingContext(MApplication application, String id) {
