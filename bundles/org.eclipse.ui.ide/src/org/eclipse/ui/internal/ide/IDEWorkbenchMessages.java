@@ -664,6 +664,8 @@ public class IDEWorkbenchMessages extends NLS {
 	public static String RecentWorkspacesPreferencePage_PromptAtStartup_label;
 	public static String RecentWorkspacesPreferencePage_RecentWorkspacesList_label;
 	public static String RecentWorkspacesPreferencePage_RemoveButton_label;
+	public static String RecentWorkspacesPreferencePage_WorkspaceLauncher_label;
+	public static String RecentWorkspacesPreferencePage_WorkspaceLauncher_classic;
 
 
 	// --- Info ---
