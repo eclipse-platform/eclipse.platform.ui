@@ -78,6 +78,7 @@ import org.eclipse.ui.IWorkingSet;
 import org.eclipse.ui.IWorkingSetManager;
 import org.eclipse.ui.dialogs.FilteredTree;
 import org.eclipse.ui.internal.WorkbenchPlugin;
+import org.eclipse.ui.internal.wizards.datatransfer.DataTransferMessages;
 import org.eclipse.ui.internal.wizards.datatransfer.SmartImportJob;
 import org.eclipse.ui.internal.wizards.datatransfer.SmartImportRootWizardPage;
 import org.eclipse.ui.internal.wizards.datatransfer.SmartImportWizard;
@@ -628,6 +629,83 @@ public class SmartImportTests {
 		} finally {
 			org.eclipse.core.tests.harness.FileSystemHelper.clear(tempDir.toFile());
 		}
+	}
+
+	@Test
+	public void testProposalDeselectedByDefaultIsShownButNotImported() throws Exception {
+		java.nio.file.Path root = createProjectWithDeselectedNestedProject();
+		try {
+			SmartImportWizard wizard = new SmartImportWizard();
+			wizard.setInitialImportSource(root.toFile());
+			proceedSmartImportWizard(wizard, page -> {
+				CheckboxTreeViewer viewer = waitForProposals(page, 2);
+				assertEquals(List.of(root.toFile()), Arrays.asList(viewer.getCheckedElements()));
+			});
+
+			assertEquals(Set.of(root.toFile().getCanonicalFile()), getProjectLocations());
+		} finally {
+			org.eclipse.core.tests.harness.FileSystemHelper.clear(root.toFile());
+		}
+	}
+
+	@Test
+	public void testSelectAllIncludesProposalDeselectedByDefault() throws Exception {
+		java.nio.file.Path root = createProjectWithDeselectedNestedProject();
+		try {
+			SmartImportWizard wizard = new SmartImportWizard();
+			wizard.setInitialImportSource(root.toFile());
+			proceedSmartImportWizard(wizard, page -> {
+				CheckboxTreeViewer viewer = waitForProposals(page, 2);
+				Button selectAll = getButton((Composite) page.getControl(), DataTransferMessages.DataTransfer_selectAll);
+				assertNotNull(selectAll);
+				selectAll.notifyListeners(SWT.Selection, new Event());
+				assertEquals(2, viewer.getCheckedElements().length);
+			});
+
+			assertEquals(Set.of(root.toFile().getCanonicalFile(), root.resolve("nested").toFile().getCanonicalFile()),
+					getProjectLocations());
+		} finally {
+			org.eclipse.core.tests.harness.FileSystemHelper.clear(root.toFile());
+		}
+	}
+
+	private static java.nio.file.Path createProjectWithDeselectedNestedProject() throws IOException {
+		java.nio.file.Path root = Files.createTempDirectory("smartImportDeselected");
+		java.nio.file.Path nested = Files.createDirectory(root.resolve("nested"));
+		Files.createFile(root.resolve("importme"));
+		Files.createFile(nested.resolve("importme"));
+		Files.createFile(nested.resolve(ImportMeProjectConfigurator.DESELECTED_FILENAME));
+		return root;
+	}
+
+	private CheckboxTreeViewer waitForProposals(SmartImportRootWizardPage page, int count) {
+		CheckboxTreeViewer viewer = getTreeViewer((Composite) page.getControl());
+		assertNotNull(viewer);
+		processEventsUntil(() -> viewer.getInput() instanceof Map<?, ?> proposals && proposals.size() == count, 10_000);
+		assertEquals(count, viewer.getTree().getItemCount());
+		return viewer;
+	}
+
+	private static Button getButton(Composite parent, String text) {
+		for (Control control : parent.getChildren()) {
+			if (control instanceof Button button && button.getText().equals(text)) {
+				return button;
+			} else if (control instanceof Composite composite) {
+				Button button = getButton(composite, text);
+				if (button != null) {
+					return button;
+				}
+			}
+		}
+		return null;
+	}
+
+	private static Set<File> getProjectLocations() throws IOException {
+		Set<File> locations = new HashSet<>();
+		for (IProject project : ResourcesPlugin.getWorkspace().getRoot().getProjects()) {
+			locations.add(project.getLocation().toFile().getCanonicalFile());
+		}
+		return locations;
 	}
 
 	@Test
