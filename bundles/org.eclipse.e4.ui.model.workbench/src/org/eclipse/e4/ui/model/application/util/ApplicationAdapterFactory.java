@@ -18,6 +18,7 @@ import org.eclipse.e4.ui.model.application.MAddon;
 import org.eclipse.e4.ui.model.application.MApplication;
 import org.eclipse.e4.ui.model.application.MApplicationElement;
 import org.eclipse.e4.ui.model.application.MContribution;
+import org.eclipse.e4.ui.model.application.MPreferencePageDescriptor;
 import org.eclipse.e4.ui.model.application.commands.MBindingTableContainer;
 import org.eclipse.e4.ui.model.application.commands.MBindings;
 import org.eclipse.e4.ui.model.application.commands.MHandlerContainer;
@@ -28,6 +29,7 @@ import org.eclipse.e4.ui.model.application.ui.MElementContainer;
 import org.eclipse.e4.ui.model.application.ui.MLocalizable;
 import org.eclipse.e4.ui.model.application.ui.MSnippetContainer;
 import org.eclipse.e4.ui.model.application.ui.MUIElement;
+import org.eclipse.e4.ui.model.application.ui.MUILabel;
 import org.eclipse.e4.ui.model.application.ui.menu.MMenuContributions;
 import org.eclipse.e4.ui.model.application.ui.menu.MToolBarContributions;
 import org.eclipse.e4.ui.model.application.ui.menu.MTrimContributions;
@@ -117,6 +119,11 @@ public class ApplicationAdapterFactory extends AdapterFactoryImpl {
 		}
 
 		@Override
+		public Adapter casePreferencePageDescriptor(MPreferencePageDescriptor object) {
+			return createPreferencePageDescriptorAdapter();
+		}
+
+		@Override
 		public Adapter caseStringToObjectMap(Map.Entry<String, Object> object) {
 			return createStringToObjectMapAdapter();
 		}
@@ -179,6 +186,11 @@ public class ApplicationAdapterFactory extends AdapterFactoryImpl {
 		@Override
 		public Adapter caseSnippetContainer(MSnippetContainer object) {
 			return createSnippetContainerAdapter();
+		}
+
+		@Override
+		public Adapter caseUILabel(MUILabel object) {
+			return createUILabelAdapter();
 		}
 
 		@Override
@@ -271,6 +283,21 @@ public class ApplicationAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createAddonAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.eclipse.e4.ui.model.application.MPreferencePageDescriptor <em>Preference Page Descriptor</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.eclipse.e4.ui.model.application.MPreferencePageDescriptor
+	 * @since 2.5
+	 * @generated
+	 */
+	public Adapter createPreferencePageDescriptorAdapter() {
 		return null;
 	}
 
@@ -468,6 +495,21 @@ public class ApplicationAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createSnippetContainerAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.eclipse.e4.ui.model.application.ui.MUILabel <em>UI Label</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.eclipse.e4.ui.model.application.ui.MUILabel
+	 * @since 1.0
+	 * @generated
+	 */
+	public Adapter createUILabelAdapter() {
 		return null;
 	}
 

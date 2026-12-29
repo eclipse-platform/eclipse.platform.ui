@@ -20,6 +20,7 @@ import org.eclipse.e4.ui.model.application.MApplication;
 import org.eclipse.e4.ui.model.application.MApplicationElement;
 import org.eclipse.e4.ui.model.application.MApplicationFactory;
 import org.eclipse.e4.ui.model.application.MContribution;
+import org.eclipse.e4.ui.model.application.MPreferencePageDescriptor;
 import org.eclipse.e4.ui.model.application.commands.impl.CommandsPackageImpl;
 import org.eclipse.e4.ui.model.application.ui.advanced.impl.AdvancedPackageImpl;
 import org.eclipse.e4.ui.model.application.ui.basic.impl.BasicPackageImpl;
@@ -554,6 +555,16 @@ public class ApplicationPackageImpl extends EPackageImpl {
 	public static final int APPLICATION__CATEGORIES = UiPackageImpl.ELEMENT_CONTAINER_FEATURE_COUNT + 14;
 
 	/**
+	 * The feature id for the '<em><b>Preference Pages</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 2.5
+	 * @generated
+	 * @ordered
+	 */
+	public static final int APPLICATION__PREFERENCE_PAGES = UiPackageImpl.ELEMENT_CONTAINER_FEATURE_COUNT + 15;
+
+	/**
 	 * The number of structural features of the '<em>Application</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -561,7 +572,7 @@ public class ApplicationPackageImpl extends EPackageImpl {
 	 * @generated
 	 * @ordered
 	 */
-	public static final int APPLICATION_FEATURE_COUNT = UiPackageImpl.ELEMENT_CONTAINER_FEATURE_COUNT + 15;
+	public static final int APPLICATION_FEATURE_COUNT = UiPackageImpl.ELEMENT_CONTAINER_FEATURE_COUNT + 16;
 
 	/**
 	 * The operation id for the '<em>Update Localization</em>' operation.
@@ -796,6 +807,177 @@ public class ApplicationPackageImpl extends EPackageImpl {
 	public static final int ADDON_OPERATION_COUNT = CONTRIBUTION_OPERATION_COUNT + 0;
 
 	/**
+	 * The meta object id for the '{@link org.eclipse.e4.ui.model.application.impl.PreferencePageDescriptorImpl <em>Preference Page Descriptor</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.e4.ui.model.application.impl.PreferencePageDescriptorImpl
+	 * @see org.eclipse.e4.ui.model.application.impl.ApplicationPackageImpl#getPreferencePageDescriptor()
+	 * @since 2.5
+	 * @generated
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR = 5;
+
+	/**
+	 * The feature id for the '<em><b>Element Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__ELEMENT_ID = CONTRIBUTION__ELEMENT_ID;
+
+	/**
+	 * The feature id for the '<em><b>Persisted State</b></em>' map.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__PERSISTED_STATE = CONTRIBUTION__PERSISTED_STATE;
+
+	/**
+	 * The feature id for the '<em><b>Tags</b></em>' attribute list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__TAGS = CONTRIBUTION__TAGS;
+
+	/**
+	 * The feature id for the '<em><b>Contributor URI</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__CONTRIBUTOR_URI = CONTRIBUTION__CONTRIBUTOR_URI;
+
+	/**
+	 * The feature id for the '<em><b>Transient Data</b></em>' map.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__TRANSIENT_DATA = CONTRIBUTION__TRANSIENT_DATA;
+
+	/**
+	 * The feature id for the '<em><b>Contribution URI</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__CONTRIBUTION_URI = CONTRIBUTION__CONTRIBUTION_URI;
+
+	/**
+	 * The feature id for the '<em><b>Object</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__OBJECT = CONTRIBUTION__OBJECT;
+
+	/**
+	 * The feature id for the '<em><b>Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__LABEL = CONTRIBUTION_FEATURE_COUNT + 0;
+
+	/**
+	 * The feature id for the '<em><b>Icon URI</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__ICON_URI = CONTRIBUTION_FEATURE_COUNT + 1;
+
+	/**
+	 * The feature id for the '<em><b>Tooltip</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__TOOLTIP = CONTRIBUTION_FEATURE_COUNT + 2;
+
+	/**
+	 * The feature id for the '<em><b>Localized Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__LOCALIZED_LABEL = CONTRIBUTION_FEATURE_COUNT + 3;
+
+	/**
+	 * The feature id for the '<em><b>Localized Tooltip</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.0
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__LOCALIZED_TOOLTIP = CONTRIBUTION_FEATURE_COUNT + 4;
+
+	/**
+	 * The feature id for the '<em><b>Category</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 2.5
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR__CATEGORY = CONTRIBUTION_FEATURE_COUNT + 5;
+
+	/**
+	 * The number of structural features of the '<em>Preference Page Descriptor</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 2.5
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR_FEATURE_COUNT = CONTRIBUTION_FEATURE_COUNT + 6;
+
+	/**
+	 * The operation id for the '<em>Update Localization</em>' operation.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 1.1
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR___UPDATE_LOCALIZATION = CONTRIBUTION_OPERATION_COUNT + 0;
+
+	/**
+	 * The number of operations of the '<em>Preference Page Descriptor</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 2.5
+	 * @generated
+	 * @ordered
+	 */
+	public static final int PREFERENCE_PAGE_DESCRIPTOR_OPERATION_COUNT = CONTRIBUTION_OPERATION_COUNT + 1;
+
+	/**
 	 * The meta object id for the '{@link org.eclipse.e4.ui.model.application.impl.StringToObjectMapImpl <em>String To Object Map</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -803,7 +985,7 @@ public class ApplicationPackageImpl extends EPackageImpl {
 	 * @see org.eclipse.e4.ui.model.application.impl.ApplicationPackageImpl#getStringToObjectMap()
 	 * @generated
 	 */
-	public static final int STRING_TO_OBJECT_MAP = 5;
+	public static final int STRING_TO_OBJECT_MAP = 6;
 
 	/**
 	 * The feature id for the '<em><b>Key</b></em>' attribute.
@@ -849,7 +1031,7 @@ public class ApplicationPackageImpl extends EPackageImpl {
 	 * @see org.eclipse.e4.ui.model.application.impl.ApplicationPackageImpl#getIEclipseContext()
 	 * @generated
 	 */
-	public static final int IECLIPSE_CONTEXT = 6;
+	public static final int IECLIPSE_CONTEXT = 7;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -889,6 +1071,14 @@ public class ApplicationPackageImpl extends EPackageImpl {
 	 * @generated
 	 */
 	private EClass addonEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @since 2.5
+	 * @generated
+	 */
+	private EClass preferencePageDescriptorEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -1103,6 +1293,20 @@ public class ApplicationPackageImpl extends EPackageImpl {
 	}
 
 	/**
+	 * Returns the meta object for the containment reference list '{@link org.eclipse.e4.ui.model.application.MApplication#getPreferencePages <em>Preference Pages</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Preference Pages</em>'.
+	 * @see org.eclipse.e4.ui.model.application.MApplication#getPreferencePages()
+	 * @see #getApplication()
+	 * @since 2.5
+	 * @generated
+	 */
+	public EReference getApplication_PreferencePages() {
+		return (EReference) applicationEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
 	 * Returns the meta object for the '{@link org.eclipse.e4.ui.model.application.MApplication#getCommand(java.lang.String) <em>Get Command</em>}' operation.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1253,6 +1457,33 @@ public class ApplicationPackageImpl extends EPackageImpl {
 	}
 
 	/**
+	 * Returns the meta object for class '{@link org.eclipse.e4.ui.model.application.MPreferencePageDescriptor <em>Preference Page Descriptor</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Preference Page Descriptor</em>'.
+	 * @see org.eclipse.e4.ui.model.application.MPreferencePageDescriptor
+	 * @since 2.5
+	 * @generated
+	 */
+	public EClass getPreferencePageDescriptor() {
+		return preferencePageDescriptorEClass;
+	}
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.e4.ui.model.application.MPreferencePageDescriptor#getCategory <em>Category</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Category</em>'.
+	 * @see org.eclipse.e4.ui.model.application.MPreferencePageDescriptor#getCategory()
+	 * @see #getPreferencePageDescriptor()
+	 * @since 2.5
+	 * @generated
+	 */
+	public EAttribute getPreferencePageDescriptor_Category() {
+		return (EAttribute) preferencePageDescriptorEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
 	 * Returns the meta object for class '{@link java.util.Map.Entry <em>String To Object Map</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1345,6 +1576,7 @@ public class ApplicationPackageImpl extends EPackageImpl {
 		createEReference(applicationEClass, APPLICATION__COMMANDS);
 		createEReference(applicationEClass, APPLICATION__ADDONS);
 		createEReference(applicationEClass, APPLICATION__CATEGORIES);
+		createEReference(applicationEClass, APPLICATION__PREFERENCE_PAGES);
 		createEOperation(applicationEClass, APPLICATION___GET_COMMAND__STRING);
 
 		applicationElementEClass = createEClass(APPLICATION_ELEMENT);
@@ -1359,6 +1591,9 @@ public class ApplicationPackageImpl extends EPackageImpl {
 		createEAttribute(contributionEClass, CONTRIBUTION__OBJECT);
 
 		addonEClass = createEClass(ADDON);
+
+		preferencePageDescriptorEClass = createEClass(PREFERENCE_PAGE_DESCRIPTOR);
+		createEAttribute(preferencePageDescriptorEClass, PREFERENCE_PAGE_DESCRIPTOR__CATEGORY);
 
 		stringToObjectMapEClass = createEClass(STRING_TO_OBJECT_MAP);
 		createEAttribute(stringToObjectMapEClass, STRING_TO_OBJECT_MAP__KEY);
@@ -1438,6 +1673,8 @@ public class ApplicationPackageImpl extends EPackageImpl {
 		applicationEClass.getEGenericSuperTypes().add(g1);
 		contributionEClass.getESuperTypes().add(this.getApplicationElement());
 		addonEClass.getESuperTypes().add(this.getContribution());
+		preferencePageDescriptorEClass.getESuperTypes().add(this.getContribution());
+		preferencePageDescriptorEClass.getESuperTypes().add(theUiPackage.getUILabel());
 
 		// Initialize classes, features, and operations; add parameters
 		initEClass(stringToStringMapEClass, Map.Entry.class, "StringToStringMap", !IS_ABSTRACT, !IS_INTERFACE, //$NON-NLS-1$
@@ -1458,6 +1695,9 @@ public class ApplicationPackageImpl extends EPackageImpl {
 		initEReference(getApplication_Categories(), theCommandsPackage.getCategory(), null, "categories", null, 0, -1, //$NON-NLS-1$
 				MApplication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES,
 				!IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getApplication_PreferencePages(), this.getPreferencePageDescriptor(), null, "preferencePages", //$NON-NLS-1$
+				null, 0, -1, MApplication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE,
+				!IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		EOperation op = initEOperation(getApplication__GetCommand__String(), theCommandsPackage.getCommand(),
 				"getCommand", 0, 1, IS_UNIQUE, IS_ORDERED); //$NON-NLS-1$
@@ -1491,6 +1731,12 @@ public class ApplicationPackageImpl extends EPackageImpl {
 				IS_DERIVED, IS_ORDERED);
 
 		initEClass(addonEClass, MAddon.class, "Addon", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS); //$NON-NLS-1$
+
+		initEClass(preferencePageDescriptorEClass, MPreferencePageDescriptor.class, "PreferencePageDescriptor", //$NON-NLS-1$
+				!IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getPreferencePageDescriptor_Category(), ecorePackage.getEString(), "category", null, 0, 1, //$NON-NLS-1$
+				MPreferencePageDescriptor.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID,
+				IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(stringToObjectMapEClass, Map.Entry.class, "StringToObjectMap", !IS_ABSTRACT, !IS_INTERFACE, //$NON-NLS-1$
 				!IS_GENERATED_INSTANCE_CLASS);
@@ -1585,6 +1831,15 @@ public class ApplicationPackageImpl extends EPackageImpl {
 		 * @generated
 		 */
 		public static final EReference APPLICATION__CATEGORIES = eINSTANCE.getApplication_Categories();
+
+		/**
+		 * The meta object literal for the '<em><b>Preference Pages</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @since 2.5
+		 * @generated
+		 */
+		public static final EReference APPLICATION__PREFERENCE_PAGES = eINSTANCE.getApplication_PreferencePages();
 
 		/**
 		 * The meta object literal for the '<em><b>Get Command</b></em>' operation.
@@ -1694,6 +1949,27 @@ public class ApplicationPackageImpl extends EPackageImpl {
 		 * @generated
 		 */
 		public static final EClass ADDON = eINSTANCE.getAddon();
+
+		/**
+		 * The meta object literal for the '{@link org.eclipse.e4.ui.model.application.impl.PreferencePageDescriptorImpl <em>Preference Page Descriptor</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.eclipse.e4.ui.model.application.impl.PreferencePageDescriptorImpl
+		 * @see org.eclipse.e4.ui.model.application.impl.ApplicationPackageImpl#getPreferencePageDescriptor()
+		 * @since 2.5
+		 * @generated
+		 */
+		public static final EClass PREFERENCE_PAGE_DESCRIPTOR = eINSTANCE.getPreferencePageDescriptor();
+
+		/**
+		 * The meta object literal for the '<em><b>Category</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @since 2.5
+		 * @generated
+		 */
+		public static final EAttribute PREFERENCE_PAGE_DESCRIPTOR__CATEGORY = eINSTANCE
+				.getPreferencePageDescriptor_Category();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.e4.ui.model.application.impl.StringToObjectMapImpl <em>String To Object Map</em>}' class.

@@ -49,4 +49,14 @@ public interface MApplicationFactory {
 	 */
 	MAddon createAddon();
 
+	/**
+	 * Returns a new object of class '<em>Preference Page Descriptor</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Preference Page Descriptor</em>'.
+	 * @since 2.5
+	 * @generated
+	 */
+	MPreferencePageDescriptor createPreferencePageDescriptor();
+
 } //MApplicationFactory
