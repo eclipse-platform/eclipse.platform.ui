@@ -913,7 +913,7 @@ public class StackRenderer extends LazyStackRenderer {
 				if (imageVisible != showImage || showComposite != compositeVisible) {
 					onBoardingImage.setVisible(showImage);
 					((GridData) onBoardingImage.getLayoutData()).exclude = !showImage;
-					onboardingComposite.getParent().layout(true);
+					onboardingComposite.requestLayout();
 				}
 
 			}
