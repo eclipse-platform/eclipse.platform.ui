@@ -28,7 +28,8 @@ import org.junit.platform.suite.api.Suite;
 	FormImagesTest.class,
 	FormToolkitTest.class,
 	HyperlinkSettingsTest.class,
-	ImageHyperlinkTest.class
+	ImageHyperlinkTest.class,
+	ManagedFormTest.class
 })
 public class AllUtilityTests {
 

@@ -177,6 +177,10 @@ public class ManagedForm implements IManagedForm {
 	}
 
 	private void doRefresh() {
+		// a queued refresh can arrive after the form is gone
+		if (form.isDisposed()) {
+			return;
+		}
 		int nrefreshed = 0;
 		for (IFormPart part : parts) {
 			if (part.isStale()) {
