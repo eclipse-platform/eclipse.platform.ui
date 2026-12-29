@@ -15,7 +15,7 @@ package org.eclipse.jface.text;
 
 import org.eclipse.core.runtime.Assert;
 
-import org.eclipse.text.internal.Activator;
+import org.eclipse.text.internal.TextStoreTracing;
 
 
 /**
@@ -188,8 +188,8 @@ public class GapTextStore implements ITextStore {
 
 	@Override
 	public final void replace(int offset, int length, String text) {
-		if (Activator.DEBUG) {
-			Activator.trace("GapTextStore.replace() offset=" + offset + ", length=" + length + ", text=" + text); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+		if (TextStoreTracing.isEnabled()) {
+			TextStoreTracing.trace("GapTextStore.replace() offset=" + offset + ", length=" + length + ", text=" + text); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 		}
 		if (text == null) {
 			adjustGap(offset, length, 0);
