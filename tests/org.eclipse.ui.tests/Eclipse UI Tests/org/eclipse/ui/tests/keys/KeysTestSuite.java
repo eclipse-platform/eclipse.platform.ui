@@ -25,6 +25,7 @@ import org.junit.platform.suite.api.Suite;
 	BindingManagerTest.class,
 	DispatcherTest.class,
 	BindingPersistenceTest.class,
+	BindingToModelProcessorTest.class,
 	Bug36537Test.class,
 	Bug40023Test.class,
 	Bug42024Test.class,
