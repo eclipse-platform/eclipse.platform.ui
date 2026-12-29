@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013, 2014 IBM Corporation and others.
+ * Copyright (c) 2013, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -112,14 +112,16 @@ public class KeyDispatcherTest {
 		handler = new CallHandler();
 		hs.activateHandler(TEST_ID1, handler);
 		EBindingService bs = workbenchContext.get(EBindingService.class);
-		TriggerSequence seq = bs.createSequence("CTRL+A");
+		// Use keys the workbench running the tests does not bind, otherwise its
+		// own dispatcher may consume them before the test dispatcher sees them
+		TriggerSequence seq = bs.createSequence("CTRL+U");
 		Binding db = createDefaultBinding(bs, seq, cmd);
 		bs.activateBinding(db);
 
 		ParameterizedCommand cmd2 = cs.createCommand(TEST_ID2, null);
 		twoStrokeHandler = new CallHandler();
 		hs.activateHandler(TEST_ID2, twoStrokeHandler);
-		TriggerSequence twoKeys = bs.createSequence("CTRL+5 CTRL+A");
+		TriggerSequence twoKeys = bs.createSequence("CTRL+5 CTRL+U");
 		db = createDefaultBinding(bs, twoKeys, cmd2);
 		bs.activateBinding(db);
 	}
@@ -197,7 +199,7 @@ public class KeyDispatcherTest {
 		event = new Event();
 		event.type = SWT.KeyDown;
 		event.stateMask = SWT.CTRL;
-		event.keyCode = 'A';
+		event.keyCode = 'U';
 		shell.notifyListeners(SWT.KeyDown, event);
 
 		assertTrue(handler.q2);
@@ -246,7 +248,7 @@ public class KeyDispatcherTest {
 		Event event = new Event();
 		event.type = SWT.KeyDown;
 		event.stateMask = SWT.CTRL;
-		event.keyCode = 'A';
+		event.keyCode = 'U';
 
 		boolean result = dispatcher.executeCommand(paramCmd, event);
 
@@ -281,7 +283,7 @@ public class KeyDispatcherTest {
 		event = new Event();
 		event.type = SWT.KeyDown;
 		event.stateMask = SWT.CTRL;
-		event.keyCode = 'A';
+		event.keyCode = 'U';
 		shell.notifyListeners(SWT.KeyDown, event);
 
 		processEvents();
@@ -320,7 +322,7 @@ public class KeyDispatcherTest {
 		event = new Event();
 		event.type = SWT.KeyDown;
 		event.stateMask = SWT.CTRL;
-		event.keyCode = 'A';
+		event.keyCode = 'U';
 		shell.notifyListeners(SWT.KeyDown, event);
 
 		processEvents();
