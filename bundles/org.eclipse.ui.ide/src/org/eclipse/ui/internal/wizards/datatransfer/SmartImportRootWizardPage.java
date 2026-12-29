@@ -135,6 +135,7 @@ public class SmartImportRootWizardPage extends WizardPage {
 	private Set<File> directoriesToImport;
 	private Label selectionSummary;
 	protected Map<File, List<ProjectConfigurator>> potentialProjects = Collections.emptyMap();
+	private Set<File> deselectedByDefault = Set.of();
 	// Configuration part
 	private boolean closeProjectsAfterImport = false;
 	private boolean detectNestedProjects = true;
@@ -942,6 +943,7 @@ public class SmartImportRootWizardPage extends WizardPage {
 				@Override
 				public IStatus run(IProgressMonitor monitor) {
 					SmartImportRootWizardPage.this.potentialProjects = importJob.getImportProposals(monitor);
+					deselectedByDefault = importJob.getProposalsDeselectedByDefault();
 					if (monitor.isCanceled()) {
 						return Status.CANCEL_STATUS;
 					}
@@ -1026,7 +1028,7 @@ public class SmartImportRootWizardPage extends WizardPage {
 		tree.setInput(potentialProjects);
 		this.directoriesToImport = new HashSet<>();
 		for (File dir : potentialProjects.keySet()) {
-			if (!(isExistingProject(dir) || isExistingProjectName(dir))) {
+			if (!(isExistingProject(dir) || isExistingProjectName(dir) || deselectedByDefault.contains(dir))) {
 				directoriesToImport.add(dir);
 			}
 		}

@@ -115,6 +115,28 @@ public interface ProjectConfigurator {
 	}
 
 	/**
+	 * Returns the import proposals that are shown to the user but not selected by
+	 * default. Those are typically projects that are rarely wanted in the
+	 * workspace, such as test data nested in another project.
+	 *
+	 * <p>
+	 * This method must be stateless.
+	 * </p>
+	 *
+	 * @param proposals an unmodifiable view of the import proposals that remain
+	 *                  after {@link #removeDirtyDirectories(Map)} was called on all
+	 *                  configurators (key is file and value is the list of
+	 *                  configurators that have identified the key as a location they
+	 *                  can configure for import)
+	 * @return the directories among the proposals that should initially not be
+	 *         selected, never <code>null</code>
+	 * @since 3.25
+	 */
+	default Set<File> getProposalsDeselectedByDefault(Map<File, List<ProjectConfigurator>> proposals) {
+		return Set.of();
+	}
+
+	/**
 	 * Tells whether this configurator thinks that a given {@link IContainer}
 	 * should be also imported as a project into the workspace.
 	 *

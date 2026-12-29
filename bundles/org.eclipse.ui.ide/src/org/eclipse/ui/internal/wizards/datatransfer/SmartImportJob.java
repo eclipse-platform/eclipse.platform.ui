@@ -87,6 +87,7 @@ public class SmartImportJob extends Job {
 	private RecursiveImportListener listener;
 
 	protected Map<File, List<ProjectConfigurator>> importProposals;
+	private Set<File> proposalsDeselectedByDefault = Set.of();
 	private final Map<IProject, List<ProjectConfigurator>> report;
 	private final Map<IPath, Exception> errors;
 
@@ -724,9 +725,23 @@ public class SmartImportJob extends Job {
 			if (this.skipDotFolders) {
 				res.keySet().removeIf(SmartImportJob::isInsideDotFolder);
 			}
+			Set<File> deselected = new HashSet<>();
+			for (ProjectConfigurator configurator : activeConfigurators) {
+				deselected.addAll(configurator.getProposalsDeselectedByDefault(Collections.unmodifiableMap(res)));
+			}
+			this.proposalsDeselectedByDefault = deselected;
 			this.importProposals = res;
 		}
 		return this.importProposals;
+	}
+
+	/**
+	 * @return the directories among the result of
+	 *         {@link #getImportProposals(IProgressMonitor)} that should initially
+	 *         not be selected for import
+	 */
+	public Set<File> getProposalsDeselectedByDefault() {
+		return this.deepChildrenDetection ? this.proposalsDeselectedByDefault : Set.of();
 	}
 
 	/**
@@ -784,6 +799,7 @@ public class SmartImportJob extends Job {
 	 */
 	public void resetProposals() {
 		this.importProposals = null;
+		this.proposalsDeselectedByDefault = Set.of();
 	}
 
 	/**

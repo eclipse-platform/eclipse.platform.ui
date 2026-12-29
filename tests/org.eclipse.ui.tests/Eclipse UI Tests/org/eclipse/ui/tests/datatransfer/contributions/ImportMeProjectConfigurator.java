@@ -18,8 +18,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFolder;
@@ -28,10 +31,13 @@ import org.eclipse.core.resources.IResource;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.ui.wizards.datatransfer.ProjectConfigurator;
 
-public class ImportMeProjectConfigurator implements org.eclipse.ui.wizards.datatransfer.ProjectConfigurator {
+public class ImportMeProjectConfigurator implements ProjectConfigurator {
 
 	private static final String IMPORTME_FILENAME = "importme";
+	/** Marks a proposal that is not selected by default. */
+	public static final String DESELECTED_FILENAME = "importme.deselected";
 	public static final Set<IProject> configuredProjects = new HashSet<>();
 
 	@Override
@@ -52,6 +58,12 @@ public class ImportMeProjectConfigurator implements org.eclipse.ui.wizards.datat
 			}
 		}
 		return res;
+	}
+
+	@Override
+	public Set<File> getProposalsDeselectedByDefault(Map<File, List<ProjectConfigurator>> proposals) {
+		return proposals.keySet().stream().filter(directory -> new File(directory, DESELECTED_FILENAME).isFile())
+				.collect(Collectors.toSet());
 	}
 
 	@Override
