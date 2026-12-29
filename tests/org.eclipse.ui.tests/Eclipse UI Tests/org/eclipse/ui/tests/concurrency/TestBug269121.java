@@ -33,8 +33,6 @@ import org.eclipse.ui.tests.SwtLeakExtension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import junit.framework.AssertionFailedError;
-
 /**
  * Regression test for bug 269121. The test verifies that deadlock described in
  * the bug is correctly resolved. Scenario:
@@ -87,7 +85,7 @@ public class TestBug269121 {
 				try {
 					TestBarrier2.waitForStatus(status, TestBarrier2.STATUS_DONE);
 					return Status.OK_STATUS;
-				} catch (AssertionFailedError e) {
+				} catch (AssertionError e) {
 					// syncExecs are processed by
 					// UILockListener.aboutToWait(Thread) without running the
 					// event loop so we can cancel the dialog to stop the test
