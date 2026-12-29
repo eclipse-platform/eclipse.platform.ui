@@ -559,7 +559,7 @@ public class ProgressInfoItem extends Composite {
 		setMainText();
 
 		if (currentProgressBar != progressBar) {
-			getParent().layout(new Control[] { this });
+			requestLayout();
 		}
 	}
 
