@@ -18,10 +18,22 @@ package org.eclipse.text.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.io.File;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import org.osgi.framework.FrameworkUtil;
+
+import org.eclipse.core.runtime.Assert;
+import org.eclipse.core.runtime.FileLocator;
 
 import org.eclipse.jface.text.CopyOnWriteTextStore;
 import org.eclipse.jface.text.GapTextStore;
@@ -155,4 +167,40 @@ public class CopyOnWriteTextStoreTest {
 
 	}
 
+
+	@Test
+	public void testWithoutOSGi() throws Exception {
+		List<URL> classpath= new ArrayList<>();
+		addClassLocation(classpath, CopyOnWriteTextStore.class);
+		addClassLocation(classpath, Assert.class);
+		try (URLClassLoader loader= new URLClassLoader(classpath.toArray(URL[]::new), ClassLoader.getPlatformClassLoader())) {
+			assertThrows(ClassNotFoundException.class, () -> loader.loadClass("org.osgi.framework.BundleActivator"));
+			Class<?> textStore= loader.loadClass(ITextStore.class.getName());
+			Object gap= loader.loadClass(GapTextStore.class.getName()).getConstructor().newInstance();
+			Object copy= loader.loadClass(CopyOnWriteTextStore.class.getName()).getConstructor(textStore).newInstance(gap);
+			textStore.getMethod("set", String.class).invoke(copy, "abc");
+			textStore.getMethod("replace", int.class, int.class, String.class).invoke(copy, 1, 1, "B");
+			assertEquals("aBc", textStore.getMethod("get", int.class, int.class).invoke(copy, 0, 3));
+			textStore.getMethod("set", String.class).invoke(copy, "xyz");
+			assertEquals("xyz", textStore.getMethod("get", int.class, int.class).invoke(copy, 0, 3));
+		}
+	}
+
+	private static void addClassLocation(List<URL> classpath, Class<?> type) throws Exception {
+		var bundle= FrameworkUtil.getBundle(type);
+		if (bundle == null) {
+			classpath.add(type.getProtectionDomain().getCodeSource().getLocation());
+			return;
+		}
+		File location= FileLocator.getBundleFileLocation(bundle).orElseThrow();
+		if (location.isDirectory()) {
+			for (String output : List.of("bin", "target/classes")) {
+				File classes= new File(location, output);
+				if (classes.isDirectory()) {
+					classpath.add(classes.toURI().toURL());
+				}
+			}
+		}
+		classpath.add(location.toURI().toURL());
+	}
 }
