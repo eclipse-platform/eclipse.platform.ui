@@ -15,7 +15,7 @@ package org.eclipse.jface.text;
 
 import org.eclipse.core.runtime.Assert;
 
-import org.eclipse.text.internal.Activator;
+import org.eclipse.text.internal.TextStoreTracing;
 
 
 /**
@@ -137,8 +137,8 @@ public class CopyOnWriteTextStore implements ITextStore {
 
 	@Override
 	public void replace(int offset, int length, String text) {
-		if (Activator.DEBUG) {
-			Activator.trace("CopyOnWriteTextStore.replace() offset=" + offset + ", length=" + length + ", text=" + text); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+		if (TextStoreTracing.isEnabled()) {
+			TextStoreTracing.trace("CopyOnWriteTextStore.replace() offset=" + offset + ", length=" + length + ", text=" + text); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 		}
 		if (fTextStore != fModifiableTextStore) {
 			String content= fTextStore.get(0, fTextStore.getLength());
@@ -150,8 +150,8 @@ public class CopyOnWriteTextStore implements ITextStore {
 
 	@Override
 	public void set(String text) {
-		if (Activator.DEBUG) {
-			Activator.trace("CopyOnWriteTextStore.set() text=" + text); //$NON-NLS-1$
+		if (TextStoreTracing.isEnabled()) {
+			TextStoreTracing.trace("CopyOnWriteTextStore.set() text=" + text); //$NON-NLS-1$
 		}
 		fTextStore= new StringTextStore(text);
 		fModifiableTextStore.set(""); //$NON-NLS-1$
