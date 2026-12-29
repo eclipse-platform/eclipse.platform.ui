@@ -418,6 +418,11 @@ public class WorkbenchMenuService implements IMenuService, IMenuServiceWorkaroun
 		}
 		final IPresentationEngine engine = e4Context.get(IPresentationEngine.class);
 		engine.removeGui(mToolBar);
+		// without a containing parent the model element was not created by this service
+		if (model != null) {
+			renderer.clearModelToManager(mToolBar, toolbarManager);
+			CompatibilityView.clearOpaqueToolBarItems(renderer, mToolBar);
+		}
 		mToolBar.getTransientData().remove(ModelUtils.CONTAINING_PARENT);
 	}
 
@@ -446,6 +451,11 @@ public class WorkbenchMenuService implements IMenuService, IMenuServiceWorkaroun
 		}
 		final IPresentationEngine engine = e4Context.get(IPresentationEngine.class);
 		engine.removeGui(mMenu);
+		// without a containing parent the model element was not created by this service
+		if (model != null) {
+			renderer.clearModelToManager(mMenu, menuManager);
+			CompatibilityView.clearOpaqueMenuItems(renderer, mMenu);
+		}
 		mMenu.getTransientData().remove(ModelUtils.CONTAINING_PARENT);
 	}
 

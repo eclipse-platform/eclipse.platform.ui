@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Objects;
 import org.eclipse.core.commands.Command;
 import org.eclipse.core.commands.ExecutionException;
+import org.eclipse.core.commands.ICommandListener;
 import org.eclipse.core.commands.IHandler;
 import org.eclipse.core.commands.IStateListener;
 import org.eclipse.core.commands.ParameterizedCommand;
@@ -98,6 +99,8 @@ public class HandledContributionItem extends AbstractContributionItem {
 	private Runnable unreferenceRunnable;
 
 	private final IStateListener stateListener = (state, oldValue) -> updateState();
+
+	private final ICommandListener commandListener = event -> Display.getDefault().asyncExec(this::update);
 
 	private IEclipseContext infoContext;
 
@@ -171,7 +174,7 @@ public class HandledContributionItem extends AbstractContributionItem {
 				radioState.addListener(stateListener);
 			}
 
-			parmCmd.getCommand().addCommandListener(event -> Display.getDefault().asyncExec(() -> update()));
+			parmCmd.getCommand().addCommandListener(commandListener);
 		}
 	}
 
@@ -372,30 +375,35 @@ public class HandledContributionItem extends AbstractContributionItem {
 
 	@Override
 	public void dispose() {
+		// the widget is already gone if the parent control was disposed first
+		removeCommandListeners();
 		if (widget != null) {
 			if (unreferenceRunnable != null) {
 				unreferenceRunnable.run();
 				unreferenceRunnable = null;
 			}
-
-			ParameterizedCommand command = getModel().getWbCommand();
-			if (command != null) {
-				if (styleState != null) {
-					styleState.removeListener(stateListener);
-					styleState = null;
-				}
-				if (toggleState != null) {
-					toggleState.removeListener(stateListener);
-					toggleState = null;
-				}
-				if (radioState != null) {
-					radioState.removeListener(stateListener);
-					radioState = null;
-				}
-			}
 			widget.dispose();
 			widget = null;
 			getModel().setWidget(null);
+		}
+	}
+
+	private void removeCommandListeners() {
+		if (getModel() == null || getModel().getWbCommand() == null) {
+			return;
+		}
+		getModel().getWbCommand().getCommand().removeCommandListener(commandListener);
+		if (styleState != null) {
+			styleState.removeListener(stateListener);
+			styleState = null;
+		}
+		if (toggleState != null) {
+			toggleState.removeListener(stateListener);
+			toggleState = null;
+		}
+		if (radioState != null) {
+			radioState.removeListener(stateListener);
+			radioState = null;
 		}
 	}
 
