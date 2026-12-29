@@ -14,6 +14,7 @@
  *******************************************************************************/
 package org.eclipse.jface.text.tests.contentassist;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -47,6 +48,7 @@ import org.eclipse.jface.text.DefaultInformationControl;
 import org.eclipse.jface.text.Document;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.ITextViewer;
+import org.eclipse.jface.text.TextViewer;
 import org.eclipse.jface.text.contentassist.CompletionProposal;
 import org.eclipse.jface.text.contentassist.ContentAssistant;
 import org.eclipse.jface.text.contentassist.ICompletionProposal;
@@ -231,6 +233,16 @@ public class AsyncContentAssistTest {
 		contentAssistant.setAutoActivationDelay(0);
 		contentAssistant.enableAutoActivateCompletionOnType(true);
 		typeAndAssertNotInserted(contentAssistant, 'b');
+	}
+
+	@Test
+	public void testUninstallTwice() {
+		TextViewer viewer= new TextViewer(shell, SWT.NONE);
+		viewer.setDocument(new Document());
+		ContentAssistant assistant= new ContentAssistant(true);
+		assistant.install(viewer);
+		assistant.uninstall();
+		assertDoesNotThrow(assistant::uninstall);
 	}
 
 	/**
