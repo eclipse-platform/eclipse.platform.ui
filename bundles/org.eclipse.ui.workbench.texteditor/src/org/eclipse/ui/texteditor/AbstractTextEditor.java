@@ -208,6 +208,7 @@ import org.eclipse.ui.ISaveablesSource;
 import org.eclipse.ui.IWindowListener;
 import org.eclipse.ui.IWorkbenchActionConstants;
 import org.eclipse.ui.IWorkbenchCommandConstants;
+import org.eclipse.ui.IWorkbenchPartConstants;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchPartSite;
 import org.eclipse.ui.IWorkbenchWindow;
@@ -282,7 +283,7 @@ import org.eclipse.ui.texteditor.rulers.RulerColumnRegistry;
 public abstract class AbstractTextEditor extends EditorPart
 		implements ITextEditor, IReusableEditor, ITextEditorExtension, ITextEditorExtension2, ITextEditorExtension3,
 		ITextEditorExtension4, ITextEditorExtension5, ITextEditorExtension6, INavigationLocationProvider,
-		ISaveablesSource, IPersistableEditor {
+		ISaveablesSource, IPersistableEditor, ICompareDiffLifecycle {
 
 	/**
 	 * Tag used in xml configuration files to specify editor action contributions.
@@ -358,6 +359,9 @@ public abstract class AbstractTextEditor extends EditorPart
 	 * @since 3.5
 	 */
 	private static final String BLOCK_SELECTION_MODE_FONT = "org.eclipse.ui.workbench.texteditor.blockSelectionModeFont"; //$NON-NLS-1$
+
+	private static final String COMPARED_WITH_SUFFIX_PREFIX = " [compared with "; //$NON-NLS-1$
+	private static final String COMPARED_WITH_SUFFIX_END = "]"; //$NON-NLS-1$
 
 	/**
 	 * The text input listener.
@@ -2543,6 +2547,10 @@ public abstract class AbstractTextEditor extends EditorPart
 	private SourceViewerConfiguration fConfiguration;
 	/** The editor's source viewer. */
 	private ISourceViewer fSourceViewer;
+	/** Compare-context consumed once from the editor input and kept per editor instance. */
+	private ICompareDiff fCompareDiff;
+	/** Input that produced {@link #fCompareDiff}. */
+	private IEditorInput fCompareDiffInput;
 	/** Whether a full re-style of the text presentation is already scheduled. */
 	private boolean fInvalidateTextPresentationPending;
 	/**
@@ -4416,6 +4424,7 @@ public abstract class AbstractTextEditor extends EditorPart
 		}
 
 		if (input == null) {
+			clearCompareDiffContext(false);
 			close(isSaveOnCloseNeeded());
 
 			if (fSavable != null && listener != null) {
@@ -4436,6 +4445,10 @@ public abstract class AbstractTextEditor extends EditorPart
 			}
 
 			IEditorInput oldInput = getEditorInput();
+			if (oldInput == null || !oldInput.equals(input)) {
+				fCompareDiff = consumeCompareDiff(input);
+				fCompareDiffInput = input;
+			}
 			if (oldInput != null) {
 				getDocumentProvider().disconnect(oldInput);
 			}
@@ -4724,7 +4737,67 @@ public abstract class AbstractTextEditor extends EditorPart
 			fSaveAction = null;
 		}
 
+		clearCompareDiffContext(false);
+
 		super.dispose();
+	}
+
+	@Override
+	public String getPartName() {
+		String baseName = super.getPartName();
+		IEditorInput input = getEditorInput();
+		if (input == null) {
+			return baseName;
+		}
+
+		String comparedWith = getComparedWithLabel(input);
+		if (comparedWith == null || comparedWith.isBlank()) {
+			return baseName;
+		}
+
+		String suffix = COMPARED_WITH_SUFFIX_PREFIX + comparedWith + COMPARED_WITH_SUFFIX_END;
+		if (baseName != null && baseName.endsWith(suffix)) {
+			return baseName;
+		}
+		return baseName == null ? suffix.trim() : baseName + suffix;
+	}
+
+	private String getComparedWithLabel(IEditorInput input) {
+		if (fCompareDiff == null || fCompareDiffInput == null || input == null || !input.equals(fCompareDiffInput)) {
+			return null;
+		}
+		return fCompareDiff.getComparedWithLabel();
+	}
+
+	private ICompareDiff consumeCompareDiff(IEditorInput input) {
+		IComparedWithProvider provider = getComparedWithProvider(input);
+		if (provider == null) {
+			return null;
+		}
+		return provider.consumeCompareDiff(input, this);
+	}
+
+	private IComparedWithProvider getComparedWithProvider(IEditorInput input) {
+		return input.getAdapter(IComparedWithProvider.class);
+	}
+
+	@Override
+	public void clearCompareDiff(IEditorInput input) {
+		if (fCompareDiffInput == null || !fCompareDiffInput.equals(input)) {
+			return;
+		}
+		if (fCompareDiff == null) {
+			return;
+		}
+		clearCompareDiffContext(true);
+	}
+
+	private void clearCompareDiffContext(boolean refreshTitle) {
+		fCompareDiff = null;
+		fCompareDiffInput = null;
+		if (refreshTitle) {
+			firePropertyChange(IWorkbenchPartConstants.PROP_TITLE);
+		}
 	}
 
 	/**
