@@ -10,12 +10,61 @@
  *******************************************************************************/
 package org.eclipse.jface.internal.text.codemining;
 
+import java.util.List;
+
+import org.eclipse.swt.custom.StyledText;
+import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.Point;
+
+import org.eclipse.jface.resource.JFaceColors;
+
 import org.eclipse.jface.text.codemining.ICodeMining;
 
 final class CodeMiningDrawHelper {
 
 	private CodeMiningDrawHelper() {
 		// Utility class
+	}
+
+	/**
+	 * Draws the given mining. If it is the currently hovered mining and it is clickable, it is drawn
+	 * with the active hyperlink color instead of the given color, to give visual feedback that it
+	 * can be clicked.
+	 *
+	 * @param mining the mining to draw
+	 * @param hoveredMining the mining currently under the mouse, or {@code null}
+	 * @param gc the graphics context
+	 * @param textWidget the text widget to draw on
+	 * @param color the default color of the annotation
+	 * @param x the x position
+	 * @param y the y position
+	 * @return the size of the drawn mining
+	 */
+	static Point drawMining(ICodeMining mining, ICodeMining hoveredMining, GC gc, StyledText textWidget, Color color, int x, int y) {
+		if (mining != hoveredMining || mining.getAction() == null) {
+			return mining.draw(gc, textWidget, color, x, y);
+		}
+		Color hoverColor= JFaceColors.getActiveHyperlinkText(textWidget.getDisplay());
+		if (hoverColor == null) {
+			return mining.draw(gc, textWidget, color, x, y);
+		}
+		Color oldForeground= gc.getForeground();
+		try {
+			gc.setForeground(hoverColor);
+			return mining.draw(gc, textWidget, hoverColor, x, y);
+		} finally {
+			gc.setForeground(oldForeground);
+		}
+	}
+
+	/**
+	 * Returns the clickable (valid and with an action) mining drawn at the given location, or
+	 * {@code null} if there is none.
+	 */
+	static ICodeMining getClickableMiningAt(List<DrawnMining> drawnMinings, int x, int y) {
+		ICodeMining mining= CodeMiningManager.getValidCodeMiningAtLocation(drawnMinings, x, y);
+		return mining != null && mining.getAction() != null ? mining : null;
 	}
 
 	/**

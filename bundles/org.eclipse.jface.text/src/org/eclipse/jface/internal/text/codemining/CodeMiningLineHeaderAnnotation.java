@@ -212,6 +212,7 @@ public class CodeMiningLineHeaderAnnotation extends LineHeaderAnnotation impleme
 		fResolvedMinings= resolvedMinings;
 		fMonitor= monitor;
 		fMinings= List.copyOf(minings);
+		fHoveredMining= null;
 		disposeMinings(oldMinings);
 	}
 
@@ -233,10 +234,10 @@ public class CodeMiningLineHeaderAnnotation extends LineHeaderAnnotation impleme
 	@Override
 	public void draw(GC gc, StyledText textWidget, int offset, int length, Color color, int x, int y) {
 		int singleLineHeight= super.getHeight();
-		draw(fMinings, fDrawnMinings, singleLineHeight, fResolvedMinings, gc, textWidget, color, x, y, this::redraw);
+		draw(fMinings, fDrawnMinings, singleLineHeight, fResolvedMinings, fHoveredMining, gc, textWidget, color, x, y, this::redraw);
 	}
 
-	static void draw(List<ICodeMining> minings, List<DrawnMining> fDrawnMinings, int singleLineHeight, ICodeMining[] fResolvedMinings, GC gc, StyledText textWidget, Color color,
+	static void draw(List<ICodeMining> minings, List<DrawnMining> fDrawnMinings, int singleLineHeight, ICodeMining[] fResolvedMinings, ICodeMining hoveredMining, GC gc, StyledText textWidget, Color color,
 			int x, int y, Runnable redrawRunnable) {
 		int nbDraw= 0;
 		int separatorWidth= -1;
@@ -255,7 +256,7 @@ public class CodeMiningLineHeaderAnnotation extends LineHeaderAnnotation impleme
 				}
 				x+= separatorWidth;
 			}
-			Point loc= mining.draw(gc, textWidget, color, x, y);
+			Point loc= CodeMiningDrawHelper.drawMining(mining, hoveredMining, gc, textWidget, color, x, y);
 			if (loc != null) {
 				fDrawnMinings.add(new DrawnMining(new Rectangle(x, y, loc.x, loc.y), mining));
 				x+= loc.x;
@@ -283,6 +284,39 @@ public class CodeMiningLineHeaderAnnotation extends LineHeaderAnnotation impleme
 		}
 		// all minings are resolved, redraw the annotation
 		super.redraw();
+	}
+
+	/** The clickable mining currently under the mouse, or {@code null}. */
+	private volatile ICodeMining fHoveredMining;
+
+	private void updateHoveredMining(MouseEvent e) {
+		setHoveredMining(CodeMiningDrawHelper.getClickableMiningAt(fDrawnMinings, e.x, e.y));
+	}
+
+	private void setHoveredMining(ICodeMining mining) {
+		if (fHoveredMining != mining) {
+			fHoveredMining= mining;
+			// redraw so that the hovered mining is drawn with the hover color
+			redraw();
+		}
+	}
+
+	@Override
+	public void onMouseHover(MouseEvent e) {
+		super.onMouseHover(e);
+		updateHoveredMining(e);
+	}
+
+	@Override
+	public void onMouseMove(MouseEvent e) {
+		super.onMouseMove(e);
+		updateHoveredMining(e);
+	}
+
+	@Override
+	public void onMouseOut(MouseEvent e) {
+		super.onMouseOut(e);
+		setHoveredMining(null);
 	}
 
 	@Override
