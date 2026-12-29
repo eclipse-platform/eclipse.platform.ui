@@ -48,6 +48,7 @@ public class Activator implements BundleActivator, DebugOptionsListener {
 	public void optionsChanged(DebugOptions options) {
 		debugTrace = options.newDebugTrace(PLUGIN_ID, Activator.class);
 		DEBUG = options.getBooleanOption(DEBUG_FLAG, false);
+		TextStoreTracing.setTrace(DEBUG ? Activator::trace : null);
 	}
 
 	@Override
@@ -56,6 +57,7 @@ public class Activator implements BundleActivator, DebugOptionsListener {
 			debugRegistration.unregister();
 			debugRegistration = null;
 		}
+		TextStoreTracing.setTrace(null);
 	}
 
 	public static void trace(String message) {
