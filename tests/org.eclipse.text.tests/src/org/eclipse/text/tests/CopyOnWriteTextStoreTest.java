@@ -184,10 +184,10 @@ public class CopyOnWriteTextStoreTest {
 			Object gap= loader.loadClass(GapTextStore.class.getName()).getConstructor().newInstance();
 			Object copy= loader.loadClass(CopyOnWriteTextStore.class.getName()).getConstructor(textStore).newInstance(gap);
 			textStore.getMethod("set", String.class).invoke(copy, "abc");
-			textStore.getMethod("replace", int.class, int.class, String.class).invoke(copy, 1, 1, "B");
-			assertEquals("aBc", textStore.getMethod("get", int.class, int.class).invoke(copy, 0, 3));
+			textStore.getMethod("replace", int.class, int.class, String.class).invoke(copy, Integer.valueOf(1), Integer.valueOf(1), "B");
+			assertEquals("aBc", textStore.getMethod("get", int.class, int.class).invoke(copy, Integer.valueOf(0), Integer.valueOf(3)));
 			textStore.getMethod("set", String.class).invoke(copy, "xyz");
-			assertEquals("xyz", textStore.getMethod("get", int.class, int.class).invoke(copy, 0, 3));
+			assertEquals("xyz", textStore.getMethod("get", int.class, int.class).invoke(copy, Integer.valueOf(0), Integer.valueOf(3)));
 		}
 	}
 
@@ -222,11 +222,11 @@ public class CopyOnWriteTextStoreTest {
 			Object enabledOptions= Proxy.newProxyInstance(loader, new Class<?>[] { optionsClass }, (proxy, method, args) ->
 					switch (method.getName()) {
 						case "newDebugTrace" -> trace;
-						case "getBooleanOption" -> true;
+						case "getBooleanOption" -> Boolean.TRUE;
 						default -> null;
 					});
 			optionsChanged.invoke(activator, enabledOptions);
-			assertTrue((boolean) isEnabled.invoke(null));
+			assertTrue(((Boolean) isEnabled.invoke(null)).booleanValue());
 			log.invoke(null, "before stop");
 			assertEquals(List.of("before stop"), messages);
 
@@ -238,7 +238,7 @@ public class CopyOnWriteTextStoreTest {
 						case "getBooleanOption" -> {
 							entered.countDown();
 							assertTrue(resume.await(10, TimeUnit.SECONDS));
-							yield true;
+							yield Boolean.TRUE;
 						}
 						default -> null;
 					});
@@ -255,11 +255,11 @@ public class CopyOnWriteTextStoreTest {
 				resume.countDown();
 				callback.get(10, TimeUnit.SECONDS);
 			}
-			assertFalse((boolean) isEnabled.invoke(null));
+			assertFalse(((Boolean) isEnabled.invoke(null)).booleanValue());
 
 			// A notification received after stop must also leave tracing disabled.
 			optionsChanged.invoke(activator, enabledOptions);
-			assertFalse((boolean) isEnabled.invoke(null));
+			assertFalse(((Boolean) isEnabled.invoke(null)).booleanValue());
 			log.invoke(null, "after stop");
 			assertEquals(List.of("before stop"), messages);
 		}
