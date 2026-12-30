@@ -36,6 +36,7 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.tests.harness.util.CloseTestWindowsRule;
+import org.eclipse.ui.tests.harness.util.FileUtil;
 import org.eclipse.ui.views.properties.PropertySheet;
 import org.junit.After;
 import org.junit.Rule;
@@ -55,7 +56,8 @@ public class MultiPageEditorSelectionTest {
 		IWorkspace workspace = ResourcesPlugin.getWorkspace();
 		IProject testProject = workspace.getRoot().getProject(PROJECT_NAME);
 		if (testProject.exists()) {
-			testProject.delete(true, true, null);
+			// On Windows .project cannot be deleted while the decoration job reads it
+			FileUtil.delete(testProject);
 		}
 	}
 
