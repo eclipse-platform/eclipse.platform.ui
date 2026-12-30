@@ -47,7 +47,8 @@ public class Activator implements BundleActivator, DebugOptionsListener {
 
 	@Override
 	public void optionsChanged(DebugOptions options) {
-		DebugTrace trace = options.newDebugTrace(PLUGIN_ID, Activator.class);
+		boolean debug = options.getBooleanOption(DEBUG_FLAG, false);
+		DebugTrace trace = debug ? options.newDebugTrace(PLUGIN_ID, TextStoreTracing.class) : null;
 		boolean debug = options.getBooleanOption(DEBUG_FLAG, false);
 		synchronized (this) {
 			if (active) {
