@@ -31,7 +31,7 @@ public class Activator implements BundleActivator, DebugOptionsListener {
 
 	private static final String DEBUG_FLAG = PLUGIN_ID + "/debug"; //$NON-NLS-1$
 
-	private boolean active;
+	private boolean bundleIsActive;
 
 	private ServiceRegistration<DebugOptionsListener> debugRegistration;
 
@@ -40,7 +40,7 @@ public class Activator implements BundleActivator, DebugOptionsListener {
 		Hashtable<String, String> props = new Hashtable<>(2);
 		props.put(DebugOptions.LISTENER_SYMBOLICNAME, PLUGIN_ID);
 		synchronized (this) {
-			active = true;
+			bundleIsActive = true;
 		}
 		debugRegistration = context.registerService(DebugOptionsListener.class, this, props);
 	}
@@ -51,7 +51,7 @@ public class Activator implements BundleActivator, DebugOptionsListener {
 		DebugTrace trace = debug ? options.newDebugTrace(PLUGIN_ID, TextStoreTracing.class) : null;
 		boolean debug = options.getBooleanOption(DEBUG_FLAG, false);
 		synchronized (this) {
-			if (active) {
+			if (bundleIsActive) {
 				TextStoreTracing.setTrace(debug ? message -> trace.trace(null, message, null) : null);
 			}
 		}
@@ -61,7 +61,7 @@ public class Activator implements BundleActivator, DebugOptionsListener {
 	public void stop(BundleContext context) throws Exception {
 		// Disable publication before unregistering the listener, which can overlap callbacks.
 		synchronized (this) {
-			active = false;
+			bundleIsActive = false;
 			TextStoreTracing.setTrace(null);
 		}
 		if (debugRegistration != null) {
