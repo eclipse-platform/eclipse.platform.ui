@@ -24,6 +24,7 @@ import java.util.TreeSet;
 import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.IResourceDelta;
+import org.eclipse.core.resources.IResourceStatus;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.ILog;
 import org.eclipse.jface.viewers.AbstractTreeViewer;
@@ -68,11 +69,19 @@ public class ResourceExtensionContentProvider extends WorkbenchContentProvider {
 				return c.members().length > 0;
 			}
 		} catch (CoreException ex) {
-			ILog.of(ResourceExtensionContentProvider.class).error(ex.getMessage(), ex);
+			if (!isGoneOrClosed(ex)) {
+				ILog.of(ResourceExtensionContentProvider.class).error(ex.getMessage(), ex);
+			}
 			return false;
 		}
 
 		return super.hasChildren(element);
+	}
+
+	/** The resource can be deleted or its project closed after the accessibility check. */
+	private static boolean isGoneOrClosed(CoreException ex) {
+		int code = ex.getStatus().getCode();
+		return code == IResourceStatus.RESOURCE_NOT_FOUND || code == IResourceStatus.PROJECT_NOT_OPEN;
 	}
 
 	@Override

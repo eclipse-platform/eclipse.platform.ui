@@ -25,6 +25,7 @@ import org.eclipse.ui.tests.navigator.resources.CloseUnrelatedProjectsActionTest
 import org.eclipse.ui.tests.navigator.resources.FoldersAsProjectsContributionTest;
 import org.eclipse.ui.tests.navigator.resources.NestedResourcesTests;
 import org.eclipse.ui.tests.navigator.resources.PathComparatorTest;
+import org.eclipse.ui.tests.navigator.resources.ResourceExtensionContentProviderTest;
 import org.eclipse.ui.tests.navigator.resources.ResourceMgmtActionProviderTests;
 
 import org.junit.platform.suite.api.Suite;
@@ -39,7 +40,7 @@ import org.junit.platform.suite.api.SelectClasses;
 		EvaluationCacheTest.class, ResourceMgmtActionProviderTests.class,
 		NestedResourcesTests.class, PathComparatorTest.class, FoldersAsProjectsContributionTest.class,
 		GoBackForwardsTest.class, CopyPasteActionTest.class,
-		CloseUnrelatedProjectsActionTest.class,
+		CloseUnrelatedProjectsActionTest.class, ResourceExtensionContentProviderTest.class,
 		// DnDTest.class, // DnDTest.testSetDragOperation() fails
 })
 public final class NavigatorTestSuite {
