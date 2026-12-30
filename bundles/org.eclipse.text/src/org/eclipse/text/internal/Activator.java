@@ -31,9 +31,7 @@ public class Activator implements BundleActivator, DebugOptionsListener {
 
 	private static final String DEBUG_FLAG = PLUGIN_ID + "/debug"; //$NON-NLS-1$
 
-	private static DebugTrace debugTrace;
-
-	public static boolean DEBUG = false;
+	private boolean active;
 
 	private ServiceRegistration<DebugOptionsListener> debugRegistration;
 
@@ -41,28 +39,33 @@ public class Activator implements BundleActivator, DebugOptionsListener {
 	public void start(BundleContext context) throws Exception {
 		Hashtable<String, String> props = new Hashtable<>(2);
 		props.put(DebugOptions.LISTENER_SYMBOLICNAME, PLUGIN_ID);
+		synchronized (this) {
+			active = true;
+		}
 		debugRegistration = context.registerService(DebugOptionsListener.class, this, props);
 	}
 
 	@Override
 	public void optionsChanged(DebugOptions options) {
-		debugTrace = options.newDebugTrace(PLUGIN_ID, Activator.class);
-		DEBUG = options.getBooleanOption(DEBUG_FLAG, false);
-		TextStoreTracing.setTrace(DEBUG ? Activator::trace : null);
+		DebugTrace trace = options.newDebugTrace(PLUGIN_ID, Activator.class);
+		boolean debug = options.getBooleanOption(DEBUG_FLAG, false);
+		synchronized (this) {
+			if (active) {
+				TextStoreTracing.setTrace(debug ? message -> trace.trace(null, message, null) : null);
+			}
+		}
 	}
 
 	@Override
 	public void stop(BundleContext context) throws Exception {
+		// Disable publication before unregistering the listener, which can overlap callbacks.
+		synchronized (this) {
+			active = false;
+			TextStoreTracing.setTrace(null);
+		}
 		if (debugRegistration != null) {
 			debugRegistration.unregister();
 			debugRegistration = null;
-		}
-		TextStoreTracing.setTrace(null);
-	}
-
-	public static void trace(String message) {
-		if (DEBUG) {
-			debugTrace.trace(null, message, null);
 		}
 	}
 }

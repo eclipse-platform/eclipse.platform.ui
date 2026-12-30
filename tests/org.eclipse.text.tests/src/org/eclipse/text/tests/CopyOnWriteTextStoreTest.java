@@ -17,14 +17,19 @@ package org.eclipse.text.tests;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
+import java.lang.reflect.Proxy;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -183,6 +188,80 @@ public class CopyOnWriteTextStoreTest {
 			assertEquals("aBc", textStore.getMethod("get", int.class, int.class).invoke(copy, 0, 3));
 			textStore.getMethod("set", String.class).invoke(copy, "xyz");
 			assertEquals("xyz", textStore.getMethod("get", int.class, int.class).invoke(copy, 0, 3));
+		}
+	}
+
+	@Test
+	public void testTracingStaysDisabledAfterStop() throws Exception {
+		List<URL> classpath= new ArrayList<>();
+		addClassLocation(classpath, CopyOnWriteTextStore.class);
+		addClassLocation(classpath, Assert.class);
+		addClassLocation(classpath, FrameworkUtil.class);
+		try (URLClassLoader loader= new URLClassLoader(classpath.toArray(URL[]::new), ClassLoader.getPlatformClassLoader())) {
+			Class<?> activatorClass= loader.loadClass("org.eclipse.text.internal.Activator");
+			Class<?> tracingClass= loader.loadClass("org.eclipse.text.internal.TextStoreTracing");
+			Class<?> contextClass= loader.loadClass("org.osgi.framework.BundleContext");
+			Class<?> optionsClass= loader.loadClass("org.eclipse.osgi.service.debug.DebugOptions");
+			Class<?> traceClass= loader.loadClass("org.eclipse.osgi.service.debug.DebugTrace");
+
+			Object activator= activatorClass.getConstructor().newInstance();
+			Object context= Proxy.newProxyInstance(loader, new Class<?>[] { contextClass }, (proxy, method, args) -> null);
+			List<String> messages= new ArrayList<>();
+			Object trace= Proxy.newProxyInstance(loader, new Class<?>[] { traceClass }, (proxy, method, args) -> {
+				if ("trace".equals(method.getName())) {
+					messages.add((String) args[1]);
+				}
+				return null;
+			});
+			var optionsChanged= activatorClass.getMethod("optionsChanged", optionsClass);
+			var isEnabled= tracingClass.getMethod("isEnabled");
+			var log= tracingClass.getMethod("trace", String.class);
+			var stop= activatorClass.getMethod("stop", contextClass);
+			activatorClass.getMethod("start", contextClass).invoke(activator, context);
+
+			Object enabledOptions= Proxy.newProxyInstance(loader, new Class<?>[] { optionsClass }, (proxy, method, args) ->
+					switch (method.getName()) {
+						case "newDebugTrace" -> trace;
+						case "getBooleanOption" -> true;
+						default -> null;
+					});
+			optionsChanged.invoke(activator, enabledOptions);
+			assertTrue((boolean) isEnabled.invoke(null));
+			log.invoke(null, "before stop");
+			assertEquals(List.of("before stop"), messages);
+
+			CountDownLatch entered= new CountDownLatch(1);
+			CountDownLatch resume= new CountDownLatch(1);
+			Object delayedOptions= Proxy.newProxyInstance(loader, new Class<?>[] { optionsClass }, (proxy, method, args) ->
+					switch (method.getName()) {
+						case "newDebugTrace" -> trace;
+						case "getBooleanOption" -> {
+							entered.countDown();
+							assertTrue(resume.await(10, TimeUnit.SECONDS));
+							yield true;
+						}
+						default -> null;
+					});
+			FutureTask<Void> callback= new FutureTask<>(() -> {
+				optionsChanged.invoke(activator, delayedOptions);
+				return null;
+			});
+			Thread thread= new Thread(callback, "Delayed debug-options notification");
+			thread.start();
+			try {
+				assertTrue(entered.await(10, TimeUnit.SECONDS));
+				stop.invoke(activator, context);
+			} finally {
+				resume.countDown();
+				callback.get(10, TimeUnit.SECONDS);
+			}
+			assertFalse((boolean) isEnabled.invoke(null));
+
+			// A notification received after stop must also leave tracing disabled.
+			optionsChanged.invoke(activator, enabledOptions);
+			assertFalse((boolean) isEnabled.invoke(null));
+			log.invoke(null, "after stop");
+			assertEquals(List.of("before stop"), messages);
 		}
 	}
 
