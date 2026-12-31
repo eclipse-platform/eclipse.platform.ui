@@ -16,15 +16,22 @@ package org.eclipse.ui.internal.findandreplace.overlay;
 import java.util.function.Consumer;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.events.ControlListener;
 import org.eclipse.swt.events.FocusListener;
 import org.eclipse.swt.events.KeyListener;
 import org.eclipse.swt.events.ModifyListener;
+import org.eclipse.swt.events.MouseListener;
 import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.graphics.Font;
+import org.eclipse.swt.graphics.FontData;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.ToolItem;
 import org.eclipse.swt.widgets.Widget;
@@ -42,11 +49,16 @@ import org.eclipse.ui.internal.findandreplace.HistoryStore;
  * normal {@code Text}.
  */
 public class HistoryTextWrapper extends Composite {
+	private static final float STATUS_FONT_SCALE = 0.85f;
+	static final String MINIMAL_WIDTH_TEXT = "THIS TEXT IS SHORT "; //$NON-NLS-1$
+
 	final private Text textBar;
+	final private Label statusLabel;
 	final private AccessibleToolBar tools;
 	final private ToolItem dropDown;
 	final private HistoryStore history;
 	private SearchHistoryMenu menu;
+	private boolean statusMessageEnabled = true;
 
 	public HistoryTextWrapper(HistoryStore history, Composite parent, int style) {
 		super(parent, SWT.NONE);
@@ -56,6 +68,7 @@ public class HistoryTextWrapper extends Composite {
 
 		textBar = new Text(this, style);
 		GridDataFactory.fillDefaults().grab(true, true).align(GridData.FILL, GridData.CENTER).applyTo(textBar);
+		statusLabel = createStatusLabel();
 		tools = new AccessibleToolBar(this);
 		FindReplaceOverlayAction action = new FindReplaceOverlayAction(this::createHistoryMenuDropdown);
 		dropDown = new AccessibleToolItemBuilder(tools).withStyleBits(SWT.PUSH)
@@ -65,6 +78,7 @@ public class HistoryTextWrapper extends Composite {
 				.build();
 
 		listenForKeyboardHistoryNavigation();
+		addControlListener(ControlListener.controlResizedAdapter(__ -> showStatusMessageIfItFits()));
 	}
 
 	private void listenForKeyboardHistoryNavigation() {
@@ -91,8 +105,7 @@ public class HistoryTextWrapper extends Composite {
 
 		Point barPosition = textBar.toDisplay(0, 0);
 		Rectangle dropDownBounds = dropDown.getBounds();
-		menu.setPosition(barPosition.x, barPosition.y + dropDownBounds.height,
-				textBar.getSize().x + dropDownBounds.width);
+		menu.setPosition(barPosition.x, barPosition.y + dropDownBounds.height, getSize().x);
 		menu.open();
 
 		menu.getShell().addDisposeListener(
@@ -176,9 +189,10 @@ public class HistoryTextWrapper extends Composite {
 	}
 
 	/**
-	 * Passes the foreground on to the text bar, the only widget in here that shows
-	 * text. There is no counterpart for the background: the container this wrapper
-	 * sits in passes its background on to everything inside it.
+	 * Passes the foreground on to the text bar. The status message keeps its own
+	 * color, so that error coloring does not affect it. There is no counterpart for
+	 * the background: the container this wrapper sits in passes its background on to
+	 * everything inside it.
 	 */
 	@Override
 	public void setForeground(Color color) {
@@ -199,6 +213,71 @@ public class HistoryTextWrapper extends Composite {
 	public void notifyListeners(int eventType, Event event) {
 		super.notifyListeners(eventType, event);
 		textBar.notifyListeners(eventType, event);
+	}
+
+	private Label createStatusLabel() {
+		Label label = new Label(this, SWT.NONE);
+		FontData[] fontData = textBar.getFont().getFontData();
+		for (FontData data : fontData) {
+			data.setHeight(Math.max(1, Math.round(data.getHeight() * STATUS_FONT_SCALE)));
+		}
+		Font statusFont = new Font(getDisplay(), fontData);
+		label.setFont(statusFont);
+		addDisposeListener(__ -> statusFont.dispose());
+		GridDataFactory.fillDefaults().align(GridData.END, GridData.CENTER).exclude(true).applyTo(label);
+		label.setVisible(false);
+		label.addMouseListener(MouseListener.mouseDownAdapter(__ -> textBar.forceFocus()));
+		return label;
+	}
+
+	Label getStatusLabel() {
+		return statusLabel;
+	}
+
+	/**
+	 * Shows the message next to the text as long as status messages are enabled and
+	 * that leaves enough space for the text.
+	 */
+	public void setStatusMessage(String message) {
+		if (message.equals(statusLabel.getText())) {
+			return;
+		}
+		statusLabel.setText(message);
+		showStatusMessageIfItFits();
+	}
+
+	void setStatusMessageEnabled(boolean enabled) {
+		if (enabled == statusMessageEnabled) {
+			return;
+		}
+		statusMessageEnabled = enabled;
+		showStatusMessageIfItFits();
+	}
+
+	private void showStatusMessageIfItFits() {
+		if (!statusMessageEnabled || statusLabel.getText().isEmpty()) {
+			setStatusMessageShown(false);
+			return;
+		}
+		setStatusMessageShown(true);
+		if (textBar.getSize().x < getTextWidth(MINIMAL_WIDTH_TEXT)) {
+			setStatusMessageShown(false);
+		}
+	}
+
+	private void setStatusMessageShown(boolean shown) {
+		((GridData) statusLabel.getLayoutData()).exclude = !shown;
+		((GridLayout) getLayout()).numColumns = shown ? 3 : 2;
+		statusLabel.setVisible(shown);
+		layout(true);
+	}
+
+	int getTextWidth(String text) {
+		GC gc = new GC(this);
+		gc.setFont(getFont());
+		int textWidth = gc.stringExtent(text).x;
+		gc.dispose();
+		return textWidth;
 	}
 
 	public Text getTextBar() {
