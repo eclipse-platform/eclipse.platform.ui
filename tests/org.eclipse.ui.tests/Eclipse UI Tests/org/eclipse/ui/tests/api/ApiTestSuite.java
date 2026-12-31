@@ -56,6 +56,7 @@ import org.junit.platform.suite.api.Suite;
 	 IEditorSiteTest.class,
 	 IActionBarsTest.class,
 	 IViewPartTest.class,
+	 ViewRegistryIconTest.class,
 	 IEditorPartTest.class,
 	 IEditorActionBarContributorTest.class,
 	 IPartServiceTest.class,
