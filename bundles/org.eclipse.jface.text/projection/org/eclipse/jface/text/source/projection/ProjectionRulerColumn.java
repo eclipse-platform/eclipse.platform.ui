@@ -15,8 +15,10 @@ package org.eclipse.jface.text.source.projection;
 
 import java.util.Iterator;
 
+import org.eclipse.swt.custom.StyledText;
 import org.eclipse.swt.events.MouseEvent;
 import org.eclipse.swt.events.MouseTrackAdapter;
+import org.eclipse.swt.events.PaintListener;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -204,9 +206,15 @@ class ProjectionRulerColumn extends AnnotationRulerColumn {
 	public Control createControl(CompositeRuler parentRuler, Composite parentControl) {
 		Control control= super.createControl(parentRuler, parentControl);
 
-		// set background
-		Color background= getCachedTextViewer().getTextWidget().getBackground();
-		control.setBackground(background);
+		StyledText textWidget= getCachedTextViewer().getTextWidget();
+		syncBackground(control, textWidget);
+		PaintListener backgroundSynchronizer= e -> syncBackground(control, textWidget);
+		textWidget.addPaintListener(backgroundSynchronizer);
+		control.addDisposeListener(e -> {
+			if (!textWidget.isDisposed()) {
+				textWidget.removePaintListener(backgroundSynchronizer);
+			}
+		});
 
 		// install hover listener
 		control.addMouseTrackListener(new MouseTrackAdapter() {
@@ -238,6 +246,13 @@ class ProjectionRulerColumn extends AnnotationRulerColumn {
 			}
 		});
 		return control;
+	}
+
+	private static void syncBackground(Control control, StyledText textWidget) {
+		Color background= textWidget.getBackground();
+		if (!background.equals(control.getBackground())) {
+			control.setBackground(background);
+		}
 	}
 
 	@Override
