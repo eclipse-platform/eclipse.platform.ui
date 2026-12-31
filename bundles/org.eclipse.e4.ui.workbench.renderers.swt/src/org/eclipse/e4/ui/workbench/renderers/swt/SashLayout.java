@@ -259,8 +259,12 @@ public class SashLayout extends Layout {
 
 	protected List<SashRect> getSashRects(int x, int y) {
 		List<SashRect> srs = new ArrayList<>();
-		Rectangle target = new Rectangle(x - 5, y - 5, 10, 10);
+		int across = 5;
+		// spans the gap of a crossing sash, so that the sashes ending at both of its edges are caught
+		int along = Math.max(across, sashWidth + 1);
 		for (SashRect sr : sashes) {
+			Rectangle target = sr.container.isHorizontal() ? new Rectangle(x - across, y - along, 2 * across, 2 * along)
+					: new Rectangle(x - along, y - across, 2 * along, 2 * across);
 			if (sr.rect.intersects(target) && !sr.container.getTags().contains(IPresentationEngine.NO_MOVE)) {
 				srs.add(sr);
 			}
