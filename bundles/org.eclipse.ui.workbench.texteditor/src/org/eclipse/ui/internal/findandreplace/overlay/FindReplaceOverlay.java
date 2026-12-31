@@ -69,6 +69,7 @@ import org.eclipse.ui.internal.findandreplace.FindReplaceMessages;
 import org.eclipse.ui.internal.findandreplace.HistoryStore;
 import org.eclipse.ui.internal.findandreplace.IFindReplaceLogic;
 import org.eclipse.ui.internal.findandreplace.SearchOptions;
+import org.eclipse.ui.internal.findandreplace.status.FindStatus;
 import org.eclipse.ui.internal.findandreplace.status.IFindReplaceStatus;
 
 import org.eclipse.ui.texteditor.FindReplaceAction;
@@ -1030,9 +1031,13 @@ public class FindReplaceOverlay {
 	private void evaluateStatusAfterReplace(IFindReplaceStatus status) {
 		resetErrorColoring();
 		if (!status.wasSuccessful()) {
-			applyErrorColor(replaceBar);
+			applyErrorColor(isNoMatch(status) ? searchBar : replaceBar);
 		}
 		EditorStatusLineReporter.report(status, searchBar.getText());
+	}
+
+	private static boolean isNoMatch(IFindReplaceStatus status) {
+		return status instanceof FindStatus findStatus && findStatus.getMessageCode() == FindStatus.StatusCode.NO_MATCH;
 	}
 
 	private void applyErrorColor(HistoryTextWrapper inputField) {

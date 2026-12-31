@@ -25,6 +25,7 @@ import static org.mockito.Mockito.when;
 import java.util.Arrays;
 import java.util.ResourceBundle;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -381,6 +382,30 @@ public class FindReplaceOverlayTest extends FindReplaceUITest<OverlayAccess> {
 		getTextViewer().getDocument().set("foo bar foo");
 		dialog.pressSelectAll();
 		assertFalse(dialog.isFindTextMarkedAsNotFound());
+	}
+
+	@Test
+	public void testReplaceWithoutMatchMarksSearchFieldAlsoForEmptyReplacement() {
+		assertReplaceWithoutMatchMarksSearchField(OverlayAccess::performReplace);
+	}
+
+	@Test
+	public void testReplaceAllWithoutMatchMarksSearchFieldAlsoForEmptyReplacement() {
+		assertReplaceWithoutMatchMarksSearchField(OverlayAccess::performReplaceAll);
+	}
+
+	private void assertReplaceWithoutMatchMarksSearchField(Consumer<OverlayAccess> replaceOperation) {
+		initializeTextViewerWithFindReplaceUI("foo");
+		OverlayAccess dialog= getDialog();
+		dialog.openReplaceDialog();
+		dialog.setFindText("foo");
+		assertEquals("", dialog.getReplaceText());
+		assertFalse(dialog.isFindTextMarkedAsNotFound());
+
+		getTextViewer().getDocument().set("bar");
+		replaceOperation.accept(dialog);
+		assertTrue(dialog.isFindTextMarkedAsNotFound());
+		assertEquals("bar", getTextViewer().getDocument().get());
 	}
 
 	@Test
