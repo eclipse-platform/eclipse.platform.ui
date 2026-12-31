@@ -24,8 +24,10 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.ToolItem;
 
 import org.eclipse.jface.resource.JFaceColors;
@@ -67,6 +69,10 @@ class OverlayAccess implements IFindReplaceUIAccess {
 
 	private final ToolItem replaceAllButton;
 
+	private final Label searchStatus;
+
+	private final Label replaceStatus;
+
 	private final FindReplaceOverlay overlay;
 
 	OverlayAccess(IFindReplaceTarget findReplaceTarget, FindReplaceOverlay findReplaceOverlay) {
@@ -87,6 +93,8 @@ class OverlayAccess implements IFindReplaceUIAccess {
 		replace= widgetExtractor.findHistoryTextWrapper("replaceInput");
 		replaceButton= widgetExtractor.findToolItem("replaceOne");
 		replaceAllButton= widgetExtractor.findToolItem("replaceAll");
+		searchStatus= widgetExtractor.findLabel("searchStatus");
+		replaceStatus= widgetExtractor.findLabel("replaceStatus");
 	}
 
 	private Composite getContainerControl() {
@@ -258,6 +266,36 @@ class OverlayAccess implements IFindReplaceUIAccess {
 	public void performReplace() {
 		openReplaceDialog();
 		replaceButton.notifyListeners(SWT.Selection, null);
+	}
+
+	public String getSearchStatusMessage() {
+		return getShownText(searchStatus);
+	}
+
+	public String getReplaceStatusMessage() {
+		return getShownText(replaceStatus);
+	}
+
+	public boolean isSearchToolBarShown() {
+		return searchForward.getParent().isVisible();
+	}
+
+	public int getFindTextAreaWidth() {
+		return find.getTextBar().getSize().x;
+	}
+
+	public int getWidthInFindTextArea(String text) {
+		GC gc= new GC(find.getTextBar());
+		try {
+			gc.setFont(find.getTextBar().getFont());
+			return gc.stringExtent(text).x;
+		} finally {
+			gc.dispose();
+		}
+	}
+
+	private static String getShownText(Label label) {
+		return label.getVisible() ? label.getText() : "";
 	}
 
 	public String getSearchForwardToolTipText() {

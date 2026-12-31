@@ -13,6 +13,7 @@
  *******************************************************************************/
 package org.eclipse.ui.internal.findandreplace.overlay;
 
+import static org.eclipse.ui.internal.findandreplace.FindReplaceTestUtil.processPendingEvents;
 import static org.eclipse.ui.internal.findandreplace.FindReplaceTestUtil.waitForFocus;
 import static org.eclipse.ui.internal.findandreplace.overlay.OverlayAccess.RESTRICT_FIND_REPLACE_OVERLAY_TO_TEXT_EDITORS_PREFERENCE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,6 +25,8 @@ import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.ResourceBundle;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -31,6 +34,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.ST;
+import org.eclipse.swt.custom.StyledText;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Display;
@@ -38,6 +43,8 @@ import org.eclipse.swt.widgets.Shell;
 
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
+
+import org.eclipse.osgi.util.NLS;
 
 import org.eclipse.text.tests.Accessor;
 
@@ -52,6 +59,7 @@ import org.eclipse.jface.text.TextViewer;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchPartSite;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.internal.findandreplace.FindReplaceMessages;
 import org.eclipse.ui.internal.findandreplace.FindReplaceUITest;
 import org.eclipse.ui.internal.findandreplace.SearchOptions;
 
@@ -64,6 +72,8 @@ public class FindReplaceOverlayTest extends FindReplaceUITest<OverlayAccess> {
 	private static final String USE_FIND_REPLACE_OVERLAY= "useFindReplaceOverlay"; //$NON-NLS-1$
 
 	private static final Rectangle VIEWER_BOUNDS= new Rectangle(0, 0, 800, 400);
+
+	private static final int WIDE_VIEWER_WIDTH= 1600;
 
 	@Override
 	public OverlayAccess openUIFromTextViewer(TextViewer viewer) {
@@ -419,6 +429,186 @@ public class FindReplaceOverlayTest extends FindReplaceUITest<OverlayAccess> {
 		ISelection selection= getTextViewer().getSelection();
 		assertInstanceOf(IMultiTextSelection.class, selection);
 		assertEquals(3, ((IMultiTextSelection) selection).getRegions().length);
+	}
+
+	@Test
+	public void testSelectAllCountIsShownNextToSearchFieldUntilNextInput() {
+		initializeWideTextViewerWithFindReplaceUI("foo bar foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("bar");
+
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage());
+		assertEquals("", dialog.getReplaceStatusMessage());
+
+		dialog.setFindText("");
+		assertEquals("", dialog.getSearchStatusMessage());
+	}
+
+	@Test
+	public void testReplaceAllCountIsShownNextToReplaceFieldUntilNextInput() {
+		initializeWideTextViewerWithFindReplaceUI("foo bar foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		dialog.setReplaceText("baz");
+
+		dialog.performReplaceAll();
+		assertEquals("baz bar baz bar baz", getTextViewer().getDocument().get());
+		assertEquals(replacedMessage(3), dialog.getReplaceStatusMessage());
+		assertEquals("", dialog.getSearchStatusMessage());
+
+		dialog.setReplaceText("qux");
+		assertEquals("", dialog.getReplaceStatusMessage());
+	}
+
+	@Test
+	public void testOnlyResultOfLastOperationIsShown() {
+		initializeWideTextViewerWithFindReplaceUI("foo bar foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		dialog.setReplaceText("baz");
+
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(3), dialog.getSearchStatusMessage());
+
+		dialog.performReplaceAll();
+		assertEquals("", dialog.getSearchStatusMessage());
+		assertEquals(replacedMessage(3), dialog.getReplaceStatusMessage());
+
+		dialog.setFindText("bar");
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage());
+		assertEquals("", dialog.getReplaceStatusMessage());
+	}
+
+	@Test
+	public void testNoStatusMessageForWrappedOrUnsuccessfulSearch() {
+		initializeWideTextViewerWithFindReplaceUI("foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage());
+
+		dialog.pressSearch(true);
+		dialog.pressSearch(true);
+		assertEquals("", dialog.getSearchStatusMessage());
+
+		dialog.setFindText("baz");
+		dialog.pressSelectAll();
+		assertEquals("", dialog.getSearchStatusMessage());
+	}
+
+	@Test
+	public void testStatusMessageIsClearedWhenCaretMovesInFocusedEditor() {
+		initializeWideTextViewerWithFindReplaceUI("foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		dialog.setReplaceText("baz");
+		StyledText editor= getTextViewer().getTextWidget();
+		editor.forceFocus();
+		processPendingEvents();
+
+		dialog.pressSelectAll();
+		processPendingEvents();
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage());
+		editor.invokeAction(ST.TEXT_START);
+		assertEquals("", dialog.getSearchStatusMessage());
+
+		dialog.performReplaceAll();
+		processPendingEvents();
+		assertEquals(replacedMessage(2), dialog.getReplaceStatusMessage());
+		editor.invokeAction(ST.TEXT_END);
+		editor.invokeAction(ST.TEXT_START);
+		assertEquals("", dialog.getReplaceStatusMessage());
+	}
+
+	@Test
+	public void testStatusMessageIsClearedOnReopen() {
+		initializeWideTextViewerWithFindReplaceUI("foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage());
+
+		dialog.close();
+		assertEquals("", dialog.getSearchStatusMessage());
+
+		reopenFindReplaceUIForTextViewer();
+		assertEquals("", getDialog().getSearchStatusMessage());
+	}
+
+	@Test
+	public void testStatusMessageIsOnlyShownWhereItFits() {
+		initializeWideTextViewerWithFindReplaceUI("foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.setFindText("foo");
+		Map<Integer, Boolean> toolBarShownWithoutMessage= new LinkedHashMap<>();
+		for (int width= 200; width <= WIDE_VIEWER_WIDTH; width+= 20) {
+			setViewerWidth(width);
+			toolBarShownWithoutMessage.put(width, dialog.isSearchToolBarShown());
+		}
+
+		dialog.pressSelectAll();
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage());
+
+		int minimalTextAreaWidth= dialog.getWidthInFindTextArea("THIS TEXT IS SHORT ");
+		boolean messageHiddenInFavorOfToolBar= false;
+		for (int width : toolBarShownWithoutMessage.keySet()) {
+			setViewerWidth(width);
+			String atWidth= " at an editor width of " + width;
+			assertEquals(toolBarShownWithoutMessage.get(width), dialog.isSearchToolBarShown(),
+					"status message affects the tool bar" + atWidth);
+			if (dialog.getSearchStatusMessage().isEmpty()) {
+				messageHiddenInFavorOfToolBar|= dialog.isSearchToolBarShown();
+			} else {
+				assertTrue(dialog.isSearchToolBarShown(), "status message is shown without the tool bar" + atWidth);
+				int textAreaWidth= dialog.getFindTextAreaWidth();
+				assertTrue(textAreaWidth >= minimalTextAreaWidth,
+						"search field is only " + textAreaWidth + " pixels wide next to the status message" + atWidth);
+			}
+		}
+		assertTrue(messageHiddenInFavorOfToolBar, "status message is never hidden in favor of the tool bar");
+		assertEquals(selectedMessage(2), dialog.getSearchStatusMessage(), "status message does not reappear in a wide overlay");
+	}
+
+	@Test
+	public void testReplaceStatusMessageIsNotShownWithoutToolBar() {
+		initializeWideTextViewerWithFindReplaceUI("foo bar foo");
+		OverlayAccess dialog= getDialog();
+		dialog.openReplaceDialog();
+		dialog.setFindText("foo");
+		dialog.setReplaceText("value");
+		dialog.performReplaceAll();
+		String message= dialog.getReplaceStatusMessage();
+		assertFalse(message.isEmpty());
+
+		int width= WIDE_VIEWER_WIDTH;
+		while (dialog.isSearchToolBarShown()) {
+			width-= 20;
+			setViewerWidth(width);
+		}
+		assertEquals("", dialog.getReplaceStatusMessage(), "status message is shown at an editor width of " + width);
+
+		setViewerWidth(WIDE_VIEWER_WIDTH);
+		assertEquals(message, dialog.getReplaceStatusMessage());
+	}
+
+	private void initializeWideTextViewerWithFindReplaceUI(String content) {
+		initializeTextViewerWithFindReplaceUI(content);
+		setViewerWidth(WIDE_VIEWER_WIDTH);
+	}
+
+	private void setViewerWidth(int width) {
+		getTextViewer().getTextWidget().setBounds(new Rectangle(0, 0, width, VIEWER_BOUNDS.height));
+		processPendingEvents();
+	}
+
+	private static String selectedMessage(int count) {
+		return NLS.bind(FindReplaceMessages.FindReplaceOverlay_selectedStatus_label, Integer.valueOf(count));
+	}
+
+	private static String replacedMessage(int count) {
+		return NLS.bind(FindReplaceMessages.FindReplaceOverlay_replacedStatus_label, Integer.valueOf(count));
 	}
 
 	@Test

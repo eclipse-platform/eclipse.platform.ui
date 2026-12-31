@@ -20,6 +20,7 @@ import org.osgi.framework.FrameworkUtil;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.BusyIndicator;
+import org.eclipse.swt.custom.CaretListener;
 import org.eclipse.swt.custom.StyledText;
 import org.eclipse.swt.events.ControlListener;
 import org.eclipse.swt.events.FocusEvent;
@@ -27,7 +28,6 @@ import org.eclipse.swt.events.FocusListener;
 import org.eclipse.swt.events.KeyListener;
 import org.eclipse.swt.events.MouseListener;
 import org.eclipse.swt.graphics.Color;
-import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
@@ -69,8 +69,11 @@ import org.eclipse.ui.internal.findandreplace.FindReplaceMessages;
 import org.eclipse.ui.internal.findandreplace.HistoryStore;
 import org.eclipse.ui.internal.findandreplace.IFindReplaceLogic;
 import org.eclipse.ui.internal.findandreplace.SearchOptions;
+import org.eclipse.ui.internal.findandreplace.status.FindAllStatus;
 import org.eclipse.ui.internal.findandreplace.status.FindStatus;
 import org.eclipse.ui.internal.findandreplace.status.IFindReplaceStatus;
+import org.eclipse.ui.internal.findandreplace.status.ReplaceAllStatus;
+import org.eclipse.ui.internal.texteditor.NLSUtility;
 
 import org.eclipse.ui.texteditor.FindReplaceAction;
 import org.eclipse.ui.texteditor.IAbstractTextEditorHelpContextIds;
@@ -86,7 +89,6 @@ public class FindReplaceOverlay {
 	private static final String REPLACE_BAR_OPEN_DIALOG_SETTING = "replaceBarOpen"; //$NON-NLS-1$
 	private static final double WORST_CASE_RATIO_EDITOR_TO_OVERLAY = 0.95;
 	private static final double BIG_WIDTH_RATIO_EDITOR_TO_OVERLAY = 0.7;
-	private static final String MINIMAL_WIDTH_TEXT = "THIS TEXT IS SHORT "; //$NON-NLS-1$
 	private static final String IDEAL_WIDTH_TEXT = "THIS TEXT HAS A REASONABLE LENGTH FOR SEARCHING"; //$NON-NLS-1$
 	private static final int HISTORY_SIZE = 15;
 
@@ -350,7 +352,11 @@ public class FindReplaceOverlay {
 	private final FocusListener targetFocusListener = FocusListener.focusGainedAdapter(__ ->  {
 			removeSearchScope();
 			searchBar.storeHistory();
+			clearStatusMessages();
 	});
+
+	// Covers moving the caret in a target that already has focus, e.g. after clicking a button
+	private final CaretListener targetCaretListener = __ -> clearStatusMessages();
 
 	private final KeyListener closeOnTargetEscapeListener = KeyListener.keyPressedAdapter(c -> {
 		if (c.keyCode == SWT.ESC) {
@@ -385,6 +391,7 @@ public class FindReplaceOverlay {
 
 		findReplaceLogic.activate(SearchOptions.GLOBAL);
 		unbindListeners();
+		clearStatusMessages();
 		containerControl.setVisible(false);
 	}
 
@@ -414,12 +421,14 @@ public class FindReplaceOverlay {
 
 	private void unbindListeners() {
 		targetControl.removeFocusListener(targetFocusListener);
+		targetControl.removeCaretListener(targetCaretListener);
 		targetControl.removeControlListener(targetMovementListener);
 		targetControl.removeKeyListener(closeOnTargetEscapeListener);
 	}
 
 	private void bindListeners() {
 		targetControl.addFocusListener(targetFocusListener);
+		targetControl.addCaretListener(targetCaretListener);
 		targetControl.addControlListener(targetMovementListener);
 		targetControl.addKeyListener(closeOnTargetEscapeListener);
 	}
@@ -758,6 +767,13 @@ public class FindReplaceOverlay {
 		});
 		searchBar.setTabList(null);
 		contentAssistSearchField = createContentAssistField(searchBar, true);
+
+		searchBar.getStatusLabel().setForeground(getStatusMessageColor());
+		searchBar.getStatusLabel().setData(ID_DATA_KEY, "searchStatus"); //$NON-NLS-1$
+	}
+
+	private Color getStatusMessageColor() {
+		return new Color(widgetBackgroundColor.getRGB().blend(normalTextForegroundColor.getRGB(), 2.0 / 3));
 	}
 
 	private void updateIncrementalSearch() {
@@ -777,9 +793,13 @@ public class FindReplaceOverlay {
 		replaceBar.addModifyListener(e -> {
 			findReplaceLogic.setReplaceString(replaceBar.getText());
 			resetErrorColoring();
+			clearStatusMessages();
 		});
 		replaceBar.addFocusListener(FocusListener.focusLostAdapter(e -> resetErrorColoring()));
 		contentAssistReplaceField = createContentAssistField(replaceBar, false);
+
+		replaceBar.getStatusLabel().setForeground(getStatusMessageColor());
+		replaceBar.getStatusLabel().setData(ID_DATA_KEY, "replaceStatus"); //$NON-NLS-1$
 	}
 
 	private void createSearchContainer() {
@@ -830,6 +850,8 @@ public class FindReplaceOverlay {
 	private void enableSearchTools(boolean enable) {
 		((GridData) searchTools.getLayoutData()).exclude = !enable;
 		searchTools.setVisible(enable);
+		// Hiding the tools frees space, in which a message hidden earlier would reappear
+		searchBar.setStatusMessageEnabled(enable);
 	}
 
 	private void enableReplaceToggle(boolean enable) {
@@ -848,11 +870,12 @@ public class FindReplaceOverlay {
 		}
 		((GridData) replaceTools.getLayoutData()).exclude = !enable;
 		replaceTools.setVisible(enable);
+		replaceBar.setStatusMessageEnabled(enable);
 	}
 
 	private int getIdealOverlayWidth(Rectangle targetBounds) {
 		int idealOverlayWidth = calculateOverlayWidthWithToolbars(IDEAL_WIDTH_TEXT);
-		int minimumOverlayWidth = Math.min(calculateOverlayWidthWithoutToolbars(MINIMAL_WIDTH_TEXT),
+		int minimumOverlayWidth = Math.min(calculateOverlayWidthWithoutToolbars(HistoryTextWrapper.MINIMAL_WIDTH_TEXT),
 				(int) (targetBounds.width * WORST_CASE_RATIO_EDITOR_TO_OVERLAY));
 		int maximumOverlayWidth = (int) (targetBounds.width * BIG_WIDTH_RATIO_EDITOR_TO_OVERLAY);
 
@@ -869,7 +892,7 @@ public class FindReplaceOverlay {
 
 	private void configureDisplayedWidgetsForWidth(int overlayWidth) {
 		int minimumWidthWithToolbars = calculateOverlayWidthWithoutToolbars(IDEAL_WIDTH_TEXT);
-		int minimumWidthWithReplaceToggle = calculateOverlayWidthWithoutToolbars(MINIMAL_WIDTH_TEXT);
+		int minimumWidthWithReplaceToggle = calculateOverlayWidthWithoutToolbars(HistoryTextWrapper.MINIMAL_WIDTH_TEXT);
 		enableSearchTools(overlayWidth >= minimumWidthWithToolbars);
 		enableReplaceTools(overlayWidth >= minimumWidthWithToolbars);
 		enableReplaceToggle(overlayWidth >= minimumWidthWithReplaceToggle);
@@ -886,16 +909,8 @@ public class FindReplaceOverlay {
 			replaceToggleWidth = replaceToggle.getBounds().width;
 		}
 		int closeButtonWidth = closeTools.getSize().x;
-		int searchInputWidth = getTextWidthInSearchBar(searchInput);
+		int searchInputWidth = searchBar.getTextWidth(searchInput);
 		return replaceToggleWidth + closeButtonWidth + searchInputWidth;
-	}
-
-	private int getTextWidthInSearchBar(String input) {
-		GC gc = new GC(searchBar);
-		gc.setFont(searchBar.getFont());
-		int textWidth = gc.stringExtent(input).x; // $NON-NLS-1$
-		gc.dispose();
-		return textWidth;
 	}
 
 	/**
@@ -1026,6 +1041,7 @@ public class FindReplaceOverlay {
 			applyErrorColor(searchBar);
 		}
 		EditorStatusLineReporter.report(status, searchBar.getText());
+		showStatusMessage(status);
 	}
 
 	private void evaluateStatusAfterReplace(IFindReplaceStatus status) {
@@ -1034,10 +1050,32 @@ public class FindReplaceOverlay {
 			applyErrorColor(isNoMatch(status) ? searchBar : replaceBar);
 		}
 		EditorStatusLineReporter.report(status, searchBar.getText());
+		showStatusMessage(status);
 	}
 
 	private static boolean isNoMatch(IFindReplaceStatus status) {
 		return status instanceof FindStatus findStatus && findStatus.getMessageCode() == FindStatus.StatusCode.NO_MATCH;
+	}
+
+	private void showStatusMessage(IFindReplaceStatus status) {
+		String selectedMessage = status instanceof FindAllStatus findAllStatus
+				? NLSUtility.format(FindReplaceMessages.FindReplaceOverlay_selectedStatus_label,
+						findAllStatus.getSelectCount())
+				: ""; //$NON-NLS-1$
+		String replacedMessage = status instanceof ReplaceAllStatus replaceAllStatus
+				? NLSUtility.format(FindReplaceMessages.FindReplaceOverlay_replacedStatus_label,
+						replaceAllStatus.getReplaceCount())
+				: ""; //$NON-NLS-1$
+		setStatusMessages(selectedMessage, replacedMessage);
+	}
+
+	private void clearStatusMessages() {
+		setStatusMessages("", ""); //$NON-NLS-1$ //$NON-NLS-2$
+	}
+
+	private void setStatusMessages(String searchMessage, String replaceMessage) {
+		searchBar.setStatusMessage(searchMessage);
+		replaceBar.setStatusMessage(replaceMessage);
 	}
 
 	private void applyErrorColor(HistoryTextWrapper inputField) {
