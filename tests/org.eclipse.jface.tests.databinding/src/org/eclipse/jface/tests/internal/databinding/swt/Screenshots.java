@@ -89,7 +89,8 @@ public class Screenshots {
 		GC gc = new GC(display);
 		Rectangle displayBounds= display.getBounds();
 		out.println("Display @ " + displayBounds);
-		final Image image = new Image(display, (iGc, width, height) -> {}, displayBounds.width, displayBounds.height);
+		// an ImageGcDrawer would be called again for other zooms, which loses the copied screen content
+		final Image image = new Image(display, displayBounds.width, displayBounds.height);
 		gc.copyArea(image, 0, 0);
 		gc.dispose();
 
@@ -98,7 +99,8 @@ public class Screenshots {
 				resultsHtmlDir.getAbsolutePath(),
 				testClass.getName() + "." + name + ".png").getAbsolutePath();
 		ImageLoader loader = new ImageLoader();
-		loader.data = new ImageData[] { image.getImageData() };
+		// on Windows, the screen is copied at the zoom of the primary monitor, other zooms would scale the screenshot
+		loader.data = new ImageData[] { image.getImageData(display.getPrimaryMonitor().getZoom()) };
 		loader.save(filename, SWT.IMAGE_PNG);
 		out.println("Screenshot saved to: " + filename);
 		image.dispose();
