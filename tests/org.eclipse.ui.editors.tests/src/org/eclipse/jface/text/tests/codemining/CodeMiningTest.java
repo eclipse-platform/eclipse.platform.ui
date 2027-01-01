@@ -321,7 +321,8 @@ public class CodeMiningTest {
 		int lineOffset = document.getLineOffset(line);
 		Rectangle lineBounds = widget.getTextBounds(lineOffset, lineOffset + lineLength);
 		String lineStr = document.get(lineOffset, lineLength);
-		Image image = new Image(widget.getDisplay(), (_, _, _) -> {}, widget.getSize().x, widget.getSize().y);
+		// an ImageGcDrawer would be called again for other zooms, which loses the copied content
+		Image image = new Image(widget.getDisplay(), widget.getSize().x, widget.getSize().y);
 		try {
 			GC gc = new GC(widget);
 			gc.copyArea(image, 0, 0);
@@ -331,9 +332,10 @@ public class CodeMiningTest {
 			}
 			gc.dispose();
 			ImageData imageData = image.getImageData();
+			// skip the edge pixels: at fractional zooms they are mixed with the scroll bar and the line above
 			for (int x = lineBounds.x + 1; x < image.getBounds().width - verticalScroolBarWidth
-					&& x < imageData.width - verticalScroolBarWidth; x++) {
-				for (int y = lineBounds.y; y < lineBounds.y + lineBounds.height; y++) {
+					&& x < imageData.width - verticalScroolBarWidth - 1; x++) {
+				for (int y = lineBounds.y + 1; y < lineBounds.y + lineBounds.height; y++) {
 					if (!imageData.palette.getRGB(imageData.getPixel(x, y)).equals(widget.getBackground().getRGB())) {
 						return true;
 					}
@@ -354,7 +356,8 @@ public class CodeMiningTest {
 		String lineStr = document.get(lineOffset,
 				document.getLineLength(line) - document.getLineDelimiter(line).length());
 		Rectangle lineBounds = widget.getTextBounds(lineOffset, lineOffset);
-		Image image = new Image(widget.getDisplay(), (_, _, _) -> {}, widget.getSize().x, widget.getSize().y);
+		// an ImageGcDrawer would be called again for other zooms, which loses the copied content
+		Image image = new Image(widget.getDisplay(), widget.getSize().x, widget.getSize().y);
 		try {
 			GC gc = new GC(widget);
 			gc.copyArea(image, 0, 0);
@@ -362,9 +365,10 @@ public class CodeMiningTest {
 			lineBounds.x += textExtent.x;
 			gc.dispose();
 			ImageData imageData = image.getImageData();
+			// skip the edge pixels: at fractional zooms they are mixed with the scroll bar and the line above
 			for (int x = lineBounds.x + 1; x < image.getBounds().width - verticalScroolBarWidth
-					&& x < imageData.width - verticalScroolBarWidth; x++) {
-				for (int y = lineBounds.y; y < lineBounds.y + lineBounds.height; y++) {
+					&& x < imageData.width - verticalScroolBarWidth - 1; x++) {
+				for (int y = lineBounds.y + 1; y < lineBounds.y + lineBounds.height; y++) {
 					if (!imageData.palette.getRGB(imageData.getPixel(x, y)).equals(widget.getBackground().getRGB())) {
 						return true;
 					}
