@@ -13,6 +13,9 @@
  *******************************************************************************/
 package org.eclipse.ui.workbench.texteditor.tests;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+
 import java.io.File;
 import java.io.PrintStream;
 
@@ -20,14 +23,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.ImageLoader;
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
 
 import org.eclipse.core.runtime.Platform;
@@ -39,50 +44,41 @@ import org.eclipse.ui.PlatformUI;
 public class ScreenshotTest {
 
 	@Test
-	public void testScreenshot(TestInfo testInfo) throws Exception {
-		String screenshot= takeScreenshot(ScreenshotTest.class, testInfo.getTestMethod().get().getName(), System.out);
-		new File(screenshot).delete();
+	public void testScreenshot(TestInfo testInfo) {
+		assumeFalse(Util.isMac(), "SWT cannot capture the screen on macOS");
+		assumeFalse(isWayland(), "Wayland does not allow capturing the screen");
+		assumeFalse(System.getProperty("org.eclipse.swt.internal.gtk.version", "").startsWith("4."), "SWT cannot capture the screen on GTK 4");
+
+		Display display= PlatformUI.getWorkbench().getDisplay();
+		RGB expectedColor= new RGB(255, 0, 255);
+		Shell shell= new Shell(display, SWT.NO_TRIM | SWT.ON_TOP);
+		// a dark theme would otherwise replace the background color
+		shell.setData("org.eclipse.e4.ui.css.disabled", Boolean.TRUE);
+		try {
+			Rectangle clientArea= display.getPrimaryMonitor().getClientArea();
+			// away from the origin, so that a screenshot saved at another zoom does not show the shell at the checked position
+			shell.setBounds(clientArea.x + Math.min(500, clientArea.width - 200), clientArea.y + 50, 200, 200);
+			shell.setBackground(new Color(expectedColor));
+			shell.open();
+			runEventQueue();
+
+			String screenshot= takeScreenshot(ScreenshotTest.class, testInfo.getTestMethod().get().getName(), System.out);
+
+			ImageData imageData= new ImageData(screenshot);
+			Point center= shell.toDisplay(100, 100);
+			int zoom= display.getPrimaryMonitor().getZoom();
+			RGB actualColor= imageData.palette.getRGB(imageData.getPixel(center.x * zoom / 100, center.y * zoom / 100));
+			assertEquals(expectedColor, actualColor, "screenshot does not show the opened shell: " + screenshot);
+			new File(screenshot).delete();
+		} finally {
+			shell.dispose();
+		}
 	}
 
-	@Test
-	public void testWindowsTaskManagerScreenshots(TestInfo testInfo) throws Exception {
-		if (! Util.isWindows())
-			return;
-
-		Display display= Display.getDefault();
-
-		Event event= new Event();
-		event.type= SWT.KeyDown;
-		event.keyCode= SWT.CTRL;
-		System.out.println("* CTRL " + display.post(event));
-		event.keyCode= SWT.SHIFT;
-		System.out.println("* SHIFT " + display.post(event));
-		event.character= SWT.ESC;
-		event.keyCode= SWT.ESC;
-		System.out.println("* ESC " + display.post(event));
-
-		event.type= SWT.KeyUp;
-		System.out.println("* ESC up " + display.post(event));
-		event.character= 0;
-		event.keyCode= SWT.SHIFT;
-		System.out.println("* SHIFT up " + display.post(event));
-		event.keyCode= SWT.CTRL;
-		System.out.println("* CTRL up " + display.post(event));
-
-		runEventQueue();
-		String screenshot1= takeScreenshot(ScreenshotTest.class, testInfo.getTestMethod().get().getName() + 2, System.out);
-
-		event.type= SWT.KeyDown;
-		event.character= SWT.ESC;
-		event.keyCode= SWT.ESC;
-		System.out.println("* ESC " + display.post(event));
-		event.type= SWT.KeyUp;
-		System.out.println("* ESC up " + display.post(event));
-
-		runEventQueue();
-		String screenshot2= takeScreenshot(ScreenshotTest.class, testInfo.getTestMethod().get().getName() + 3, System.out);
-		new File(screenshot1).delete();
-		new File(screenshot2).delete();
+	private static boolean isWayland() {
+		// with XWayland, SWT reports x11 and only the session type reveals Wayland
+		return "wayland".equals(System.getProperty("org.eclipse.swt.internal.gdk.backend"))
+				|| "wayland".equals(System.getenv("XDG_SESSION_TYPE"));
 	}
 
 	/**
@@ -113,7 +109,8 @@ public class ScreenshotTest {
 		GC gc = new GC(display);
 		Rectangle displayBounds= display.getBounds();
 		out.println("Display @ " + displayBounds);
-		final Image image= new Image(display, (iGc, width, height) -> {}, displayBounds.width, displayBounds.height);
+		// an ImageGcDrawer would be called again for other zooms, which loses the copied screen content
+		final Image image= new Image(display, displayBounds.width, displayBounds.height);
 		gc.copyArea(image, 0, 0);
 		gc.dispose();
 
@@ -122,7 +119,8 @@ public class ScreenshotTest {
 				resultsHtmlDir.getAbsolutePath(),
 				testClass.getName() + "." + name + ".png").getAbsolutePath();
 		ImageLoader loader = new ImageLoader();
-		loader.data = new ImageData[] { image.getImageData() };
+		// on Windows, the screen is copied at the zoom of the primary monitor, other zooms would scale the screenshot
+		loader.data = new ImageData[] { image.getImageData(display.getPrimaryMonitor().getZoom()) };
 		loader.save(filename, SWT.IMAGE_PNG);
 		out.println("Screenshot saved to: " + filename);
 		image.dispose();
