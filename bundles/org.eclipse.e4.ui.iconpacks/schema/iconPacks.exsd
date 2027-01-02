@@ -13,7 +13,7 @@
 Defines icon packs that replace icons of installed bundles without changing these bundles. An icon pack replaces each icon it contains for a specific original icon, which is identified by the symbolic name of the bundle containing it and its path inside that bundle. A pack may replace icons of any number of bundles.
 &lt;/p&gt;
 &lt;p&gt;
-Users and products enable installed icon packs and define their order. If more than one enabled pack replaces the same icon, the pack that comes first in that order wins. Icons that no enabled pack replaces are shown as the original icons. Changes to the enabled packs take effect after a restart.
+Users and products enable installed icon packs and define their order. If more than one enabled pack replaces the same icon, the pack that comes first in that order wins. Icons that no enabled pack replaces are shown as the original icons. A pack can be made for light or dark themes only, so that a light and a dark variant of a pack can be enabled together. Changes to the enabled packs and theme switches take effect after a restart.
 &lt;/p&gt;
 &lt;p&gt;
 Icons are replaced when they are loaded through a JFace &lt;code&gt;ImageDescriptor&lt;/code&gt; created from a URL or from a file relative to a class, as for example done for icons of commands, views, editors and the E4 application model. HiDPI variants (&lt;code&gt;@2x&lt;/code&gt;, &lt;code&gt;@1.5x&lt;/code&gt;) of a replacement icon are found next to it in the icon pack bundle.
@@ -114,6 +114,21 @@ For icons loaded relative to a class, the path is relative to the bundle class p
                </appinfo>
             </annotation>
          </attribute>
+         <attribute name="appearance">
+            <annotation>
+               <documentation>
+                  The appearance of the themes the icon pack is made for. A pack with an appearance is only applied while a theme with this appearance is active, so a light and a dark variant of a pack can be enabled together. A pack without an appearance is applied with every theme. Whether a theme is dark is defined by the &lt;code&gt;isDarkTheme&lt;/code&gt; attribute of the &lt;code&gt;org.eclipse.e4.ui.css.swt.theme&lt;/code&gt; extension point.
+               </documentation>
+            </annotation>
+            <simpleType>
+               <restriction base="string">
+                  <enumeration value="light">
+                  </enumeration>
+                  <enumeration value="dark">
+                  </enumeration>
+               </restriction>
+            </simpleType>
+         </attribute>
       </complexType>
    </element>
 
@@ -138,6 +153,12 @@ For icons loaded relative to a class, the path is relative to the bundle class p
          name=&quot;Flat Icons&quot;
          description=&quot;Flat icons for the Eclipse Platform UI&quot;
          mapping=&quot;iconpack.properties&quot;&gt;
+   &lt;/iconPack&gt;
+   &lt;iconPack
+         id=&quot;org.example.iconpack.flat.dark&quot;
+         name=&quot;Flat Icons (Dark)&quot;
+         appearance=&quot;dark&quot;
+         mapping=&quot;iconpack-dark.properties&quot;&gt;
    &lt;/iconPack&gt;
 &lt;/extension&gt;
 &lt;/pre&gt;
